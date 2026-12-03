@@ -24,7 +24,7 @@ Nx Release supports semantic versioning with the following bump types:
 
 Before creating a release, ensure:
 
-1. You can push to `main` and create `v*` tags (tags are protected by a ruleset; admins only)
+1. You can push to `main` and create `v*` tags (both are protected by rulesets: `main` takes direct pushes from organization admins only, tags from repository admins only; see [Branch Protection](../ci-cd-setup.md#branch-protection))
 2. All CI checks are passing on `main`
 3. Your local `main` is clean and up to date (`git pull origin main`)
 4. npm Trusted Publishing is configured for `@geekvetica/nx-astro` (see [npm Trusted Publishing](#npm-trusted-publishing)). No npm token secret is needed.
