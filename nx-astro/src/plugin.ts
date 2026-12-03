@@ -4,8 +4,8 @@ import {
   CreateNodesResult,
   TargetConfiguration,
 } from '@nx/devkit';
-import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
+import { existsSync, readFileSync } from 'fs';
+import { join, dirname, basename } from 'path';
 import { AstroPluginOptions } from './types/plugin-options';
 import { parseAstroConfig } from './utils/astro-config-parser';
 import { buildAstroTasks, NormalizedOptions } from './utils/task-builder';
@@ -79,6 +79,7 @@ export const createNodesV2: CreateNodesV2<AstroPluginOptions> = [
             projects: {
               [projectRoot]: {
                 root: projectRoot,
+                ...inferProjectName(projectRoot, context.workspaceRoot),
                 targets: {},
               },
             },
@@ -134,6 +135,7 @@ async function createNodesForConfigFile(
     projects: {
       [projectRoot]: {
         root: projectRoot,
+        ...inferProjectName(projectRoot, context.workspaceRoot),
         sourceRoot,
         projectType: 'application',
         targets: tasks as Record<string, TargetConfiguration>,
@@ -141,6 +143,25 @@ async function createNodesForConfigFile(
       },
     },
   };
+}
+
+/**
+ * Nx throws ProjectWithNoNameError for the whole graph when a project root has
+ * neither package.json nor project.json to provide its name. Only in that case
+ * name the project after its directory; otherwise Nx keeps using those files.
+ */
+function inferProjectName(
+  projectRoot: string,
+  workspaceRoot: string,
+): { name?: string } {
+  const absoluteRoot = join(workspaceRoot, projectRoot);
+  if (
+    existsSync(join(absoluteRoot, 'package.json')) ||
+    existsSync(join(absoluteRoot, 'project.json'))
+  ) {
+    return {};
+  }
+  return { name: basename(absoluteRoot) };
 }
 
 /**
