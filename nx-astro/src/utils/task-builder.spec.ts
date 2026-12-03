@@ -214,9 +214,15 @@ describe('task-builder', () => {
         },
       );
 
-      expect(tasks.compile.dependsOn).toEqual(['^compile']);
+      expect(tasks.compile.dependsOn).toEqual(['^build', '^compile']);
       expect(tasks.preview.dependsOn).toEqual(['compile']);
       expect(tasks.check.dependsOn).toEqual(['generate-types']);
+    });
+
+    it('should not duplicate ^build when the build target keeps its name', () => {
+      const tasks = buildAstroTasks(mockProjectRoot, {}, mockOptions);
+
+      expect(tasks.build.dependsOn).toEqual(['^build']);
     });
 
     it('should configure build inputs correctly', () => {

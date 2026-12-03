@@ -65,7 +65,7 @@ export function buildAstroTasks(
     ],
     outputs: [`{workspaceRoot}/dist/{projectRoot}`],
     cache: true,
-    dependsOn: [`^${options.buildTargetName}`],
+    dependsOn: [...new Set(['^build', `^${options.buildTargetName}`])],
   };
 
   // Preview task - serves built application
