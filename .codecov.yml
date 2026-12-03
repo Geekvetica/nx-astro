@@ -5,7 +5,7 @@
 coverage:
   precision: 2
   round: down
-  range: "70...100"
+  range: '70...100'
 
   status:
     project:
@@ -19,18 +19,18 @@ coverage:
 
 # Ignore patterns
 ignore:
-  - "**/*.spec.ts"
-  - "**/*.test.ts"
-  - "**/jest.config.ts"
-  - "**/jest.preset.js"
-  - "**/__mocks__/**"
-  - ".nx/**"
-  - "dist/**"
-  - "coverage/**"
-  - "nx-astro-e2e/**"
+  - '**/*.spec.ts'
+  - '**/*.test.ts'
+  - '**/jest.config.ts'
+  - '**/jest.preset.js'
+  - '**/__mocks__/**'
+  - '.nx/**'
+  - 'dist/**'
+  - 'coverage/**'
+  - 'nx-astro-e2e/**'
 
 # Comment configuration
 comment:
-  layout: "reach, diff, flags, files"
+  layout: 'reach, diff, flags, files'
   behavior: default
   require_changes: false

@@ -11,7 +11,7 @@ export interface NormalizedOptions extends ComponentGeneratorSchema {
 export function normalizeOptions(
   tree: Tree,
   options: ComponentGeneratorSchema,
-  projectRoot: string
+  projectRoot: string,
 ): NormalizedOptions {
   const nameTransforms = names(options.name);
 
@@ -23,7 +23,7 @@ export function normalizeOptions(
   const componentPath = joinPathFragments(
     projectRoot,
     'src/components',
-    directory
+    directory,
   );
 
   const relativeToComponents = directory

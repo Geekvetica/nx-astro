@@ -12,22 +12,22 @@ describe('validateTargetDirectory', () => {
   describe('valid directories', () => {
     it('should accept non-existent directory paths', () => {
       expect(() =>
-        validateTargetDirectory(tree, 'apps/my-new-app')
+        validateTargetDirectory(tree, 'apps/my-new-app'),
       ).not.toThrow();
     });
 
     it('should accept nested directory paths', () => {
       expect(() =>
-        validateTargetDirectory(tree, 'apps/websites/my-site')
+        validateTargetDirectory(tree, 'apps/websites/my-site'),
       ).not.toThrow();
       expect(() =>
-        validateTargetDirectory(tree, 'packages/libs/shared')
+        validateTargetDirectory(tree, 'packages/libs/shared'),
       ).not.toThrow();
     });
 
     it('should accept directories with hyphens', () => {
       expect(() =>
-        validateTargetDirectory(tree, 'apps/my-astro-app')
+        validateTargetDirectory(tree, 'apps/my-astro-app'),
       ).not.toThrow();
     });
 
@@ -42,7 +42,7 @@ describe('validateTargetDirectory', () => {
       tree.write('apps/existing-app/README.md', '# Existing App');
 
       expect(() => validateTargetDirectory(tree, 'apps/existing-app')).toThrow(
-        /already exists/i
+        /already exists/i,
       );
     });
 
@@ -51,7 +51,7 @@ describe('validateTargetDirectory', () => {
       tree.write('apps/my-app/src/index.ts', '');
 
       expect(() => validateTargetDirectory(tree, 'apps/my-app')).toThrow(
-        /already exists/i
+        /already exists/i,
       );
     });
 
@@ -59,7 +59,7 @@ describe('validateTargetDirectory', () => {
       tree.write('apps/other-app/README.md', '# Other App');
 
       expect(() =>
-        validateTargetDirectory(tree, 'apps/my-new-app')
+        validateTargetDirectory(tree, 'apps/my-new-app'),
       ).not.toThrow();
     });
 
@@ -67,7 +67,7 @@ describe('validateTargetDirectory', () => {
       tree.write('apps/websites/public/my-site/index.html', '<html></html>');
 
       expect(() =>
-        validateTargetDirectory(tree, 'apps/websites/public/my-site')
+        validateTargetDirectory(tree, 'apps/websites/public/my-site'),
       ).toThrow(/already exists/i);
     });
   });
@@ -77,7 +77,7 @@ describe('validateTargetDirectory', () => {
       tree.write('apps/my-app/README.md', '');
 
       expect(() => validateTargetDirectory(tree, 'apps/my-app/')).toThrow(
-        /already exists/i
+        /already exists/i,
       );
     });
 
@@ -85,13 +85,13 @@ describe('validateTargetDirectory', () => {
       tree.write('apps/my-app/README.md', '');
 
       expect(() => validateTargetDirectory(tree, 'apps//my-app')).toThrow(
-        /already exists/i
+        /already exists/i,
       );
     });
 
     it('should handle relative path notation', () => {
       expect(() =>
-        validateTargetDirectory(tree, './apps/new-app')
+        validateTargetDirectory(tree, './apps/new-app'),
       ).not.toThrow();
     });
   });
@@ -108,7 +108,7 @@ describe('validateTargetDirectory', () => {
       tree.write('apps/my-app/package.json', '{}');
 
       expect(() => validateTargetDirectory(tree, 'apps/my-app')).toThrow(
-        /choose.*different.*directory/i
+        /choose.*different.*directory/i,
       );
     });
   });

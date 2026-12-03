@@ -245,7 +245,7 @@ describe('normalizeOptions', () => {
         'nx.json',
         JSON.stringify({
           npmScope: 'myorg',
-        })
+        }),
       );
 
       const options: ImportGeneratorSchema = {

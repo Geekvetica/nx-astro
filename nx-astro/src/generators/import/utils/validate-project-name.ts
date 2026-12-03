@@ -60,7 +60,7 @@ export function validateProjectName(tree: Tree, projectName: string): void {
     throw new Error(
       `Invalid project name: "${projectName}"\n` +
         `Project names must start with a letter and contain only letters, numbers, and hyphens.\n` +
-        `Examples: my-app, MyApp, app123, my-astro-app`
+        `Examples: my-app, MyApp, app123, my-astro-app`,
     );
   }
 
@@ -70,7 +70,7 @@ export function validateProjectName(tree: Tree, projectName: string): void {
     // If we get here, the project exists
     throw new Error(
       `Project "${projectName}" already exists in the workspace.\n` +
-        `Please choose a different name or remove the existing project first.`
+        `Please choose a different name or remove the existing project first.`,
     );
   } catch (error) {
     // If the error is about the project already existing, re-throw it

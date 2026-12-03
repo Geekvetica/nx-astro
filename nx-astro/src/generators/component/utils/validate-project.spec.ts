@@ -11,7 +11,7 @@ describe('validateProject', () => {
 
   it('should throw error if project does not exist', () => {
     expect(() => validateProject(tree, 'non-existent')).toThrow(
-      'Project "non-existent" does not exist'
+      'Project "non-existent" does not exist',
     );
   });
 
@@ -25,7 +25,7 @@ describe('validateProject', () => {
     tree.write('apps/react-app/src/index.tsx', 'export default {}');
 
     expect(() => validateProject(tree, 'react-app')).toThrow(
-      'Project "react-app" is not an Astro project'
+      'Project "react-app" is not an Astro project',
     );
   });
 

@@ -17,14 +17,14 @@ export function validateExistingProject(tree: Tree, projectRoot: string): void {
   if (!hasAstroConfig) {
     throw new Error(
       `Cannot import project from "${projectRoot}". No Astro configuration file found. ` +
-        `Expected one of: ${ASTRO_CONFIG_FILES.join(', ')}`
+        `Expected one of: ${ASTRO_CONFIG_FILES.join(', ')}`,
     );
   }
 }
 
 export function findAstroConfigFile(
   tree: Tree,
-  projectRoot: string
+  projectRoot: string,
 ): string | null {
   for (const configFile of ASTRO_CONFIG_FILES) {
     const configPath = join(projectRoot, configFile);

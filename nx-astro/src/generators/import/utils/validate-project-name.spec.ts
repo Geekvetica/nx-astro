@@ -41,49 +41,49 @@ describe('validateProjectName', () => {
   describe('invalid project names', () => {
     it('should throw if name starts with a number', () => {
       expect(() => validateProjectName(tree, '123app')).toThrow(
-        /invalid.*project name/i
+        /invalid.*project name/i,
       );
     });
 
     it('should throw if name contains spaces', () => {
       expect(() => validateProjectName(tree, 'my app')).toThrow(
-        /invalid.*project name/i
+        /invalid.*project name/i,
       );
     });
 
     it('should throw if name contains underscores', () => {
       expect(() => validateProjectName(tree, 'my_app')).toThrow(
-        /invalid.*project name/i
+        /invalid.*project name/i,
       );
     });
 
     it('should throw if name contains dots', () => {
       expect(() => validateProjectName(tree, 'my.app')).toThrow(
-        /invalid.*project name/i
+        /invalid.*project name/i,
       );
     });
 
     it('should throw if name contains special characters', () => {
       expect(() => validateProjectName(tree, 'my@app')).toThrow(
-        /invalid.*project name/i
+        /invalid.*project name/i,
       );
       expect(() => validateProjectName(tree, 'my$app')).toThrow(
-        /invalid.*project name/i
+        /invalid.*project name/i,
       );
       expect(() => validateProjectName(tree, 'my#app')).toThrow(
-        /invalid.*project name/i
+        /invalid.*project name/i,
       );
     });
 
     it('should throw if name starts with hyphen', () => {
       expect(() => validateProjectName(tree, '-myapp')).toThrow(
-        /invalid.*project name/i
+        /invalid.*project name/i,
       );
     });
 
     it('should throw if name is empty', () => {
       expect(() => validateProjectName(tree, '')).toThrow(
-        /invalid.*project name/i
+        /invalid.*project name/i,
       );
     });
   });
@@ -96,7 +96,7 @@ describe('validateProjectName', () => {
       });
 
       expect(() => validateProjectName(tree, 'existing-app')).toThrow(
-        /already exists/i
+        /already exists/i,
       );
     });
 
@@ -126,13 +126,13 @@ describe('validateProjectName', () => {
 
     it('should describe the naming pattern requirements', () => {
       expect(() => validateProjectName(tree, '_invalid')).toThrow(
-        /must start with.*letter/i
+        /must start with.*letter/i,
       );
     });
 
     it('should suggest valid naming patterns', () => {
       expect(() => validateProjectName(tree, 'my_app')).toThrow(
-        /letters.*numbers.*hyphens/i
+        /letters.*numbers.*hyphens/i,
       );
     });
   });

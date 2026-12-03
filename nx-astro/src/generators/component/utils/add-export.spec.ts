@@ -14,7 +14,7 @@ describe('addExportToIndex', () => {
       tree,
       'apps/my-app/src/components',
       'Button',
-      './Button.astro'
+      './Button.astro',
     );
 
     expect(tree.exists('apps/my-app/src/components/index.ts')).toBe(true);
@@ -25,34 +25,34 @@ describe('addExportToIndex', () => {
       tree,
       'apps/my-app/src/components',
       'Button',
-      './Button.astro'
+      './Button.astro',
     );
 
     const indexContent = tree.read(
       'apps/my-app/src/components/index.ts',
-      'utf-8'
+      'utf-8',
     );
     expect(indexContent).toContain(
-      "export { default as Button } from './Button.astro';"
+      "export { default as Button } from './Button.astro';",
     );
   });
 
   it('should append to existing index.ts', () => {
     tree.write(
       'apps/my-app/src/components/index.ts',
-      "export { default as Card } from './Card.astro';\n"
+      "export { default as Card } from './Card.astro';\n",
     );
 
     addExportToIndex(
       tree,
       'apps/my-app/src/components',
       'Button',
-      './Button.astro'
+      './Button.astro',
     );
 
     const indexContent = tree.read(
       'apps/my-app/src/components/index.ts',
-      'utf-8'
+      'utf-8',
     );
     expect(indexContent).toContain('export { default as Card }');
     expect(indexContent).toContain('export { default as Button }');
@@ -61,19 +61,19 @@ describe('addExportToIndex', () => {
   it('should not add duplicate export', () => {
     tree.write(
       'apps/my-app/src/components/index.ts',
-      "export { default as Button } from './Button.astro';\n"
+      "export { default as Button } from './Button.astro';\n",
     );
 
     addExportToIndex(
       tree,
       'apps/my-app/src/components',
       'Button',
-      './Button.astro'
+      './Button.astro',
     );
 
     const indexContent = tree.read(
       'apps/my-app/src/components/index.ts',
-      'utf-8'
+      'utf-8',
     );
     const buttonExports = (indexContent.match(/export.*Button/g) || []).length;
     expect(buttonExports).toBe(1);
@@ -84,34 +84,34 @@ describe('addExportToIndex', () => {
       tree,
       'apps/my-app/src/components',
       'Input',
-      './ui/forms/Input.astro'
+      './ui/forms/Input.astro',
     );
 
     const indexContent = tree.read(
       'apps/my-app/src/components/index.ts',
-      'utf-8'
+      'utf-8',
     );
     expect(indexContent).toContain(
-      "export { default as Input } from './ui/forms/Input.astro';"
+      "export { default as Input } from './ui/forms/Input.astro';",
     );
   });
 
   it('should preserve existing exports when adding new one', () => {
     tree.write(
       'apps/my-app/src/components/index.ts',
-      "export { default as Card } from './Card.astro';\nexport { default as Header } from './Header.astro';\n"
+      "export { default as Card } from './Card.astro';\nexport { default as Header } from './Header.astro';\n",
     );
 
     addExportToIndex(
       tree,
       'apps/my-app/src/components',
       'Button',
-      './Button.astro'
+      './Button.astro',
     );
 
     const indexContent = tree.read(
       'apps/my-app/src/components/index.ts',
-      'utf-8'
+      'utf-8',
     );
     expect(indexContent).toContain('export { default as Card }');
     expect(indexContent).toContain('export { default as Header }');
@@ -121,19 +121,19 @@ describe('addExportToIndex', () => {
   it('should sort exports alphabetically', () => {
     tree.write(
       'apps/my-app/src/components/index.ts',
-      "export { default as Card } from './Card.astro';\n"
+      "export { default as Card } from './Card.astro';\n",
     );
 
     addExportToIndex(
       tree,
       'apps/my-app/src/components',
       'Button',
-      './Button.astro'
+      './Button.astro',
     );
 
     const indexContent = tree.read(
       'apps/my-app/src/components/index.ts',
-      'utf-8'
+      'utf-8',
     );
     const lines = indexContent.trim().split('\n');
     expect(lines[0]).toContain('Button');
@@ -145,15 +145,15 @@ describe('addExportToIndex', () => {
       tree,
       'apps/my-app/src/components',
       'UserProfile',
-      './user-profile.astro'
+      './user-profile.astro',
     );
 
     const indexContent = tree.read(
       'apps/my-app/src/components/index.ts',
-      'utf-8'
+      'utf-8',
     );
     expect(indexContent).toContain(
-      "export { default as UserProfile } from './user-profile.astro';"
+      "export { default as UserProfile } from './user-profile.astro';",
     );
   });
 });

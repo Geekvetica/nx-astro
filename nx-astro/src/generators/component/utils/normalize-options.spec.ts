@@ -65,7 +65,7 @@ describe('normalizeOptions', () => {
     const normalized = normalizeOptions(tree, options, 'apps/my-app');
 
     expect(normalized.componentPath).toBe(
-      'apps/my-app/src/components/ui/forms'
+      'apps/my-app/src/components/ui/forms',
     );
   });
 
