@@ -17,7 +17,7 @@ This guide covers the continuous integration and continuous deployment (CI/CD) s
 
 The nx-astro plugin uses GitHub Actions for CI/CD automation with two primary workflows:
 
-1. **CI Workflow** (`.github/workflows/ci.yml`) - Runs on every push and PR
+1. **CI Workflow** (`.github/workflows/ci.yml`) - Runs on pushes to `main` and on PRs to `main` or `feat/**`
 2. **Release Workflow** (`.github/workflows/release.yml`) - Publishes new versions to npm
 
 Additionally, we use:
@@ -33,7 +33,7 @@ Additionally, we use:
 The CI pipeline ensures code quality and catches issues before they reach production. It runs automatically on:
 
 - Every push to the `main` branch
-- Every pull request targeting `main`
+- Every pull request targeting `main` or a `feat/**` branch
 - Manual triggers via workflow_dispatch
 
 ### Pipeline Architecture
@@ -82,7 +82,7 @@ setup (install dependencies)
 
 ```bash
 # On PRs (only affected projects)
-npx nx affected -t lint --base=origin/main --head=HEAD --parallel=3
+npx nx affected -t lint --base=origin/<PR base branch> --head=HEAD --parallel=3
 
 # On main branch (all projects)
 npx nx run-many -t lint --all --parallel=3
@@ -106,7 +106,7 @@ The pipeline enforces a minimum code coverage of 80%. This can be adjusted in th
 
 ```bash
 # On PRs (only affected projects)
-npx nx affected -t test --base=origin/main --head=HEAD --parallel=3 --configuration=ci
+npx nx affected -t test --base=origin/<PR base branch> --head=HEAD --parallel=3 --configuration=ci
 
 # On main branch (all projects)
 npx nx run-many -t test --all --parallel=3 --configuration=ci
@@ -322,7 +322,7 @@ It never pushes commits or tags.
 **Automatic Triggers:**
 
 - Push to `main` branch
-- Pull request to `main` branch
+- Pull request to `main` or a `feat/**` branch
 
 **Manual Trigger:**
 

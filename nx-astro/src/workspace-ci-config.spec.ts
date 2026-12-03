@@ -1,0 +1,59 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
+/**
+ * Guards when the repository's own CI runs: pushes to main, and pull requests
+ * to main or to a feature branch, always with a read-only token.
+ */
+const workflow = readFileSync(
+  join(__dirname, '..', '..', '.github', 'workflows', 'ci.yml'),
+  'utf-8',
+);
+
+/** The indented lines below `key` at the given indentation, or undefined. */
+function readBlock(
+  source: string,
+  key: string,
+  indent: number,
+): string | undefined {
+  const pad = ' '.repeat(indent);
+  return new RegExp(`^${pad}${key}:\\n((?:${pad} +.*\\n|\\n)+)`, 'm').exec(
+    source,
+  )?.[1];
+}
+
+function readBranches(event: string): string[] | undefined {
+  const triggers = readBlock(workflow, 'on', 0);
+  const block = triggers && readBlock(triggers, event, 2);
+  const branches = block && readBlock(block, 'branches', 4);
+  return branches
+    ?.match(/^ +- .+$/gm)
+    ?.map((line) => line.replace(/^ +- /, '').replace(/['"]/g, '').trim());
+}
+
+describe('workspace CI configuration', () => {
+  it('[249-S01] runs on pull requests to main and feature branches', () => {
+    expect(readBranches('pull_request')).toEqual(['main', 'feat/**']);
+  });
+
+  it('[249-S02] runs on pushes to main only', () => {
+    expect(readBranches('push')).toEqual(['main']);
+  });
+
+  it('[249-S03] keeps a read-only token', () => {
+    const permissions = readBlock(workflow, 'permissions', 0);
+
+    expect(permissions?.trim()).toBe('contents: read');
+  });
+
+  it('passes the base branch name to the shell only through an environment variable', () => {
+    const uses = workflow
+      .split('\n')
+      .filter((line) => line.includes('github.base_ref'));
+
+    expect(uses.length).toBeGreaterThan(0);
+    for (const line of uses) {
+      expect(line.trim()).toBe('BASE_REF: ${{ github.base_ref }}');
+    }
+  });
+});
