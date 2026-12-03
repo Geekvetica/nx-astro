@@ -264,6 +264,21 @@ describe('Test Executor', () => {
       (process.on as jest.Mock).mockRestore();
     });
 
+    it('should not use watch when run=true even if watch=true', async () => {
+      const options: TestExecutorSchema = { watch: true, run: true };
+
+      mockExec.mockImplementation((cmd: string, opts: any, callback: any) => {
+        callback(null, { stdout: 'Tests passed', stderr: '' });
+        return {} as any;
+      });
+
+      await executor(options, context);
+
+      const command = mockExec.mock.calls[0][0];
+      expect(command).not.toContain('watch');
+      expect(mockSpawn).not.toHaveBeenCalled();
+    });
+
     it('should not use watch when ci=true', async () => {
       const options: TestExecutorSchema = { watch: true, ci: true };
 
@@ -314,7 +329,7 @@ describe('Test Executor', () => {
   });
 
   describe('CI Mode', () => {
-    it('should enable CI mode with ci=true', async () => {
+    it('should not pass --ci because vitest rejects it as an unknown option', async () => {
       const options: TestExecutorSchema = { ci: true };
 
       mockExec.mockImplementation((cmd: string, opts: any, callback: any) => {
@@ -325,7 +340,8 @@ describe('Test Executor', () => {
       await executor(options, context);
 
       const command = mockExec.mock.calls[0][0];
-      expect(command).toContain('--ci');
+      expect(command).not.toContain('--ci');
+      expect(command).toContain('vitest run');
     });
 
     it('should disable watch in CI mode', async () => {
@@ -573,7 +589,7 @@ describe('Test Executor', () => {
 
       const command = mockExec.mock.calls[0][0];
       expect(command).toContain('--coverage');
-      expect(command).toContain('--ci');
+      expect(command).not.toContain('--ci');
       expect(command).toContain('--reporter');
       expect(command).toContain('json');
       expect(command).toContain('--config');

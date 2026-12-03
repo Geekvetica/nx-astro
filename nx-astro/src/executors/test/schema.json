@@ -21,7 +21,7 @@
     },
     "ci": {
       "type": "boolean",
-      "description": "CI mode (non-interactive)",
+      "description": "CI mode: run once without watching (vitest has no --ci flag, so nothing extra is passed)",
       "default": false
     },
     "root": {
