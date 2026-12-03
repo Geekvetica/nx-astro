@@ -379,11 +379,11 @@ The packed contents carry the _current_ version from `nx-astro/package.json`, no
 `main` is protected by the `general` ruleset (**Settings → Rules → Rulesets**):
 
 - **Restrict deletions** and **Block force pushes**: on
-- **Require a pull request**: 0 approvals, all conversations resolved, merge commits allowed
+- **Require a pull request**: 0 approvals, all conversations resolved, all merge methods allowed (agents use merge commits)
 - **Require status checks**: `CI Success` from GitHub Actions; branches do not have to be up to date
 - **Bypass list**: organization admins, always
 
-The bypass exists for the release push: `git push --follow-tags` sends the version commit straight to `main`. Do not use it to merge a pull request with failing CI. The `release-tags` ruleset protects `v*` tags separately.
+The bypass exists for the release push: `git push --follow-tags` sends the version commit straight to `main`. Use it only for that push, never to merge a pull request or to push other commits. The `release-tags` ruleset protects `v*` tags separately.
 
 ### Why Only Require "CI Success"?
 
