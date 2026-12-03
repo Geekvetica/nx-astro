@@ -42,6 +42,8 @@ updates:
           - '@nx/*'
           - 'nx'
         update-types:
+          # Majors too: Nx packages require each other's exact version
+          - 'major'
           - 'minor'
           - 'patch'
 
