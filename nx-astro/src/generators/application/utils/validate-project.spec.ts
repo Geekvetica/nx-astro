@@ -33,19 +33,19 @@ describe('validate-project', () => {
 
     it('should throw error when no config file exists', () => {
       expect(() => validateExistingProject(tree, 'my-project')).toThrow(
-        'Cannot import project'
+        'Cannot import project',
       );
     });
 
     it('should throw error with helpful message', () => {
       expect(() => validateExistingProject(tree, 'my-project')).toThrow(
-        'astro.config.mjs, astro.config.js, astro.config.ts'
+        'astro.config.mjs, astro.config.js, astro.config.ts',
       );
     });
 
     it('should include project path in error message', () => {
       expect(() => validateExistingProject(tree, 'custom-path')).toThrow(
-        'custom-path'
+        'custom-path',
       );
     });
   });

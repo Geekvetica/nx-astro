@@ -46,7 +46,7 @@ import { Tree, normalizePath } from '@nx/devkit';
  */
 export function validateTargetDirectory(
   tree: Tree,
-  targetDirectory: string
+  targetDirectory: string,
 ): void {
   // Normalize the path to handle trailing slashes, multiple slashes, etc.
   const normalizedPath = normalizePath(targetDirectory);
@@ -57,7 +57,7 @@ export function validateTargetDirectory(
     throw new Error(
       `Target directory already exists: ${targetDirectory}\n` +
         `The directory "${normalizedPath}" already contains files.\n` +
-        `Please choose a different directory or remove the existing one first.`
+        `Please choose a different directory or remove the existing one first.`,
     );
   }
 
@@ -68,7 +68,7 @@ export function validateTargetDirectory(
       throw new Error(
         `Target directory already exists: ${targetDirectory}\n` +
           `The directory "${normalizedPath}" already contains files.\n` +
-          `Please choose a different directory or remove the existing one first.`
+          `Please choose a different directory or remove the existing one first.`,
       );
     }
   } catch (error) {

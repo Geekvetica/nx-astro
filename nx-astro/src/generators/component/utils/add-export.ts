@@ -4,7 +4,7 @@ export function addExportToIndex(
   tree: Tree,
   componentsDir: string,
   componentClassName: string,
-  relativePath: string
+  relativePath: string,
 ): void {
   const indexPath = joinPathFragments(componentsDir, 'index.ts');
   const exportStatement = `export { default as ${componentClassName} } from '${relativePath}';`;
@@ -16,7 +16,7 @@ export function addExportToIndex(
 
   // Check if export already exists
   const exportPattern = new RegExp(
-    `export\\s*{[^}]*default\\s+as\\s+${componentClassName}[^}]*}\\s*from`
+    `export\\s*{[^}]*default\\s+as\\s+${componentClassName}[^}]*}\\s*from`,
   );
   if (exportPattern.test(content)) {
     // Export already exists, don't add duplicate

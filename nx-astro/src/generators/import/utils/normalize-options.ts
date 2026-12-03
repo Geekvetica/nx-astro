@@ -103,7 +103,7 @@ export interface NormalizedImportOptions {
  */
 export function normalizeOptions(
   tree: Tree,
-  options: ImportGeneratorSchema
+  options: ImportGeneratorSchema,
 ): NormalizedImportOptions {
   // Normalize source path to absolute
   const sourcePath = resolve(options.source);

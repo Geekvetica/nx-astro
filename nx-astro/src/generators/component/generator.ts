@@ -39,7 +39,7 @@ import { addExportToIndex } from './utils/add-export';
  */
 export async function componentGenerator(
   tree: Tree,
-  options: ComponentGeneratorSchema
+  options: ComponentGeneratorSchema,
 ): Promise<void> {
   // 1. Validate that the project exists and is an Astro project
   const projectConfig = validateProject(tree, options.project);
@@ -55,20 +55,20 @@ export async function componentGenerator(
     {
       ...normalizedOptions,
       tmpl: '',
-    }
+    },
   );
 
   // 4. Optionally add export to index.ts
   if (options.export) {
     const componentsDir = joinPathFragments(
       projectConfig.root,
-      'src/components'
+      'src/components',
     );
     addExportToIndex(
       tree,
       componentsDir,
       normalizedOptions.className,
-      normalizedOptions.relativeToComponents
+      normalizedOptions.relativeToComponents,
     );
   }
 

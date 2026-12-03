@@ -6,7 +6,7 @@ import {
 
 export function validateProject(
   tree: Tree,
-  projectName: string
+  projectName: string,
 ): ProjectConfiguration {
   let projectConfig: ProjectConfiguration;
 
@@ -15,7 +15,7 @@ export function validateProject(
   } catch {
     throw new Error(
       `Project "${projectName}" does not exist in the workspace.\n\n` +
-        `Available projects can be listed using: nx show projects`
+        `Available projects can be listed using: nx show projects`,
     );
   }
 
@@ -32,7 +32,7 @@ export function validateProject(
         `  - ${projectConfig.root}/astro.config.mjs\n` +
         `  - ${projectConfig.root}/astro.config.js\n` +
         `  - ${projectConfig.root}/astro.config.ts\n\n` +
-        `To create a new Astro project, run: nx g @geekvetica/nx-astro:app <app-name>`
+        `To create a new Astro project, run: nx g @geekvetica/nx-astro:app <app-name>`,
     );
   }
 

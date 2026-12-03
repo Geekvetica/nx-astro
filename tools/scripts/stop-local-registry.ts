@@ -31,7 +31,7 @@ export default () => {
     process.cwd(),
     'dist',
     'nx-astro',
-    'geekvetica-nx-astro-0.0.0-e2e.tgz'
+    'geekvetica-nx-astro-0.0.0-e2e.tgz',
   );
 
   try {

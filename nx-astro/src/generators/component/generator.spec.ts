@@ -44,7 +44,7 @@ describe('component generator', () => {
 
       const componentContent = tree.read(
         'apps/my-app/src/components/Card.astro',
-        'utf-8'
+        'utf-8',
       );
       expect(componentContent).toBeTruthy();
       expect(componentContent).toContain('Card Component');
@@ -60,7 +60,7 @@ describe('component generator', () => {
 
       const componentContent = tree.read(
         'apps/my-app/src/components/UserProfile.astro',
-        'utf-8'
+        'utf-8',
       );
       expect(componentContent).toContain('UserProfile Component');
     });
@@ -74,7 +74,7 @@ describe('component generator', () => {
       await componentGenerator(tree, options);
 
       expect(tree.exists('apps/my-app/src/components/user-profile.astro')).toBe(
-        true
+        true,
       );
     });
 
@@ -88,7 +88,7 @@ describe('component generator', () => {
 
       const componentContent = tree.read(
         'apps/my-app/src/components/user-profile.astro',
-        'utf-8'
+        'utf-8',
       );
       expect(componentContent).toContain('UserProfile Component');
     });
@@ -103,7 +103,7 @@ describe('component generator', () => {
       await componentGenerator(tree, options);
 
       expect(tree.exists('apps/my-app/src/components/ui/Button.astro')).toBe(
-        true
+        true,
       );
     });
 
@@ -140,7 +140,7 @@ describe('component generator', () => {
       };
 
       await expect(componentGenerator(tree, options)).rejects.toThrow(
-        'non-existent'
+        'non-existent',
       );
     });
 
@@ -179,7 +179,7 @@ describe('component generator', () => {
       await componentGenerator(tree, options);
 
       expect(tree.exists('apps/new-app/src/components/Button.astro')).toBe(
-        true
+        true,
       );
     });
   });
@@ -208,7 +208,7 @@ describe('component generator', () => {
       expect(tree.exists('apps/my-app/src/components/index.ts')).toBe(true);
       const indexContent = tree.read(
         'apps/my-app/src/components/index.ts',
-        'utf-8'
+        'utf-8',
       );
       expect(indexContent).toContain('export { default as Button }');
       expect(indexContent).toContain("from './Button.astro'");
@@ -217,7 +217,7 @@ describe('component generator', () => {
     it('should append to existing index.ts without duplicates', async () => {
       tree.write(
         'apps/my-app/src/components/index.ts',
-        "export { default as Card } from './Card.astro';\n"
+        "export { default as Card } from './Card.astro';\n",
       );
 
       const options: ComponentGeneratorSchema = {
@@ -230,7 +230,7 @@ describe('component generator', () => {
 
       const indexContent = tree.read(
         'apps/my-app/src/components/index.ts',
-        'utf-8'
+        'utf-8',
       );
       expect(indexContent).toContain('export { default as Card }');
       expect(indexContent).toContain('export { default as Button }');
@@ -251,7 +251,7 @@ describe('component generator', () => {
     it('should not add duplicate export entries', async () => {
       tree.write(
         'apps/my-app/src/components/index.ts',
-        "export { default as Button } from './Button.astro';\n"
+        "export { default as Button } from './Button.astro';\n",
       );
       tree.write('apps/my-app/src/components/Button.astro', '<div></div>');
 
@@ -265,7 +265,7 @@ describe('component generator', () => {
 
       const indexContent = tree.read(
         'apps/my-app/src/components/index.ts',
-        'utf-8'
+        'utf-8',
       );
       const buttonExports = (indexContent.match(/export.*Button/g) || [])
         .length;
@@ -284,7 +284,7 @@ describe('component generator', () => {
 
       const indexContent = tree.read(
         'apps/my-app/src/components/index.ts',
-        'utf-8'
+        'utf-8',
       );
       expect(indexContent).toContain('export { default as Input }');
       expect(indexContent).toContain("from './ui/forms/Input.astro'");
@@ -313,7 +313,7 @@ describe('component generator', () => {
       await componentGenerator(tree, options);
 
       expect(
-        tree.exists('apps/my-app/src/components/ui/buttons/Input.astro')
+        tree.exists('apps/my-app/src/components/ui/buttons/Input.astro'),
       ).toBe(true);
     });
 
@@ -326,11 +326,11 @@ describe('component generator', () => {
       await componentGenerator(tree, options);
 
       expect(tree.exists('apps/my-app/src/components/user-card.astro')).toBe(
-        true
+        true,
       );
       const componentContent = tree.read(
         'apps/my-app/src/components/user-card.astro',
-        'utf-8'
+        'utf-8',
       );
       expect(componentContent).toContain('UserCard Component');
     });
@@ -344,11 +344,11 @@ describe('component generator', () => {
       await componentGenerator(tree, options);
 
       expect(tree.exists('apps/my-app/src/components/UserProfile.astro')).toBe(
-        true
+        true,
       );
       const componentContent = tree.read(
         'apps/my-app/src/components/UserProfile.astro',
-        'utf-8'
+        'utf-8',
       );
       expect(componentContent).toContain('UserProfile Component');
     });
@@ -362,14 +362,14 @@ describe('component generator', () => {
       await componentGenerator(tree, options);
 
       expect(tree.exists('apps/my-app/src/components/user_card.astro')).toBe(
-        true
+        true,
       );
     });
 
     it('should overwrite existing component file', async () => {
       tree.write(
         'apps/my-app/src/components/Button.astro',
-        '<div>Old content</div>'
+        '<div>Old content</div>',
       );
 
       const options: ComponentGeneratorSchema = {
@@ -381,7 +381,7 @@ describe('component generator', () => {
 
       const componentContent = tree.read(
         'apps/my-app/src/components/Button.astro',
-        'utf-8'
+        'utf-8',
       );
       expect(componentContent).toContain('Button Component');
       expect(componentContent).not.toContain('Old content');
