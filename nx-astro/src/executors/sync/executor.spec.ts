@@ -54,8 +54,13 @@ describe('Sync Executor', () => {
 
     // Default implementation for buildAstroCommandString
     mockBuildAstroCommandString.mockImplementation(
-      (subcommand: string, args: string[], rootDir: string) => {
-        return `bunx astro ${subcommand} ${args.join(' ')}`;
+      (
+        subcommand: string,
+        args: string[],
+        rootDir: string,
+        rawArgs: string[] = [],
+      ) => {
+        return `bunx astro ${subcommand} ${[...args, ...rawArgs].join(' ')}`;
       },
     );
   });
@@ -75,6 +80,7 @@ describe('Sync Executor', () => {
         'sync',
         expect.arrayContaining(['--root', '/workspace/apps/my-app']),
         '/workspace',
+        [],
       );
     });
 
@@ -99,6 +105,7 @@ describe('Sync Executor', () => {
           'astro.config.custom.mjs',
         ]),
         '/workspace',
+        [],
       );
     });
 
@@ -122,6 +129,7 @@ describe('Sync Executor', () => {
           '--verbose',
         ]),
         '/workspace',
+        [],
       );
     });
 
@@ -139,13 +147,9 @@ describe('Sync Executor', () => {
 
       expect(mockBuildAstroCommandString).toHaveBeenCalledWith(
         'sync',
-        expect.arrayContaining([
-          '--root',
-          '/workspace/apps/my-app',
-          '--force',
-          '--experimental',
-        ]),
+        ['--root', '/workspace/apps/my-app'],
         '/workspace',
+        ['--force', '--experimental'],
       );
     });
 
@@ -172,9 +176,9 @@ describe('Sync Executor', () => {
           '--config',
           'astro.config.custom.mjs',
           '--verbose',
-          '--force',
         ]),
         '/workspace',
+        ['--force'],
       );
     });
 

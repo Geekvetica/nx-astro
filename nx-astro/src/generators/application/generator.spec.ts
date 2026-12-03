@@ -472,7 +472,7 @@ describe('application generator', () => {
 
       expect(projectConfig.targets?.build?.cache).toBe(true);
       expect(projectConfig.targets?.check?.cache).toBe(true);
-      expect(projectConfig.targets?.sync?.cache).toBe(true);
+      expect(projectConfig.targets?.sync?.cache).toBe(false);
     });
 
     it('should create dev target with caching disabled', async () => {

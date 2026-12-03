@@ -115,14 +115,14 @@ describe('task-builder', () => {
       expect(tasks.check.executor).toBe('@geekvetica/nx-astro:check');
     });
 
-    it('should configure sync task with correct outputs', () => {
+    it('should configure sync task as non-cacheable', () => {
       const astroConfig: Partial<AstroConfig> = {};
 
       const tasks = buildAstroTasks(mockProjectRoot, astroConfig, mockOptions);
 
       expect(tasks.sync).toBeDefined();
       expect(tasks.sync.executor).toBe('@geekvetica/nx-astro:sync');
-      expect(tasks.sync.outputs).toEqual([]);
+      expect(tasks.sync.cache).toBe(false);
     });
 
     it('should configure test task when vitest is installed', () => {
@@ -203,6 +203,28 @@ describe('task-builder', () => {
       expect(tasks).toHaveProperty('generate-types');
     });
 
+    it('should depend on the custom build and sync target names', () => {
+      const tasks = buildAstroTasks(
+        mockProjectRoot,
+        {},
+        {
+          ...mockOptions,
+          buildTargetName: 'compile',
+          syncTargetName: 'generate-types',
+        },
+      );
+
+      expect(tasks.compile.dependsOn).toEqual(['^build', '^compile']);
+      expect(tasks.preview.dependsOn).toEqual(['compile']);
+      expect(tasks.check.dependsOn).toEqual(['generate-types']);
+    });
+
+    it('should not duplicate ^build when the build target keeps its name', () => {
+      const tasks = buildAstroTasks(mockProjectRoot, {}, mockOptions);
+
+      expect(tasks.build.dependsOn).toEqual(['^build']);
+    });
+
     it('should configure build inputs correctly', () => {
       const astroConfig: Partial<AstroConfig> = {};
 
@@ -220,7 +242,6 @@ describe('task-builder', () => {
 
       expect(tasks.build.cache).toBe(true);
       expect(tasks.check.cache).toBe(true);
-      expect(tasks.sync.cache).toBe(true);
     });
 
     it('should set cache: false for non-cacheable tasks', () => {
@@ -293,15 +314,6 @@ describe('task-builder', () => {
         expect(tasks.build.outputs).not.toContainEqual(
           expect.stringContaining('.astro'),
         );
-      });
-    });
-
-    describe('sync task outputs', () => {
-      it('should have empty outputs array since sync generates internal metadata', () => {
-        const tasks = buildAstroTasks(mockProjectRoot, {}, mockOptions);
-
-        expect(tasks.sync.outputs).toBeDefined();
-        expect(tasks.sync.outputs).toEqual([]);
       });
     });
   });

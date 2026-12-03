@@ -65,7 +65,7 @@ export function buildAstroTasks(
     ],
     outputs: [`{workspaceRoot}/dist/{projectRoot}`],
     cache: true,
-    dependsOn: ['^build'],
+    dependsOn: [...new Set(['^build', `^${options.buildTargetName}`])],
   };
 
   // Preview task - serves built application
@@ -73,7 +73,7 @@ export function buildAstroTasks(
     executor: '@geekvetica/nx-astro:preview',
     options: {},
     cache: false,
-    dependsOn: ['build'],
+    dependsOn: [options.buildTargetName],
   };
 
   // Check task - type checking
@@ -88,24 +88,17 @@ export function buildAstroTasks(
       },
     ],
     cache: true,
-    dependsOn: ['sync'],
+    dependsOn: [options.syncTargetName],
   };
 
   // Sync task - generates types for content collections
-  // Note: outputs is empty because .astro/ directory contains only internal metadata
-  // that Astro regenerates automatically. Including it in cache causes issues on CI
-  // where the directory doesn't exist initially.
+  // Not cacheable: it only writes .astro/, which is not a cacheable output (it did
+  // not exist on CI and mixes in internal metadata). With cache: true and no
+  // outputs, deleting .astro/ produced a cache hit that generated nothing.
   tasks[options.syncTargetName] = {
     executor: '@geekvetica/nx-astro:sync',
     options: {},
-    inputs: [
-      `{projectRoot}/src/content/**/*`,
-      {
-        externalDependencies: ['astro'],
-      },
-    ],
-    outputs: [],
-    cache: true,
+    cache: false,
   };
 
   // Test task - runs Vitest tests (only if vitest is installed)

@@ -20,8 +20,13 @@ jest.mock('../../utils/command-builder', () => ({
     };
   }),
   buildCommandString: jest.fn(
-    (binary: string, args: string[], rootDir: string) => {
-      return `pnpm exec ${binary} ${args.join(' ')}`.trim();
+    (
+      binary: string,
+      args: string[],
+      rootDir: string,
+      rawArgs: string[] = [],
+    ) => {
+      return `pnpm exec ${binary} ${[...args, ...rawArgs].join(' ')}`.trim();
     },
   ),
 }));
@@ -264,6 +269,24 @@ describe('Test Executor', () => {
       (process.on as jest.Mock).mockRestore();
     });
 
+    it('should still watch when watch=true and run=true because run is the default', async () => {
+      const options: TestExecutorSchema = { watch: true, run: true };
+
+      mockSpawn.mockReturnValue({
+        stdout: { on: jest.fn() },
+        stderr: { on: jest.fn() },
+        on: jest.fn(),
+        kill: jest.fn(),
+      });
+
+      executor(options, context);
+      await new Promise((r) => setImmediate(r));
+
+      expect(mockSpawn).toHaveBeenCalled();
+      expect(mockSpawn.mock.calls[0][1]).toContain('watch');
+      expect(mockExec).not.toHaveBeenCalled();
+    });
+
     it('should not use watch when ci=true', async () => {
       const options: TestExecutorSchema = { watch: true, ci: true };
 
@@ -314,7 +337,7 @@ describe('Test Executor', () => {
   });
 
   describe('CI Mode', () => {
-    it('should enable CI mode with ci=true', async () => {
+    it('should not pass --ci because vitest rejects it as an unknown option', async () => {
       const options: TestExecutorSchema = { ci: true };
 
       mockExec.mockImplementation((cmd: string, opts: any, callback: any) => {
@@ -325,7 +348,8 @@ describe('Test Executor', () => {
       await executor(options, context);
 
       const command = mockExec.mock.calls[0][0];
-      expect(command).toContain('--ci');
+      expect(command).not.toContain('--ci');
+      expect(command).toContain('vitest run');
     });
 
     it('should disable watch in CI mode', async () => {
@@ -434,6 +458,30 @@ describe('Test Executor', () => {
       const command = mockExec.mock.calls[0][0];
       expect(command).toContain('--reporter');
       expect(command).toContain('verbose');
+    });
+
+    it('should pass additionalArgs to the command builder as raw args in run mode', async () => {
+      const { buildCommandString } = jest.requireMock(
+        '../../utils/command-builder',
+      );
+      const options: TestExecutorSchema = {
+        testPathPattern: 'src/a b',
+        additionalArgs: ['--bail 1'],
+      };
+
+      mockExec.mockImplementation((cmd: string, opts: any, callback: any) => {
+        callback(null, { stdout: 'Tests passed', stderr: '' });
+        return {} as any;
+      });
+
+      await executor(options, context);
+
+      expect(buildCommandString).toHaveBeenLastCalledWith(
+        'vitest',
+        ['run', '--root', expect.any(String), 'src/a b'],
+        expect.any(String),
+        ['--bail 1'],
+      );
     });
 
     it('should handle additional args', async () => {
@@ -573,7 +621,7 @@ describe('Test Executor', () => {
 
       const command = mockExec.mock.calls[0][0];
       expect(command).toContain('--coverage');
-      expect(command).toContain('--ci');
+      expect(command).not.toContain('--ci');
       expect(command).toContain('--reporter');
       expect(command).toContain('json');
       expect(command).toContain('--config');

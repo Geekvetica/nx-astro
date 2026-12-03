@@ -5,9 +5,11 @@ export interface BuildExecutorSchema {
   outputPath?: string;
 
   /**
-   * Build mode: 'static' for static site generation, 'server' for SSR
+   * Astro environment mode passed as --mode (for example 'production' or
+   * 'staging'). It does not choose static or server output; use `output` in
+   * astro.config for that. 'static' and 'server' are still accepted.
    */
-  mode?: 'static' | 'server';
+  mode?: string;
 
   /**
    * Enable verbose output
@@ -21,8 +23,7 @@ export interface BuildExecutorSchema {
   root?: string;
 
   /**
-   * Path to Astro config file
-   * @default "astro.config.mjs"
+   * Path to Astro config file. When omitted, Astro finds astro.config.* itself.
    */
   config?: string;
 
@@ -38,12 +39,14 @@ export interface BuildExecutorSchema {
 
   /**
    * Generate source maps
+   * @deprecated Has no effect and is not passed to Astro.
    * @default false
    */
   sourcemap?: boolean;
 
   /**
    * Clean output directory before build
+   * @deprecated Has no effect and is not passed to Astro.
    * @default true
    */
   clean?: boolean;

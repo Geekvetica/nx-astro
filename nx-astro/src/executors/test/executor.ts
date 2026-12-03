@@ -37,7 +37,10 @@ export default async function testExecutor(
     const args: string[] = [];
 
     // Determine command mode: run (default) or watch
-    // CI mode forces run mode and disables watch
+    // ci forces run mode and disables watch. vitest has no --ci flag (it
+    // rejects it as an unknown option); `vitest run` is already non-interactive
+    // and vitest detects CI from the CI environment variable. `run` is the
+    // default, so it has no effect and an explicit watch wins.
     const useWatchMode = options.watch && !options.ci;
 
     if (useWatchMode) {
@@ -52,10 +55,6 @@ export default async function testExecutor(
     // Add optional flags
     if (options.coverage) {
       args.push('--coverage');
-    }
-
-    if (options.ci) {
-      args.push('--ci');
     }
 
     if (options.config) {
@@ -76,17 +75,16 @@ export default async function testExecutor(
       args.push(options.testPathPattern);
     }
 
-    // Add additional arguments
-    if (options.additionalArgs && options.additionalArgs.length > 0) {
-      args.push(...options.additionalArgs);
-    }
+    // additionalArgs are trusted config: spawn gets them as separate entries,
+    // exec gets them appended verbatim so the shell splits them as before
+    const additionalArgs = options.additionalArgs ?? [];
 
     // Watch mode: use spawn (keep running)
     // Run mode: use exec (exit after completion)
     if (useWatchMode) {
-      return await runWatchMode(args, context);
+      return await runWatchMode([...args, ...additionalArgs], context);
     } else {
-      return await runTestMode(args, context);
+      return await runTestMode(args, additionalArgs, context);
     }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
@@ -104,9 +102,15 @@ export default async function testExecutor(
  */
 async function runTestMode(
   args: string[],
+  additionalArgs: string[],
   context: ExecutorContext,
 ): Promise<TestExecutorOutput> {
-  const command = buildCommandString('vitest', args, context.root);
+  const command = buildCommandString(
+    'vitest',
+    args,
+    context.root,
+    additionalArgs,
+  );
 
   logger.info(`Executing: ${command}`);
 

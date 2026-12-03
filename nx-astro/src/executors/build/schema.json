@@ -11,8 +11,7 @@
     },
     "mode": {
       "type": "string",
-      "enum": ["static", "server"],
-      "description": "Build mode: 'static' for static site generation, 'server' for SSR"
+      "description": "Astro environment mode passed as --mode (for example 'production' or 'staging'; it selects the .env.[mode] files and import.meta.env.MODE). It does not choose static or server output: use output in astro.config for that. 'static' and 'server' are still accepted but are not Astro build modes"
     },
     "verbose": {
       "type": "boolean",
@@ -25,8 +24,7 @@
     },
     "config": {
       "type": "string",
-      "description": "Path to Astro config file",
-      "default": "astro.config.mjs"
+      "description": "Path to Astro config file (default: Astro finds astro.config.* itself)"
     },
     "site": {
       "type": "string",
@@ -39,11 +37,13 @@
     "sourcemap": {
       "type": "boolean",
       "description": "Generate source maps",
+      "x-deprecated": "Has no effect and is not passed to Astro. Configure sourcemaps in astro.config (vite.build.sourcemap).",
       "default": false
     },
     "clean": {
       "type": "boolean",
       "description": "Clean output directory before build",
+      "x-deprecated": "Has no effect and is not passed to Astro, which always empties outDir before building.",
       "default": true
     },
     "additionalArgs": {

@@ -33,6 +33,7 @@ const EXCLUDED_FILE_PATTERNS = [
   /^yarn\.lock$/,
   /^pnpm-lock\.yaml$/,
   /^bun\.lockb$/,
+  /^bun\.lock$/,
 
   // OS files
   /^\.DS_Store$/,

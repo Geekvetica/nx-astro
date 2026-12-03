@@ -211,4 +211,61 @@ describe('@geekvetica/nx-astro plugin', () => {
       expect(typeof entry.createDependencies).toBe('function');
     });
   });
+
+  describe('project name', () => {
+    const run = async (files: Record<string, string>, configFile: string) => {
+      vol.fromJSON(files, '/workspace');
+      const [, createNodesFunction] = createNodesV2;
+      const results = await createNodesFunction([configFile], {}, context);
+      return results[0][1].projects?.['apps/my-app'];
+    };
+
+    it('should name the project after its directory when no package.json or project.json exists', async () => {
+      const project = await run(
+        { 'apps/my-app/astro.config.ts': 'export default {};' },
+        'apps/my-app/astro.config.ts',
+      );
+
+      expect(project?.name).toBe('my-app');
+    });
+
+    it('should lowercase the inferred name like Nx does', async () => {
+      vol.fromJSON(
+        { 'apps/My-App/astro.config.ts': 'export default {};' },
+        '/workspace',
+      );
+      const [, createNodesFunction] = createNodesV2;
+      const results = await createNodesFunction(
+        ['apps/My-App/astro.config.ts'],
+        {},
+        context,
+      );
+
+      expect(results[0][1].projects?.['apps/My-App']?.name).toBe('my-app');
+    });
+
+    it('should not set a name when package.json exists', async () => {
+      const project = await run(
+        {
+          'apps/my-app/astro.config.ts': 'export default {};',
+          'apps/my-app/package.json': '{"name":"@acme/my-app"}',
+        },
+        'apps/my-app/astro.config.ts',
+      );
+
+      expect(project?.name).toBeUndefined();
+    });
+
+    it('should not set a name when project.json exists', async () => {
+      const project = await run(
+        {
+          'apps/my-app/astro.config.ts': 'export default {};',
+          'apps/my-app/project.json': '{"name":"my-app"}',
+        },
+        'apps/my-app/astro.config.ts',
+      );
+
+      expect(project?.name).toBeUndefined();
+    });
+  });
 });

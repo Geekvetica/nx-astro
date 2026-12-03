@@ -5,6 +5,7 @@ import {
   buildAstroCommandString,
   buildCommand,
   buildCommandString,
+  quoteShellArg,
 } from './command-builder';
 
 // Mock fs module
@@ -16,6 +17,62 @@ jest.mock('fs', () => {
 describe('command-builder', () => {
   beforeEach(() => {
     vol.reset();
+  });
+
+  describe('quoteShellArg', () => {
+    it('should leave simple arguments and paths untouched', () => {
+      expect(quoteShellArg('--root', 'linux')).toBe('--root');
+      expect(quoteShellArg('/work/apps/my-app', 'linux')).toBe(
+        '/work/apps/my-app',
+      );
+      expect(quoteShellArg('C:\\work\\app', 'win32')).toBe('C:\\work\\app');
+    });
+
+    it('should single-quote paths with spaces on POSIX', () => {
+      expect(quoteShellArg('/my work/app', 'linux')).toBe("'/my work/app'");
+    });
+
+    it('should neutralise shell metacharacters on POSIX', () => {
+      expect(quoteShellArg('a; rm -rf ~ $(id) `id`', 'linux')).toBe(
+        "'a; rm -rf ~ $(id) `id`'",
+      );
+    });
+
+    it('should escape single quotes on POSIX', () => {
+      expect(quoteShellArg("it's", 'linux')).toBe("'it'\\''s'");
+    });
+
+    it('should quote backslashes on POSIX', () => {
+      expect(quoteShellArg('a\\b', 'linux')).toBe("'a\\b'");
+    });
+
+    it('should re-quote a value already wrapped in matching quotes', () => {
+      expect(quoteShellArg('"/my work/app"', 'linux')).toBe("'/my work/app'");
+      expect(quoteShellArg("'/my work/app'", 'linux')).toBe("'/my work/app'");
+      expect(quoteShellArg('"/my work/app"', 'win32')).toBe('"/my work/app"');
+    });
+
+    it('should double trailing backslashes on Windows', () => {
+      expect(quoteShellArg('C:\\my work\\', 'win32')).toBe('"C:\\my work\\\\"');
+    });
+
+    it('should double backslashes before a quote on Windows', () => {
+      expect(quoteShellArg('a b\\"c', 'win32')).toBe('"a b\\\\""c"');
+    });
+
+    it('should quote an empty argument', () => {
+      expect(quoteShellArg('', 'linux')).toBe("''");
+    });
+
+    it('should double-quote paths with spaces on Windows', () => {
+      expect(quoteShellArg('C:\\my work\\app', 'win32')).toBe(
+        '"C:\\my work\\app"',
+      );
+    });
+
+    it('should double-quote cmd metacharacters on Windows', () => {
+      expect(quoteShellArg('a&b', 'win32')).toBe('"a&b"');
+    });
   });
 
   describe('getCommandPrefix', () => {
@@ -217,6 +274,20 @@ describe('command-builder', () => {
   });
 
   describe('buildAstroCommandString', () => {
+    it('should quote arguments containing spaces and metacharacters', () => {
+      vol.fromJSON({ '/project/pnpm-lock.yaml': '' });
+
+      const result = buildAstroCommandString(
+        'build',
+        ['--root', '/my work/app', '--site', 'x; id'],
+        '/project',
+      );
+
+      expect(result).toBe(
+        "pnpm exec astro build --root '/my work/app' --site 'x; id'",
+      );
+    });
+
     it('should build command string for bun with check subcommand', () => {
       // Arrange
       vol.fromJSON({
@@ -456,7 +527,51 @@ describe('command-builder', () => {
     });
   });
 
+  describe('raw additional arguments', () => {
+    beforeEach(() => {
+      vol.fromJSON({ '/project/pnpm-lock.yaml': '' });
+    });
+
+    it('should append raw args verbatim after quoted args for astro commands', () => {
+      const result = buildAstroCommandString(
+        'build',
+        ['--root', '/my work/app'],
+        '/project',
+        ['--site https://example.com', '"a b"', "--x='y z'"],
+      );
+
+      expect(result).toBe(
+        "pnpm exec astro build --root '/my work/app' --site https://example.com \"a b\" --x='y z'",
+      );
+    });
+
+    it('should append raw args verbatim after quoted args for other binaries', () => {
+      const result = buildCommandString(
+        'vitest',
+        ['run', '--root', '/my work/app'],
+        '/project',
+        ['--bail 1'],
+      );
+
+      expect(result).toBe(
+        "pnpm exec vitest run --root '/my work/app' --bail 1",
+      );
+    });
+  });
+
   describe('buildCommandString', () => {
+    it('should quote arguments containing spaces', () => {
+      vol.fromJSON({ '/project/pnpm-lock.yaml': '' });
+
+      const result = buildCommandString(
+        'vitest',
+        ['run', '--root', '/my work/app'],
+        '/project',
+      );
+
+      expect(result).toBe("pnpm exec vitest run --root '/my work/app'");
+    });
+
     it('should build command string for vitest with bun', () => {
       // Arrange
       vol.fromJSON({

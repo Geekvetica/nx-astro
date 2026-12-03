@@ -48,7 +48,12 @@ function validateAstroDependency(
 
   // Package is not installed
   const packageManager = detectPackageManager(context.root);
-  const installCommand = getInstallCommand('astro', packageManager, true);
+  const installCommand = getInstallCommand(
+    'astro',
+    packageManager,
+    true,
+    context.root,
+  );
 
   // Show installation instructions
   const errorMessage = [
@@ -112,6 +117,7 @@ async function validateCheckDependency(
     '@astrojs/check',
     packageManager,
     true,
+    context.root,
   );
 
   // Auto-install if enabled
@@ -245,17 +251,16 @@ export default async function checkExecutor(
       args.push('--verbose');
     }
 
-    // Add additional arguments
-    if (options.additionalArgs && options.additionalArgs.length > 0) {
-      args.push(...options.additionalArgs);
-    }
+    // additionalArgs are trusted config: spawn gets them as separate entries,
+    // exec gets them appended verbatim so the shell splits them as before
+    const additionalArgs = options.additionalArgs ?? [];
 
     // Watch mode: use spawn (keep running)
     // Non-watch mode: use exec (exit after completion)
     if (options.watch) {
-      return await runWatchMode(args, context);
+      return await runWatchMode([...args, ...additionalArgs], context);
     } else {
-      return await runCheckMode(args, context);
+      return await runCheckMode(args, additionalArgs, context);
     }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
@@ -273,6 +278,7 @@ export default async function checkExecutor(
  */
 async function runCheckMode(
   args: string[],
+  additionalArgs: string[],
   context: ExecutorContext,
 ): Promise<CheckExecutorOutput> {
   // args array is ['check', '--root', projectRoot, ...other options]
@@ -284,6 +290,7 @@ async function runCheckMode(
     subcommand,
     commandArgs,
     context.root,
+    additionalArgs,
   );
 
   logger.info(`Executing: ${commandString}`);

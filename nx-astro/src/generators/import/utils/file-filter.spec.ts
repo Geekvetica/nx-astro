@@ -42,6 +42,7 @@ describe('shouldIncludeFile', () => {
       expect(shouldIncludeFile('yarn.lock')).toBe(false);
       expect(shouldIncludeFile('pnpm-lock.yaml')).toBe(false);
       expect(shouldIncludeFile('bun.lockb')).toBe(false);
+      expect(shouldIncludeFile('bun.lock')).toBe(false);
     });
 
     it('should exclude OS files', () => {
@@ -116,10 +117,10 @@ describe('shouldIncludeFile', () => {
 
     it('should handle deeply nested included paths', () => {
       expect(shouldIncludeFile('src/components/ui/forms/Input.astro')).toBe(
-        true
+        true,
       );
       expect(shouldIncludeFile('docs/guides/advanced/deployment.md')).toBe(
-        true
+        true,
       );
     });
   });
