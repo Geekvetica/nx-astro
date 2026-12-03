@@ -269,4 +269,43 @@ import A from '@my/a';
       expect(specifiers(source)).toEqual(['@my/a', '@my/b']);
     });
   });
+
+  describe('document structure', () => {
+    it('should allow html comments before the opening fence', () => {
+      const source = `<!-- generated -->\n---\nimport a from '@my/a';\n---\n<p/>`;
+      expect(specifiers(source)).toEqual(['@my/a']);
+    });
+
+    it('should accept an indented closing fence', () => {
+      const source = `---\nimport a from '@my/a';\n  ---\n<script>import b from '@my/b';</script>`;
+      expect(specifiers(source)).toEqual(['@my/a', '@my/b']);
+    });
+
+    it('should accept a closing fence directly followed by markup', () => {
+      const source = `---\nimport a from '@my/a';\n---<script>import b from '@my/b';</script>`;
+      expect(specifiers(source)).toEqual(['@my/a', '@my/b']);
+    });
+
+    it('should find dynamic imports with literal specifiers in markup', () => {
+      const source = `<Image src={import('@my/a.png')} alt="" />`;
+      expect(extractAstroImports(source)).toEqual([
+        { specifier: '@my/a.png', type: 'dynamic' },
+      ]);
+    });
+
+    it('should not report a script dynamic import twice', () => {
+      const source = `<script>const m = import('@my/lazy');</script>`;
+      expect(specifiers(source)).toEqual(['@my/lazy']);
+    });
+
+    it('should not be swallowed by a self-closing style tag', () => {
+      const source = `<style set:html={css} />\n<script>import '@my/after';</script>`;
+      expect(specifiers(source)).toEqual(['@my/after']);
+    });
+
+    it('should not look for a style end before the style tag', () => {
+      const source = `<style>a{}</style>\n<style>b{}</style>\n<script>import '@my/s';</script>`;
+      expect(specifiers(source)).toEqual(['@my/s']);
+    });
+  });
 });

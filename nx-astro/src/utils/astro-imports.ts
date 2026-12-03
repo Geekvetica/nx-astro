@@ -22,9 +22,11 @@ export function extractAstroImports(source: string): AstroImport[] {
     source.charCodeAt(0) === 0xfeff ? source.slice(1) : source,
   );
   const imports = scanScript(frontmatter);
-  for (const body of findProcessedScripts(markup)) {
+  const { scripts, text } = findProcessedScripts(markup);
+  for (const body of scripts) {
     imports.push(...scanScript(body));
   }
+  imports.push(...findMarkupDynamicImports(text));
   return imports;
 }
 
@@ -32,12 +34,12 @@ function splitFrontmatter(source: string): {
   frontmatter: string;
   markup: string;
 } {
-  const open = /^\s*---[ \t]*\r?\n/.exec(source);
+  const open = /^(?:\s|<!--[\s\S]*?-->)*---[ \t]*\r?\n/.exec(source);
   if (!open) {
     return { frontmatter: '', markup: source };
   }
   const rest = source.slice(open[0].length);
-  const close = /(^|\n)---[ \t]*(\r?\n|$)/.exec(rest);
+  const close = /(^|\n)[ \t]*---[ \t]*(\r?\n|$|(?=<))/.exec(rest);
   if (!close) {
     return { frontmatter: rest, markup: '' };
   }
@@ -59,41 +61,77 @@ function splitFrontmatter(source: string): {
  * A missed script would drop a real dependency, so all scanning here
  * resynchronises instead of giving up when it meets something odd.
  */
-function findProcessedScripts(markup: string): string[] {
-  const bodies: string[] = [];
+function findProcessedScripts(markup: string): {
+  scripts: string[];
+  /** The markup outside comments, styles and script blocks. */
+  text: string;
+} {
+  const scripts: string[] = [];
+  const text: string[] = [];
+  let textStart = 0;
   let i = 0;
+
+  const skipTo = (from: number, to: number) => {
+    text.push(markup.slice(textStart, from));
+    textStart = to;
+    i = to;
+  };
+
   while (i < markup.length) {
     if (markup.startsWith('<!--', i)) {
       const end = markup.indexOf('-->', i + 4);
-      i = end === -1 ? i + 4 : end + 3;
+      if (end === -1) i++;
+      else skipTo(i, end + 3);
     } else if (
       markup[i] === '{' &&
       /^\{\s*\/\*/.test(markup.slice(i, i + 40))
     ) {
       const end = markup.indexOf('*/', i);
-      i = end === -1 ? i + 1 : end + 2;
-    } else if (/^<style[\s>]/i.test(markup.slice(i, i + 7))) {
-      const end = markup.search(/<\/style/i);
-      i = end <= i ? i + 6 : end + 7;
+      if (end === -1) i++;
+      else skipTo(i, end + 2);
+    } else if (/^<style[\s/>]/i.test(markup.slice(i, i + 7))) {
+      const tagEnd = findTagEnd(markup, i + 6);
+      if (markup.slice(i, tagEnd).endsWith('/>')) {
+        skipTo(i, tagEnd);
+        continue;
+      }
+      const end = indexOfClosingTag(markup, 'style', tagEnd);
+      skipTo(i, end === -1 ? tagEnd : end + 7);
     } else if (/^<script[\s/>]/i.test(markup.slice(i, i + 8))) {
       const tagEnd = findTagEnd(markup, i + 7);
       const attributes = markup.slice(i + 7, tagEnd);
       if (attributes.endsWith('/>')) {
-        i = tagEnd;
+        skipTo(i, tagEnd);
         continue;
       }
-      const rest = markup.slice(tagEnd);
-      const bodyEnd = rest.search(/<\/script/i);
-      const body = bodyEnd === -1 ? rest : rest.slice(0, bodyEnd);
+      const bodyEnd = indexOfClosingTag(markup, 'script', tagEnd);
+      const body = markup.slice(tagEnd, bodyEnd === -1 ? undefined : bodyEnd);
       if (isProcessedScript(attributes)) {
-        bodies.push(body);
+        scripts.push(body);
       }
-      i = bodyEnd === -1 ? markup.length : tagEnd + bodyEnd + 8;
+      skipTo(i, bodyEnd === -1 ? markup.length : bodyEnd + 8);
     } else {
       i++;
     }
   }
-  return bodies;
+  text.push(markup.slice(textStart));
+  return { scripts, text: text.join('\n') };
+}
+
+function indexOfClosingTag(markup: string, tag: string, from: number): number {
+  const closing = new RegExp(`</${tag}`, 'gi');
+  closing.lastIndex = from;
+  return closing.exec(markup)?.index ?? -1;
+}
+
+/** `import('literal')` in markup expressions, e.g. `<Image src={import('./a.png')} />`. */
+function findMarkupDynamicImports(text: string): AstroImport[] {
+  const found: AstroImport[] = [];
+  const pattern = /\bimport\s*\(\s*(['"`])([^'"`\n$]+)\1\s*[,)]/g;
+  for (const match of text.matchAll(pattern)) {
+    found.push({ specifier: match[2], type: 'dynamic' });
+  }
+  return found;
 }
 
 function isProcessedScript(attributes: string): boolean {
@@ -182,6 +220,8 @@ function startsRegex(previous: string, previousWord: string): boolean {
 }
 
 function scanScript(code: string): AstroImport[] {
+  unterminatedTemplates = new Set();
+  templateDepth = 0;
   const imports: AstroImport[] = [];
   let previous = '';
   let previousWord = '';
@@ -252,7 +292,30 @@ function skipNonCode(code: string, from: number): number {
   return from;
 }
 
+/**
+ * Positions of templates already known to be unterminated, so that nested
+ * unterminated templates are scanned once instead of exponentially often.
+ * Reset by every scanScript call; scanning is synchronous.
+ */
+let unterminatedTemplates = new Set<number>();
+let templateDepth = 0;
+const MAX_TEMPLATE_DEPTH = 32;
+
 function skipTemplate(code: string, from: number): number {
+  if (unterminatedTemplates.has(from) || templateDepth >= MAX_TEMPLATE_DEPTH) {
+    return -1;
+  }
+  templateDepth++;
+  try {
+    const end = scanTemplate(code, from);
+    if (end === -1) unterminatedTemplates.add(from);
+    return end;
+  } finally {
+    templateDepth--;
+  }
+}
+
+function scanTemplate(code: string, from: number): number {
   let i = from + 1;
   while (i < code.length) {
     const char = code[i];
@@ -333,7 +396,10 @@ function skipTrivia(code: string, from: number): number {
       code[i] === '/' &&
       (code[i + 1] === '/' || code[i + 1] === '*')
     ) {
-      i = skipNonCode(code, i);
+      const next = skipNonCode(code, i);
+      // An unterminated comment makes no progress: stop instead of looping
+      if (next === i) break;
+      i = next;
     } else {
       break;
     }
