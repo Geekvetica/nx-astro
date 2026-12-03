@@ -3,7 +3,7 @@
 # =============================================================================
 #
 # Purpose:
-#   Automated continuous integration pipeline that runs on every push and PR.
+#   Automated continuous integration pipeline that runs on pushes to main and on PRs.
 #   Ensures code quality, runs tests, and validates the build process.
 #
 # Triggers:
@@ -158,9 +158,11 @@ jobs:
             ${{ runner.os }}-nx-cache-
 
       - name: Run lint on affected projects
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
           if [ "${{ github.event_name }}" == "pull_request" ]; then
-            pnpm exec nx affected -t lint --base=origin/${{ github.base_ref }} --head=HEAD --parallel=3
+            pnpm exec nx affected -t lint --base="origin/$BASE_REF" --head=HEAD --parallel=3
           else
             pnpm exec nx run-many -t lint --all --parallel=3
           fi
@@ -215,9 +217,11 @@ jobs:
             ${{ runner.os }}-nx-cache-
 
       - name: Run tests on affected projects
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
           if [ "${{ github.event_name }}" == "pull_request" ]; then
-            pnpm exec nx affected -t test --base=origin/${{ github.base_ref }} --head=HEAD --parallel=3 --configuration=ci
+            pnpm exec nx affected -t test --base="origin/$BASE_REF" --head=HEAD --parallel=3 --configuration=ci
           else
             pnpm exec nx run-many -t test --all --parallel=3 --configuration=ci
           fi

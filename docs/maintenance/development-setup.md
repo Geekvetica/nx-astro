@@ -393,7 +393,7 @@ npx nx run-many -t build --all --parallel=2
 The project uses GitHub Actions for CI/CD. When developing:
 
 1. All CI checks must pass before merging
-2. Tests run on every push and PR
+2. Tests run on pushes to `main` and on PRs
 3. E2E tests verify plugin functionality
 4. Coverage reports are generated
 

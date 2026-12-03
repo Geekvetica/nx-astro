@@ -45,4 +45,15 @@ describe('workspace CI configuration', () => {
 
     expect(permissions?.trim()).toBe('contents: read');
   });
+
+  it('passes the base branch name to the shell only through an environment variable', () => {
+    const uses = workflow
+      .split('\n')
+      .filter((line) => line.includes('github.base_ref'));
+
+    expect(uses.length).toBeGreaterThan(0);
+    for (const line of uses) {
+      expect(line.trim()).toBe('BASE_REF: ${{ github.base_ref }}');
+    }
+  });
 });
