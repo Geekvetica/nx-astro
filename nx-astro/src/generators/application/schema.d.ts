@@ -24,7 +24,7 @@ export interface ApplicationGeneratorSchema {
    * Starter template to use
    * @default "minimal"
    */
-  template?: 'minimal' | 'blog' | 'portfolio';
+  template?: 'minimal';
 
   /**
    * Skip formatting files after generation
@@ -33,7 +33,9 @@ export interface ApplicationGeneratorSchema {
   skipFormat?: boolean;
 
   /**
-   * Major Astro version to target
+   * Deprecated: this option has no effect. The init generator's
+   * `--astroVersion` option chooses the major Astro version.
+   * @deprecated has no effect; use the init generator's `--astroVersion`
    * @default "latest"
    */
   astroVersion?: '5' | '6' | '7' | 'latest';

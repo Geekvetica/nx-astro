@@ -30,26 +30,8 @@
     "template": {
       "type": "string",
       "description": "Starter template to use",
-      "enum": ["minimal", "blog", "portfolio"],
-      "default": "minimal",
-      "x-prompt": {
-        "message": "Which template would you like to use?",
-        "type": "list",
-        "items": [
-          {
-            "value": "minimal",
-            "label": "Minimal - A basic starter template"
-          },
-          {
-            "value": "blog",
-            "label": "Blog - A blog template with content collections"
-          },
-          {
-            "value": "portfolio",
-            "label": "Portfolio - A portfolio template"
-          }
-        ]
-      }
+      "enum": ["minimal"],
+      "default": "minimal"
     },
     "skipFormat": {
       "type": "boolean",
@@ -58,7 +40,8 @@
     },
     "astroVersion": {
       "type": "string",
-      "description": "Major Astro version to target",
+      "description": "Deprecated: this option has no effect. The init generator's --astroVersion option chooses the major Astro version.",
+      "x-deprecated": "This option has no effect. Use the init generator's --astroVersion option to choose the major Astro version.",
       "enum": ["5", "6", "7", "latest"],
       "default": "latest"
     }

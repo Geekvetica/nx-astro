@@ -503,110 +503,37 @@ describe('application generator', () => {
     });
   });
 
-  describe('astroVersion option', () => {
-    it('should default to latest when astroVersion is not specified', async () => {
-      const options: ApplicationGeneratorSchema = {
-        name: 'version-default',
-      };
-
-      await applicationGenerator(tree, options);
-
-      const astroConfig = tree.read(
-        'apps/version-default/astro.config.mjs',
-        'utf-8',
-      );
-      expect(astroConfig).toContain("output: 'static'");
-      expect(astroConfig).not.toContain("output: 'hybrid'");
-    });
-
-    it('should generate Astro 5 compatible config when astroVersion is 5', async () => {
-      const options: ApplicationGeneratorSchema = {
-        name: 'astro5-app',
-        astroVersion: '5',
-      };
-
-      await applicationGenerator(tree, options);
-
-      const astroConfig = tree.read(
-        'apps/astro5-app/astro.config.mjs',
-        'utf-8',
-      );
-      expect(astroConfig).toContain("output: 'static'");
-      expect(astroConfig).not.toContain("output: 'hybrid'");
-    });
-
-    it('should generate Astro 6 compatible config when astroVersion is 6', async () => {
-      const options: ApplicationGeneratorSchema = {
-        name: 'astro6-app',
-        astroVersion: '6',
-      };
-
-      await applicationGenerator(tree, options);
-
-      const astroConfig = tree.read(
-        'apps/astro6-app/astro.config.mjs',
-        'utf-8',
-      );
-      expect(astroConfig).toContain("output: 'static'");
-      expect(astroConfig).not.toContain("output: 'hybrid'");
-    });
-
-    it('should generate Astro 7 compatible config when astroVersion is 7', async () => {
-      const options: ApplicationGeneratorSchema = {
-        name: 'astro7-app',
-        astroVersion: '7',
-      };
-
-      await applicationGenerator(tree, options);
-
-      const astroConfig = tree.read(
-        'apps/astro7-app/astro.config.mjs',
-        'utf-8',
-      );
-      expect(astroConfig).toContain("output: 'static'");
-      expect(astroConfig).not.toContain("output: 'hybrid'");
-    });
-
-    it('should generate Astro 7 compatible config when astroVersion is latest', async () => {
-      const options: ApplicationGeneratorSchema = {
-        name: 'astro-latest',
-        astroVersion: 'latest',
-      };
-
-      await applicationGenerator(tree, options);
-
-      const astroConfig = tree.read(
-        'apps/astro-latest/astro.config.mjs',
-        'utf-8',
-      );
-      expect(astroConfig).toContain("output: 'static'");
-      expect(astroConfig).not.toContain("output: 'hybrid'");
-    });
-
-    it('should generate ESM config file for all versions', async () => {
-      for (const version of ['5', '6', '7', 'latest'] as const) {
-        const options: ApplicationGeneratorSchema = {
-          name: `esm-${version}`,
-          astroVersion: version,
-        };
-
-        await applicationGenerator(tree, options);
-
-        expect(tree.exists(`apps/esm-${version}/astro.config.mjs`)).toBe(true);
+  describe('astroVersion option (deprecated)', () => {
+    const snapshotOf = (projectRoot: string) => {
+      const files: Record<string, string | null> = {};
+      for (const change of tree.listChanges()) {
+        if (change.path.startsWith(`${projectRoot}/`)) {
+          files[change.path.replace(projectRoot, '')] =
+            change.content?.toString() ?? null;
+        }
       }
-    });
+      return files;
+    };
 
-    it('should generate TypeScript config compatible with Astro 5+', async () => {
-      const options: ApplicationGeneratorSchema = {
-        name: 'ts-compat',
-        astroVersion: '5',
-      };
+    it.each(['5', '6', '7', 'latest'] as const)(
+      'should still be accepted and have no effect on the generated files for %s',
+      async (astroVersion) => {
+        await applicationGenerator(tree, { name: 'plain-app' });
+        await applicationGenerator(tree, {
+          name: 'versioned-app',
+          astroVersion,
+        });
 
-      await applicationGenerator(tree, options);
-
-      const tsConfig = readJson(tree, 'apps/ts-compat/tsconfig.json');
-      expect(tsConfig.include).toContain('.astro/types.d.ts');
-    });
+        expect(snapshotOf('apps/versioned-app')).toEqual(
+          Object.fromEntries(
+            Object.entries(snapshotOf('apps/plain-app')).map(([file, text]) => [
+              file,
+              text?.replace(/plain-app/g, 'versioned-app') ?? null,
+            ]),
+          ),
+        );
+      },
+    );
   });
 
   describe('template option', () => {
@@ -635,28 +562,14 @@ describe('application generator', () => {
       ).toBe(true);
     });
 
-    // Blog and portfolio templates can be implemented later
-    it.skip('should create blog template', async () => {
-      const options: ApplicationGeneratorSchema = {
+    it('should reject templates other than minimal when used programmatically', async () => {
+      const options = {
         name: 'blog-app',
         template: 'blog',
-      };
+      } as unknown as ApplicationGeneratorSchema;
 
-      await applicationGenerator(tree, options);
-
-      expect(tree.exists('apps/blog-app/src/content/config.ts')).toBe(true);
-    });
-
-    it.skip('should create portfolio template', async () => {
-      const options: ApplicationGeneratorSchema = {
-        name: 'portfolio-app',
-        template: 'portfolio',
-      };
-
-      await applicationGenerator(tree, options);
-
-      expect(tree.exists('apps/portfolio-app/src/pages/projects.astro')).toBe(
-        true,
+      await expect(applicationGenerator(tree, options)).rejects.toThrow(
+        'Template "blog" is not supported. Only the "minimal" template is available.',
       );
     });
   });

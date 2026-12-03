@@ -162,9 +162,11 @@ async function createNewProject(
   tree: Tree,
   options: ReturnType<typeof normalizeOptions>,
 ): Promise<void> {
-  if (options.template !== 'minimal') {
+  // The schema only offers "minimal"; other values can only arrive programmatically
+  const template: string = options.template;
+  if (template !== 'minimal') {
     throw new Error(
-      `Template "${options.template}" is not yet implemented. Only "minimal" template is currently supported.`,
+      `Template "${template}" is not supported. Only the "minimal" template is available.`,
     );
   }
 
