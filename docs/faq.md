@@ -42,10 +42,8 @@ Nx provides several advantages for Astro projects:
 
 Yes! The plugin has:
 
-- 307+ unit tests with high coverage
-- 26 E2E tests for real-world scenarios
+- Unit tests and E2E tests for the generators and executors
 - Comprehensive documentation
-- Battle-tested in production environments
 
 ### Do I need to know Nx to use nx-astro?
 
@@ -72,7 +70,7 @@ npx create-nx-workspace@latest my-workspace
 
 # 2. Install nx-astro
 cd my-workspace
-npm install --save-dev nx-astro
+npm install --save-dev @geekvetica/nx-astro
 
 # 3. Initialize plugin
 nx g @geekvetica/nx-astro:init
@@ -107,12 +105,14 @@ Yes! Use the `--importExisting` flag:
 # Copy your project to apps directory
 cp -r /path/to/my-astro-site apps/my-site
 
-# Import it
-nx g @geekvetica/nx-astro:application my-site --importExisting
+# Register it
+nx g @geekvetica/nx-astro:application my-site --importExisting --directory=apps/my-site
 
 # Verify it works
 nx dev my-site
 ```
+
+`--importExisting` only checks for an `astro.config.*` file and adds a `project.json`. It does not create a `package.json` or `tsconfig.json`, set `outDir`, or add the project's dependencies to the workspace. Without a `package.json` in the project, the build executor skips its dependency sync with a warning and Astro may not find your `@astrojs/*` integrations (see the [Monorepo Compatibility Guide](./MONOREPO-COMPATIBILITY.md)), so add one if you register a project this way. To have those handled, use the import generator instead (`nx g @geekvetica/nx-astro:import --source=/path/to/my-astro-site --name=my-site`).
 
 See the [Migration Guide](./migration-guide.md) for detailed instructions.
 
@@ -131,11 +131,14 @@ On Nx 22 or 23, declare `@nx/devkit` and `@nx/js` in your workspace at the same 
 
 ### What generators are available?
 
-The plugin provides three generators:
+The plugin provides four generators:
 
 1. **init** - Initialize the plugin in your workspace
-2. **application** - Create or import Astro applications
+2. **application** - Create an Astro application (or register one already in the workspace)
 3. **component** - Generate Astro components
+4. **import** - Copy an existing Astro project into the workspace
+
+There is no library generator; use an Nx library generator such as `@nx/js:library` for shared code.
 
 See the [Generators Guide](./generators.md) for details.
 
@@ -163,6 +166,8 @@ import node from '@astrojs/node';
 export default defineConfig({
   output: 'server',
   adapter: node({ mode: 'standalone' }),
+  // Keep the outDir of the generated config (relative to the project)
+  outDir: '../../dist/apps/my-app',
 });
 ```
 
@@ -172,7 +177,7 @@ Absolutely! Content collections work seamlessly:
 
 ```bash
 # Generate types for content collections
-nx sync my-app
+nx run my-app:sync
 
 # Types are generated in .astro/types.d.ts
 ```
@@ -198,14 +203,14 @@ export default defineConfig({
 Yes! Install and configure Tailwind:
 
 ```bash
-# Install Tailwind integration
-npm install @astrojs/tailwind tailwindcss
+# Install Tailwind with its Vite plugin (@astrojs/tailwind supports Astro 3-5 only)
+pnpm add -Dw tailwindcss @tailwindcss/vite
 
 # Configure in astro.config.mjs
-import tailwind from '@astrojs/tailwind';
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  integrations: [tailwind()]
+  vite: { plugins: [tailwindcss()] }
 });
 ```
 
@@ -215,7 +220,7 @@ export default defineConfig({
 
 ### How does task inference work?
 
-The plugin automatically detects Astro projects by looking for `astro.config.mjs` files. When found, it creates targets (dev, build, preview, check, test, sync) without manual configuration.
+The plugin automatically detects Astro projects by looking for `astro.config.mjs`, `.js` or `.ts` files. When found, it creates targets (dev, build, preview, check, sync, and test when `vitest` is installed) without manual configuration.
 
 You can view inferred configuration:
 
@@ -252,7 +257,7 @@ Yes! Configure in `nx.json`:
 {
   "plugins": [
     {
-      "plugin": "nx-astro",
+      "plugin": "@geekvetica/nx-astro",
       "options": {
         "devTargetName": "serve",
         "buildTargetName": "compile"
@@ -287,7 +292,7 @@ nx affected --target=build
 nx affected --target=test
 
 # View affected projects
-nx affected:graph
+nx graph --affected
 ```
 
 ---
@@ -300,21 +305,32 @@ Create a shared library:
 
 ```bash
 # Create library
-nx g @nx/js:library shared-ui --directory=libs/shared-ui
+nx g @nx/js:library libs/shared-ui --bundler=none
 
 # Add components
 # libs/shared-ui/src/components/Button.astro
 
-# Configure path alias in tsconfig.base.json
-{
-  "paths": {
-    "@my-org/shared-ui/*": ["libs/shared-ui/src/*"]
-  }
-}
+# Configure the path alias in the app's tsconfig.json (see below)
 
 # Use in apps
 import Button from '@my-org/shared-ui/components/Button.astro';
 ```
+
+```json
+// apps/my-app/tsconfig.json
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "@my-org/shared-ui/*": ["../../libs/shared-ui/src/*"]
+    }
+  }
+}
+```
+
+The plugin finds imports in `.astro` files (frontmatter and processed scripts, not `is:inline`), so a library imported only from `.astro` files is in the Nx graph and `nx affected` works without `implicitDependencies`.
+
+The application generator copies the workspace's path aliases into the app's `tsconfig.json` when it generates the app. The app's `paths` replaces the workspace's `paths`, so an alias for a library created later must be added to the app's `tsconfig.json` by hand.
 
 See [Examples](./examples.md#shared-component-library) for complete guide.
 
@@ -365,10 +381,10 @@ Nx caches task outputs based on inputs:
 
 ```bash
 # First build (cold)
-nx build my-app  # Takes 15s
+nx build my-app  # Runs Astro
 
 # Second build (no changes)
-nx build my-app  # Takes 0.2s (cached!)
+nx build my-app  # Restored from the cache
 ```
 
 Cache is invalidated when:
@@ -385,12 +401,12 @@ These executors benefit from caching:
 - **build** - Caches output files
 - **check** - Caches type checking results
 - **test** - Caches test results
-- **sync** - Caches generated types
 
-These are not cached (long-running servers):
+These are not cached:
 
 - **dev** - Development server
 - **preview** - Preview server
+- **sync** - Writes `.astro/` only, so it runs every time
 
 ### Can I clear the cache?
 
@@ -421,18 +437,22 @@ nx connect-to-nx-cloud
 
 ### How is TypeScript configured?
 
-The plugin sets up TypeScript automatically:
+The application generator writes two files. `tsconfig.base.json` in the project extends the workspace's root `tsconfig.base.json`, and `tsconfig.json` extends that file:
 
 ```json
 // apps/my-app/tsconfig.json
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "./tsconfig.base.json",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"],
   "compilerOptions": {
-    "types": ["astro/client"]
-  },
-  "include": ["src/**/*", ".astro/**/*"]
+    "baseUrl": ".",
+    "paths": { "@/*": ["./src/*"] }
+  }
 }
 ```
+
+The `paths` also hold the workspace aliases that existed when the app was generated.
 
 ### Are .astro files type-checked?
 
@@ -448,13 +468,12 @@ This runs Astro's type checker which understands `.astro` files.
 
 ```bash
 # Generate types
-nx sync my-app
+nx run my-app:sync
 
-# Types are generated in:
-# - .astro/types.d.ts
-# - src/env.d.ts
+# Types are generated in .astro/types.d.ts
+# (src/env.d.ts only references them; the generator creates it)
 
-# Now you have autocomplete:
+# Now you have autocomplete (define the collection in src/content.config.ts first):
 import { getCollection } from 'astro:content';
 const posts = await getCollection('blog');
 // posts is fully typed!
@@ -462,7 +481,7 @@ const posts = await getCollection('blog');
 
 ### Do path aliases work?
 
-Yes! Configure in `tsconfig.json`:
+Yes! Configure in the project's `tsconfig.json`. A project's `paths` replace the workspace `paths` instead of merging with them, so list every alias the project needs (the application and import generators copy the workspace aliases that exist when they run):
 
 ```json
 {
@@ -492,6 +511,7 @@ import { formatDate } from '@/lib/utils';
 Use Vitest with Astro container:
 
 ```typescript
+import { test, expect } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import Button from './Button.astro';
 
@@ -506,7 +526,7 @@ test('renders button', async () => {
 
 ### Does it support E2E testing?
 
-Yes! See the [E2E Testing Guide](./e2e-testing-guide.md) for Playwright/Cypress examples.
+The plugin has no E2E generator or executor. Set up Playwright or Cypress with their own Nx plugins or tooling. The [E2E Testing Guide](./e2e-testing-guide.md) describes this plugin's own test suite.
 
 ### How do I run tests?
 
@@ -562,8 +582,8 @@ Yes! Build and deploy each:
 nx run-many --target=build --all
 
 # Deploy individually
-cd dist/apps/marketing && netlify deploy
-cd dist/apps/blog && netlify deploy
+(cd dist/apps/marketing && netlify deploy)
+(cd dist/apps/blog && netlify deploy)
 ```
 
 Or use a monorepo deployment strategy:
@@ -638,7 +658,7 @@ nx dev my-app
 
 ```bash
 # Generate types
-nx sync my-app
+nx run my-app:sync
 
 # Run type checking
 nx check my-app

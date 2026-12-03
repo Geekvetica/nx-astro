@@ -1,5 +1,7 @@
 # Nx-Astro Plugin Architecture
 
+> **Historical design document.** This is the original design written before the plugin was built. The shipped plugin differs from it: it has four generators (`init`, `application`, `component`, `import`) and six executors (`build`, `dev`, `preview`, `check`, `test`, `sync`), and there are no `library` or `configuration` generators. The application generator takes only `name`, `directory`, `tags`, `importExisting`, `template` (only `minimal`), `skipFormat` and the deprecated `astroVersion`. For current behavior, see [Generators](./generators.md), [Executors](./executors.md), [API Reference](./api-reference.md) and the `schema.json` files in `nx-astro/src`.
+
 ## Executive Summary
 
 The Nx-Astro plugin provides seamless integration between Astro framework and Nx monorepos. This architecture document defines a modular, extensible plugin structure that leverages Nx's task caching, project graph integration, and code generation capabilities while preserving Astro's developer experience.
@@ -214,6 +216,8 @@ export interface InitGeneratorSchema {
 ```
 
 ### 2.2 Application Generator
+
+> **Not implemented as designed.** The schema below is the original proposal. The shipped application generator has only `name`, `directory`, `tags`, `importExisting`, `template` (only `minimal`), `skipFormat` and a deprecated `astroVersion`. The options `port`, `output`, `adapter`, `integrations`, `style`, `mdx`, `tsconfig`, `includeExamples`, `initGit`, `importPath`, `unitTestRunner`, `e2eTestRunner`, `linter` and `standalone` do not exist.
 
 Creates new Astro applications or imports existing ones into the Nx workspace.
 

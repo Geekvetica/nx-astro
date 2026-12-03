@@ -15,7 +15,7 @@ Before you begin, ensure you have the following installed:
 
 ```bash
 # Check Node.js version
-node --version  # Should be v18.0.0 or higher
+node --version  # Should be v22.12.0 or higher
 
 # Check pnpm version
 pnpm --version  # Should be 9.0.0 or higher
@@ -188,8 +188,8 @@ nx-astro/
 │   │   ├── generators/            # Code generators
 │   │   │   ├── init/
 │   │   │   ├── application/
-│   │   │   ├── library/
-│   │   │   └── configuration/
+│   │   │   ├── component/
+│   │   │   └── import/
 │   │   ├── executors/             # Task executors
 │   │   │   ├── dev/
 │   │   │   ├── build/
@@ -241,8 +241,8 @@ nx-astro/
    ```
 
 2. Create required files:
-   - `my-generator.ts` - Implementation
-   - `my-generator.spec.ts` - Tests
+   - `generator.ts` - Implementation
+   - `generator.spec.ts` - Tests
    - `schema.json` - Options schema
    - `schema.d.ts` - TypeScript types
    - `files/` - Template files (if needed)
@@ -253,7 +253,7 @@ nx-astro/
    {
      "generators": {
        "my-generator": {
-         "factory": "./src/generators/my-generator/my-generator",
+         "factory": "./src/generators/my-generator/generator",
          "schema": "./src/generators/my-generator/schema.json",
          "description": "Description of my generator"
        }
@@ -276,8 +276,8 @@ nx-astro/
    ```
 
 2. Create required files:
-   - `my-executor.impl.ts` - Implementation
-   - `my-executor.impl.spec.ts` - Tests
+   - `executor.ts` - Implementation
+   - `executor.spec.ts` - Tests
    - `schema.json` - Options schema
    - `schema.d.ts` - TypeScript types
 
@@ -287,7 +287,7 @@ nx-astro/
    {
      "executors": {
        "my-executor": {
-         "implementation": "./src/executors/my-executor/my-executor.impl",
+         "implementation": "./src/executors/my-executor/executor",
          "schema": "./src/executors/my-executor/schema.json",
          "description": "Description of my executor"
        }
@@ -332,7 +332,7 @@ npx nx reset
 node --inspect-brk node_modules/.bin/jest --runInBand
 
 # Debug specific test file
-node --inspect-brk node_modules/.bin/jest --runInBand nx-astro/src/generators/application/application.spec.ts
+node --inspect-brk node_modules/.bin/jest --runInBand nx-astro/src/generators/application/generator.spec.ts
 ```
 
 ### Debugging Generators
@@ -397,7 +397,7 @@ The project uses GitHub Actions for CI/CD. When developing:
 3. E2E tests verify plugin functionality
 4. Coverage reports are generated
 
-See [CI/CD Setup](./ci-cd-setup.md) for detailed CI/CD information.
+See [CI/CD Setup](../ci-cd-setup.md) for detailed CI/CD information.
 
 ## Troubleshooting
 

@@ -41,7 +41,7 @@ Imported Astro projects don't have the `outDir` property configured in `astro.co
 
 #### ✅ For New Projects (v1.0.6+)
 
-The `import` generator automatically configures `outDir` for you. No action needed!
+The `import` generator adds `outDir` to `astro.config.mjs` for you, but only when that file does not already mention `outDir`. For `astro.config.ts` or `astro.config.js` it changes nothing, so add `outDir` yourself (see below). The application generator sets `outDir` in the config it creates.
 
 ```bash
 # Import a project (automatic configuration)
@@ -100,7 +100,7 @@ nx build my-app
 
 # Check that output exists at workspace root
 ls dist/apps/my-app/
-# Should show: index.html, _astro/, assets/, etc.
+# Should list the built files, such as index.html
 ```
 
 ---
@@ -109,7 +109,7 @@ ls dist/apps/my-app/
 
 ### Symptoms
 
-Running `nx sync` or `nx affected -t sync` fails with errors like:
+Running `nx sync`, `nx run my-app:sync` or `nx affected -t sync` fails with errors like:
 
 ```bash
 Missing root tsconfig.json file
@@ -169,7 +169,7 @@ This tells Nx to skip the TypeScript sync generator globally, preventing conflic
 }
 ```
 
-**Step 2 (Optional):** Add metadata to your project's sync target in `project.json`:
+**Step 2 (Optional):** Add metadata to your project's sync target in `project.json`. If the target sets `cache: true` (older plugin versions generated that), remove `cache`, `inputs` and `outputs`: a cache hit on this target restores nothing.
 
 ```json
 {
@@ -177,9 +177,7 @@ This tells Nx to skip the TypeScript sync generator globally, preventing conflic
     "sync": {
       "executor": "@geekvetica/nx-astro:sync",
       "options": {},
-      "inputs": ["{projectRoot}/src/content/**/*"],
-      "outputs": ["{projectRoot}/.astro"],
-      "cache": true,
+      "cache": false,
       "metadata": {
         "technologies": ["astro"],
         "description": "Generate TypeScript types for Astro Content Collections and modules (via astro sync)"
@@ -197,7 +195,7 @@ After fixing, sync commands should work:
 
 ```bash
 # Run sync for a specific project
-nx sync my-app
+nx run my-app:sync
 # ✅ Should complete without errors
 
 # Run sync for all affected projects
@@ -235,8 +233,8 @@ If you're upgrading from an earlier version of `@geekvetica/nx-astro`, follow th
 # Bun
 bun add -d @geekvetica/nx-astro@latest
 
-# pnpm
-pnpm add -D @geekvetica/nx-astro@latest
+# pnpm (at a workspace root, use -Dw)
+pnpm add -Dw @geekvetica/nx-astro@latest
 
 # Yarn
 yarn add -D @geekvetica/nx-astro@latest
@@ -277,7 +275,7 @@ export default defineConfig({
 Run the sync command. If it works, skip this step. If you see errors about missing `tsconfig.json`, continue:
 
 ```bash
-nx sync my-app
+nx run my-app:sync
 # If this fails with "Missing root tsconfig.json", fix needed
 ```
 
@@ -311,11 +309,11 @@ nx preview my-app
 
 ### What Changes Automatically vs Manually
 
-| Change                                       | Automatic (New Projects) | Manual (Existing Projects)    |
-| -------------------------------------------- | ------------------------ | ----------------------------- |
-| `outDir` configuration in `astro.config.mjs` | ✅ Yes (v1.0.6+)         | ❌ No - Add manually          |
-| Sync target metadata in `project.json`       | ✅ Yes (v1.0.6+)         | ⚠️ Optional - Add for clarity |
-| `nx.json` sync configuration                 | ❌ No - Add manually     | ❌ No - Add manually          |
+| Change                                       | Automatic (New Projects)                                                                     | Manual (Existing Projects)    |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------- |
+| `outDir` configuration in `astro.config.mjs` | ✅ Yes (v1.0.6+), only when `outDir` is not already in the file; not for `.ts`/`.js` configs | ❌ No - Add manually          |
+| Sync target metadata in `project.json`       | ✅ Yes (v1.0.6+)                                                                             | ⚠️ Optional - Add for clarity |
+| `nx.json` sync configuration                 | ❌ No - Add manually                                                                         | ❌ No - Add manually          |
 
 **Why some changes are manual:**
 
@@ -333,7 +331,7 @@ Use this checklist to ensure a smooth migration:
 - [ ] Optionally added metadata to sync targets for clarity
 - [ ] Ran `nx build` successfully
 - [ ] Ran `nx preview` successfully
-- [ ] Ran `nx sync` successfully
+- [ ] Ran `nx run <project>:sync` successfully
 - [ ] All CI/CD pipelines passing
 
 ---
@@ -399,8 +397,8 @@ The `check` executor requires `@astrojs/check` to be installed.
 # Bun
 bun add -d @astrojs/check
 
-# pnpm
-pnpm add -D @astrojs/check
+# pnpm (at a workspace root, use -Dw)
+pnpm add -Dw @astrojs/check
 
 # Yarn
 yarn add -D @astrojs/check
@@ -426,7 +424,7 @@ Enable auto-install in your `project.json`:
 }
 ```
 
-Now the plugin will automatically install `@astrojs/check` if missing.
+Now the plugin will automatically install `@astrojs/check` if missing. At a pnpm workspace root the install command includes `-w` (`pnpm add -D -w @astrojs/check`).
 
 ---
 
@@ -456,8 +454,8 @@ The `test` executor is only available when Vitest is installed.
 # Bun
 bun add -d vitest
 
-# pnpm
-pnpm add -D vitest
+# pnpm (at a workspace root, use -Dw)
+pnpm add -Dw vitest
 
 # Yarn
 yarn add -D vitest
@@ -468,17 +466,10 @@ npm install --save-dev vitest
 
 **Verify test target exists:**
 
-After installation, the import generator should detect Vitest and add the test target automatically. Check `project.json`:
+The plugin infers the `test` target when `vitest` is listed in the project or workspace root `package.json`; the import generator does not add it to `project.json`. If the target is missing after installing Vitest, run `nx reset` and check it with:
 
-```json
-{
-  "targets": {
-    "test": {
-      "executor": "@geekvetica/nx-astro:test",
-      "options": {}
-    }
-  }
-}
+```bash
+nx show project my-app
 ```
 
 ---

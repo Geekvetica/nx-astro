@@ -106,26 +106,26 @@
 
 ### Immediate Priority
 
-1. `/Users/pwojciechowski/_dev/nx-astro/nx-astro/src/plugin.ts` - createNodesV2 implementation
-2. `/Users/pwojciechowski/_dev/nx-astro/nx-astro/src/utils/astro-config.ts` - Config parser
-3. `/Users/pwojciechowski/_dev/nx-astro/nx-astro/src/utils/types.ts` - TypeScript definitions
-4. `/Users/pwojciechowski/_dev/nx-astro/nx-astro/generators.json` - Generator registry
-5. `/Users/pwojciechowski/_dev/nx-astro/nx-astro/executors.json` - Executor registry
+1. `nx-astro/src/plugin.ts` - createNodesV2 implementation
+2. `nx-astro/src/utils/astro-config-parser.ts` - Config parser
+3. `nx-astro/src/types/plugin-options.ts` - TypeScript definitions
+4. `nx-astro/generators.json` - Generator registry
+5. `nx-astro/executors.json` - Executor registry
 
 ### Generator Files
 
-- `/Users/pwojciechowski/_dev/nx-astro/nx-astro/src/generators/init/init.ts`
-- `/Users/pwojciechowski/_dev/nx-astro/nx-astro/src/generators/application/application.ts`
-- `/Users/pwojciechowski/_dev/nx-astro/nx-astro/src/generators/component/component.ts`
+- `nx-astro/src/generators/init/generator.ts`
+- `nx-astro/src/generators/application/generator.ts`
+- `nx-astro/src/generators/component/generator.ts`
 
 ### Executor Files
 
-- `/Users/pwojciechowski/_dev/nx-astro/nx-astro/src/executors/dev/dev.impl.ts`
-- `/Users/pwojciechowski/_dev/nx-astro/nx-astro/src/executors/build/build.impl.ts`
-- `/Users/pwojciechowski/_dev/nx-astro/nx-astro/src/executors/preview/preview.impl.ts`
-- `/Users/pwojciechowski/_dev/nx-astro/nx-astro/src/executors/check/check.impl.ts`
-- `/Users/pwojciechowski/_dev/nx-astro/nx-astro/src/executors/test/test.impl.ts`
-- `/Users/pwojciechowski/_dev/nx-astro/nx-astro/src/executors/sync/sync.impl.ts`
+- `nx-astro/src/executors/dev/executor.ts`
+- `nx-astro/src/executors/build/executor.ts`
+- `nx-astro/src/executors/preview/executor.ts`
+- `nx-astro/src/executors/check/executor.ts`
+- `nx-astro/src/executors/test/executor.ts`
+- `nx-astro/src/executors/sync/executor.ts`
 
 ## Success Criteria
 

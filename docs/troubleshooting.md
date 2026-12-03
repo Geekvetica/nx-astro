@@ -51,7 +51,10 @@ nx build my-app
 
 ```bash
 # Generate content collection types
-nx sync my-app
+nx run my-app:sync
+
+# If a project.json sets cache: true on the sync target (older plugin
+# versions generated that), remove it: a cache hit restores nothing
 
 # Verify .astro directory was created
 ls -la apps/my-app/.astro/
@@ -63,7 +66,7 @@ cat apps/my-app/.astro/types.d.ts
 # VS Code: Cmd+Shift+P → "TypeScript: Restart TS Server"
 ```
 
-**Prevention**: Run `nx sync` after creating or modifying content collections.
+**Prevention**: Run `nx run <project>:sync` after creating or modifying content collections.
 
 ---
 
@@ -88,6 +91,8 @@ nx reset
 nx show projects
 ```
 
+A project directory that has neither `package.json` nor `project.json` is named after its lowercased directory name (for example `apps/My-App` becomes `my-app`).
+
 **Manual Fix**: Create `apps/my-app/project.json`:
 
 ```json
@@ -110,12 +115,15 @@ nx show projects
 # Check path aliases in tsconfig.base.json
 cat tsconfig.base.json
 
-# Verify baseUrl and paths are set
+# A project's own tsconfig.json paths REPLACE the workspace paths (they do not merge),
+# so the alias must be listed in the project's tsconfig.json too
+cat apps/my-app/tsconfig.json
 # {
 #   "compilerOptions": {
 #     "baseUrl": ".",
 #     "paths": {
-#       "@my-org/shared/*": ["libs/shared/src/*"]
+#       "@/*": ["./src/*"],
+#       "@my-org/shared": ["../../libs/shared/src/index.ts"]
 #     }
 #   }
 # }
@@ -167,19 +175,9 @@ nx build my-app
 **Solution**:
 
 ```bash
-# Check if clean option is removing files
-# In project.json, set clean: false temporarily
-{
-  "targets": {
-    "build": {
-      "options": {
-        "clean": false
-      }
-    }
-  }
-}
-
-# Verify output path is correct
+# The build executor ignores the `clean` option, so it is not the cause.
+# Verify output path is correct (a relative outputPath or outDir is
+# relative to the project folder, not the workspace root)
 nx build my-app --verbose
 
 # Check astro.config.mjs output settings
@@ -340,7 +338,7 @@ sudo sysctl -p
 }
 
 # Generate Astro type definitions
-nx sync my-app
+nx run my-app:sync
 
 # Update @astrojs/check
 npm install --save-dev @astrojs/check@latest
@@ -435,11 +433,14 @@ rm -rf node_modules/.cache
 **Solution**:
 
 ```bash
-# Check path is in tsconfig.base.json
+# Check the alias is in the app's own tsconfig.json (its paths replace the
+# workspace paths; the generators copy only the aliases that existed when the
+# app was created, so add later ones by hand)
 {
   "compilerOptions": {
     "paths": {
-      "@my-org/shared-ui": ["libs/shared-ui/src/index.ts"]
+      "@/*": ["./src/*"],
+      "@my-org/shared-ui": ["../../libs/shared-ui/src/index.ts"]
     }
   }
 }
@@ -450,8 +451,8 @@ cat libs/shared-ui/src/index.ts
 # Check library project.json exists
 ls libs/shared-ui/project.json
 
-# Build library first if needed
-nx build shared-ui
+# After changing a project's own tsconfig aliases, rebuild the project graph
+nx reset
 nx dev my-app
 ```
 
@@ -492,14 +493,6 @@ nx daemon --status
 
 # Clear cache
 nx reset
-
-# Check for large number of projects
-nx show projects | wc -l
-
-# Optimize project graph
-# Exclude unnecessary files in .nxignore
-echo "**/*.md" >> .nxignore
-echo "**/docs/**" >> .nxignore
 ```
 
 ---
@@ -511,10 +504,8 @@ echo "**/docs/**" >> .nxignore
 **Solution**:
 
 ```bash
-# Check cache is enabled
-cat nx.json | grep cacheableOperations
-
-# Verify outputs are configured
+# Only build, check and test are cached (dev, preview and sync never are).
+# Verify the target has cache: true and its outputs
 nx show project my-app
 
 # Check inputs haven't changed
@@ -713,7 +704,7 @@ nx show project my-app
 nx graph
 
 # View affected projects
-nx affected:graph
+nx graph --affected
 ```
 
 ### Inspect Build Output

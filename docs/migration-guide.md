@@ -133,68 +133,33 @@ cd my-monorepo
 npm install --save-dev @geekvetica/nx-astro
 # or
 yarn add --dev @geekvetica/nx-astro
-# or
-pnpm add -D @geekvetica/nx-astro
+# or (at a pnpm workspace root, -w is required)
+pnpm add -Dw @geekvetica/nx-astro
 
 # Initialize the plugin
 npx nx g @geekvetica/nx-astro:init
 ```
 
-#### Step 3: Copy Project Files
+#### Step 3: Import the Project
+
+Use the import generator rather than copying the files by hand: it also creates the `package.json`, `tsconfig.json` and `project.json`, sets `outDir` and adds the project's dependencies to the workspace.
 
 ```bash
-# Create target directory
-mkdir -p apps/my-app
-
-# Copy your Astro project files
-cp -r /path/to/old-project/{src,public,astro.config.mjs,tsconfig.json} apps/my-app/
-
-# Copy additional config files if needed
-cp /path/to/old-project/.gitignore apps/my-app/
+npx nx g @geekvetica/nx-astro:import --source=/path/to/old-project --name=my-app --directory=apps/my-app
 ```
 
-#### Step 4: Update Dependencies
+The source needs an Astro config file and a `package.json` that lists `astro`. The generator copies the project (without `node_modules`, build output, lock files and local `.env` files such as `.env` and `.env.local`) and adds the project's dependencies to the workspace root `package.json`, except `workspace:`, `file:` and `link:` ones. It then installs them unless you pass `--skipInstall`; if you did, run your package manager's install command.
 
-Merge dependencies from your old `package.json` into the workspace root:
+#### Step 4: Review the Generated Files
 
-```bash
-# View your old dependencies
-cat /path/to/old-project/package.json
+The generator changes these files, so check them:
 
-# Install them at workspace root
-npm install astro @astrojs/node  # Add your specific dependencies
-npm install --save-dev @astrojs/check typescript  # Add dev dependencies
-```
+- `astro.config.mjs` gets `outDir: '../../dist/apps/my-app'` if it did not mention `outDir`. For `astro.config.ts` or `.js`, add `outDir` yourself (relative to the project root).
+- `tsconfig.json` is replaced by a generated one that extends `tsconfig.base.json`. Your own `compilerOptions.paths` are kept; other options (for example `extends: astro/tsconfigs/strict` or `strict`) are dropped, so add them back to `apps/my-app/tsconfig.json`.
+- `package.json` is replaced by a minimal one that lists `astro` and `@astrojs/*` dependencies. All your dependencies, including `astro` and `@astrojs/*`, are now in the workspace root `package.json`.
+- The `dev`, `build`, `preview`, `check` and `sync` targets are in `project.json`.
 
-#### Step 5: Update Configuration
-
-Update paths in `astro.config.mjs` if needed:
-
-```javascript
-// apps/my-app/astro.config.mjs
-import { defineConfig } from 'astro/config';
-
-export default defineConfig({
-  // Update any path references to be relative to this file
-  srcDir: './src',
-  publicDir: './public',
-  outDir: '../../dist/apps/my-app', // Note: relative to project root
-});
-```
-
-Update `tsconfig.json` to extend workspace config:
-
-```json
-{
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "types": ["astro/client"]
-  },
-  "include": ["src/**/*", ".astro/**/*"]
-}
-```
-
-#### Step 6: Verify Migration
+#### Step 5: Verify Migration
 
 ```bash
 # Verify project is detected
@@ -212,7 +177,7 @@ npx nx dev my-app
 npx nx build my-app
 ```
 
-#### Step 7: Update Git Configuration
+#### Step 6: Update Git Configuration
 
 ```bash
 # Add workspace .gitignore if not exists
@@ -253,67 +218,50 @@ apps/
 └── admin/             # Admin dashboard
 ```
 
-#### Step 3: Migrate First Project
+#### Step 3: Import Each Project
 
 ```bash
-# Copy first project
-mkdir -p apps/marketing-site
-cp -r /path/to/marketing/{src,public,astro.config.mjs,tsconfig.json} apps/marketing-site/
+npx nx g @geekvetica/nx-astro:import --source=/path/to/marketing --name=marketing-site --directory=apps/marketing-site
+npx nx g @geekvetica/nx-astro:import --source=/path/to/blog --name=blog --directory=apps/blog
+npx nx g @geekvetica/nx-astro:import --source=/path/to/docs --name=docs --directory=apps/docs
 
-# Update astro.config.mjs
-# Update tsconfig.json
-
-# Test it works
+# Test each project
 npx nx dev marketing-site
 ```
 
-#### Step 4: Migrate Remaining Projects
+Review the changes to `astro.config.*`, `tsconfig.json` and `package.json` for each project as described in Scenario 1, Step 4.
 
-Repeat for each project:
+#### Step 4: Consolidate Dependencies
 
-```bash
-# Blog
-mkdir -p apps/blog
-cp -r /path/to/blog/{src,public,astro.config.mjs,tsconfig.json} apps/blog/
+The import generator adds each project's dependencies to the workspace root `package.json`. Run your package manager's install command and resolve version conflicts between the projects. Keep the generated per-project `package.json` files: the build syncs `astro` and `@astrojs/*` versions into them so Astro finds its integrations.
 
-# Docs
-mkdir -p apps/docs
-cp -r /path/to/docs/{src,public,astro.config.mjs,tsconfig.json} apps/docs/
-
-# Update configs for each
-# Test each project
-```
-
-#### Step 5: Consolidate Dependencies
-
-```bash
-# Merge all package.json dependencies
-# Install at workspace root
-npm install astro @astrojs/node @astrojs/mdx @astrojs/tailwind
-
-# Remove individual project package.json files (optional)
-```
-
-#### Step 6: Extract Shared Code
+#### Step 5: Extract Shared Code
 
 Create shared libraries for common code:
 
 ```bash
 # Create shared component library
-npx nx g @nx/js:library shared-ui --directory=libs/shared-ui
+npx nx g @nx/js:library libs/shared-ui --bundler=none
 
 # Move shared components
-mv apps/marketing-site/src/components/Button.astro libs/shared-ui/src/components/
-mv apps/blog/src/components/Card.astro libs/shared-ui/src/components/
+mv apps/marketing-site/src/components/Button.astro libs/shared-ui/src/lib/
+mv apps/blog/src/components/Card.astro libs/shared-ui/src/lib/
+
+# Export them from libs/shared-ui/src/index.ts, for example:
+#   export { default as Button } from './lib/Button.astro';
+#   export { default as Card } from './lib/Card.astro';
 
 # Create shared utilities library
-npx nx g @nx/js:library utils --directory=libs/utils
+npx nx g @nx/js:library libs/utils --bundler=none
 
 # Move shared utilities
-mv apps/marketing-site/src/lib/formatDate.ts libs/utils/src/
+mv apps/marketing-site/src/lib/formatDate.ts libs/utils/src/lib/
+
+# Export it from libs/utils/src/index.ts:
+#   export { formatDate } from './lib/formatDate';
 ```
 
-#### Step 7: Update Imports
+#### Step 6: Update Imports
 
 Update imports to use new shared libraries:
 
@@ -323,24 +271,27 @@ import Button from '../components/Button.astro';
 import { formatDate } from '../lib/formatDate';
 
 // After
-import Button from '@my-org/shared-ui/components/Button.astro';
+import { Button } from '@my-org/shared-ui';
 import { formatDate } from '@my-org/utils';
 ```
 
-Configure path aliases in `tsconfig.base.json`:
+The library generator adds the aliases (`@my-org/shared-ui`, `@my-org/utils`) to the workspace `tsconfig.base.json`. Each app's own `tsconfig.json` has its own `paths`, which replace the workspace's instead of merging with them. Imported apps and apps from the application generator only got the aliases that existed when they were created, so add the new ones to each app's `tsconfig.json`:
 
 ```json
 {
   "compilerOptions": {
     "paths": {
-      "@my-org/shared-ui/*": ["libs/shared-ui/src/*"],
-      "@my-org/utils": ["libs/utils/src/index.ts"]
+      "@/*": ["./src/*"],
+      "@my-org/shared-ui": ["../../libs/shared-ui/src/index.ts"],
+      "@my-org/utils": ["../../libs/utils/src/index.ts"]
     }
   }
 }
 ```
 
-#### Step 8: Test All Projects
+Imports in `.astro` files are part of the Nx graph, so `nx affected` sees the apps that use the libraries.
+
+#### Step 7: Test All Projects
 
 ```bash
 # Test each project individually
@@ -363,7 +314,7 @@ npx nx run-many --target=test --all
 
 ```bash
 # In your existing Nx workspace
-npm install --save-dev nx-astro
+npm install --save-dev @geekvetica/nx-astro
 npx nx g @geekvetica/nx-astro:init
 ```
 
@@ -373,25 +324,14 @@ npx nx g @geekvetica/nx-astro:init
 # Option A: Create new application
 npx nx g @geekvetica/nx-astro:application my-astro-app
 
-# Option B: Import existing
-mkdir -p apps/my-astro-app
-cp -r /path/to/astro-project/* apps/my-astro-app/
-# Update configurations as needed
+# Option B: Import existing (copies the project and sets up package.json,
+# tsconfig.json and project.json)
+npx nx g @geekvetica/nx-astro:import --source=/path/to/astro-project --name=my-astro-app
 ```
 
 #### Step 3: Configure Integration
 
-If you have existing shared libraries:
-
-```bash
-# Update tsconfig.json to use workspace paths
-{
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "types": ["astro/client"]
-  }
-}
-```
+If you have existing shared libraries, the new app's `tsconfig.json` already lists the workspace aliases that existed when it was generated or imported. Aliases added later must be added to the app's `tsconfig.json` `paths` by hand.
 
 Import existing libraries:
 
@@ -406,19 +346,24 @@ import { apiClient } from '@my-org/api-client';
 
 If you want to keep your current structure:
 
-#### Step 1: Use Import Feature
+#### Step 1: Use the Import Generator
 
 ```bash
-# Copy project to apps directory with original name
-cp -r /path/to/my-site apps/my-site
+# Copy the project into apps/my-site, set up its configuration and register it
+npx nx g @geekvetica/nx-astro:import --source=/path/to/my-site --name=my-site
+```
 
-# Generate application configuration
+If the project is already inside the workspace at `apps/my-site`, register it instead:
+
+```bash
 npx nx g @geekvetica/nx-astro:application my-site --importExisting
 ```
 
+`--importExisting` only checks for an `astro.config.*` file and adds `project.json`; it does not create `package.json` or `tsconfig.json`. Without a `package.json` in the project, the build executor skips its dependency sync with a warning and Astro may not find your `@astrojs/*` integrations (see the [Monorepo Compatibility Guide](./MONOREPO-COMPATIBILITY.md)), so add one if you register a project this way.
+
 #### Step 2: Verify Structure
 
-The plugin will detect your existing structure and preserve it:
+The import keeps your `src/`, `public/` and Astro config in place. It replaces `tsconfig.json` and `package.json` with generated files (see Scenario 1, Step 4):
 
 ```
 apps/my-site/
@@ -428,8 +373,10 @@ apps/my-site/
 │   └── layouts/
 ├── public/
 ├── astro.config.mjs
+├── tsconfig.base.json
 ├── tsconfig.json
-└── package.json  (optional, can be removed)
+├── package.json
+└── project.json
 ```
 
 ---
@@ -447,7 +394,7 @@ After migration, verify everything works:
 - [ ] Preview server works: `nx preview my-app`
 - [ ] Type checking passes: `nx check my-app`
 - [ ] Tests run: `nx test my-app`
-- [ ] Content collections work (if applicable): `nx sync my-app`
+- [ ] Content collections work (if applicable): `nx run my-app:sync`
 
 ### Configuration Verification
 
@@ -462,7 +409,7 @@ After migration, verify everything works:
 
 - [ ] First build completes successfully
 - [ ] Second build uses cache (should be much faster)
-- [ ] Affected detection works: `nx affected:build`
+- [ ] Affected detection works: `nx affected -t build`
 - [ ] Parallel execution works: `nx run-many --target=build --all`
 
 ### Documentation Updates
@@ -490,8 +437,9 @@ nx reset
 rm -rf node_modules package-lock.json
 npm install
 
-# Verify TypeScript paths
-cat tsconfig.base.json
+# Verify TypeScript paths: the alias must be in the project's own
+# tsconfig.json too, because its paths replace the workspace paths
+cat tsconfig.base.json apps/my-app/tsconfig.json
 
 # Restart TypeScript server in IDE
 ```
@@ -521,15 +469,15 @@ export default defineConfig({
 ```javascript
 // In astro.config.mjs
 export default defineConfig({
-  outDir: '../../dist/apps/my-app',  // Relative to this config file
+  outDir: '../../dist/apps/my-app',  // Relative to the project folder
 });
 
-// Or configure in project.json
+// Or configure in project.json (also relative to the project folder)
 {
   "targets": {
     "build": {
       "options": {
-        "outputPath": "dist/apps/my-app"
+        "outputPath": "../../dist/apps/my-app"
       }
     }
   }
@@ -544,13 +492,15 @@ export default defineConfig({
 
 ```bash
 # Generate types
-nx sync my-app
+nx run my-app:sync
 
 # Check .astro directory was created
 ls -la apps/my-app/.astro/
 
-# Ensure src/content/config.ts exists
-cat apps/my-app/src/content/config.ts
+# Ensure src/content.config.ts exists (Astro 5 and later; Astro 6 and 7
+# need collections defined with loaders there)
+cat apps/my-app/src/content.config.ts
+
 ```
 
 ### Issue: Dependency Resolution
@@ -739,17 +689,16 @@ For projects with 1000+ files:
 ### Example: Marketing Site Migration
 
 **Before**: 3 separate repos, manual deployments
-**After**: 1 monorepo, automated CI/CD, 50% faster builds
+**After**: 1 monorepo, automated CI/CD, cached builds
 
 ```bash
-# Old workflow
-cd marketing && npm run build  # 45s
-cd blog && npm run build       # 38s
-cd docs && npm run build       # 52s
-# Total: 135s
+# Old workflow: build each repo separately
+cd marketing && npm run build
+cd blog && npm run build
+cd docs && npm run build
 
 # New workflow (with caching)
-nx run-many --target=build --all  # 47s first run, 2s cached
+nx run-many --target=build --all
 ```
 
 ### Example: Content Platform Migration

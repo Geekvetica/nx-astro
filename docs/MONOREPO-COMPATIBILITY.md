@@ -24,7 +24,7 @@ Received protocol 'astro:'
 
 ### Why It Happens
 
-Astro uses built-in heuristics to detect integration packages (like `@astrojs/react`, `@astrojs/tailwind`, `@astrojs/sitemap`, etc.). These heuristics look for `@astrojs/*` packages in the project's `package.json` file.
+Astro uses built-in heuristics to detect integration packages (like `@astrojs/react`, `@astrojs/sitemap`, etc.). These heuristics look for `@astrojs/*` packages in the project's `package.json` file.
 
 In monorepo environments:
 
@@ -48,11 +48,11 @@ The nx-astro plugin provides **automatic, zero-configuration dependency manageme
 
 ### 1. Auto-Generate Minimal package.json (On Import)
 
-When you import an Astro project, the plugin automatically creates a minimal `package.json` containing only `@astrojs/*` dependencies.
+When you import an Astro project, the plugin automatically creates a minimal `package.json` containing only `astro` and `@astrojs/*` dependencies. All of the project's dependencies are added to the workspace root `package.json`.
 
 ### 2. Auto-Sync Dependencies (Before Every Build)
 
-Before each build, the plugin automatically syncs `@astrojs/*` dependencies from the workspace root to ensure the project always has the latest versions.
+Before each build, the plugin automatically syncs `astro` and `@astrojs/*` dependencies from the workspace root to ensure the project always has the latest versions.
 
 ### Why This Works
 
@@ -71,10 +71,10 @@ When you run:
 nx g @geekvetica/nx-astro:import --source=../my-astro-app --name=my-app
 ```
 
-The import generator (step 5.6.5):
+The import generator:
 
 1. Reads your source project's `package.json`
-2. Extracts all dependencies starting with `@astrojs/` (from both `dependencies` and `devDependencies`)
+2. Extracts `astro` and all dependencies starting with `@astrojs/` (from both `dependencies` and `devDependencies`)
 3. Creates a minimal `package.json` in the project directory:
 
 ```json
@@ -84,8 +84,8 @@ The import generator (step 5.6.5):
   "private": true,
   "type": "module",
   "dependencies": {
-    "@astrojs/react": "^3.0.0",
-    "@astrojs/tailwind": "^5.0.0"
+    "astro": "^5.0.0",
+    "@astrojs/react": "^3.0.0"
   }
 }
 ```
@@ -102,36 +102,37 @@ When you run:
 nx build my-app
 ```
 
-The build executor (lines 38-41):
+The build executor:
 
 1. Calls `syncAstrojsDependencies()` before building the command
 2. Reads workspace root `package.json`
-3. Extracts all `@astrojs/*` dependencies (from both `dependencies` and `devDependencies`)
+3. Extracts `astro` and all `@astrojs/*` dependencies (from both `dependencies` and `devDependencies`)
 4. Compares with current project `package.json`
 5. Updates only if changes detected (performance optimization)
 6. Logs sync results:
-   - `"Synced X @astrojs/* dependencies to apps/my-app/package.json"` (if updated)
-   - `"@astrojs/* dependencies already in sync for apps/my-app/package.json"` (if no changes)
+   - `"Synced X Astro-related dependencies to apps/my-app/package.json"` (if updated)
+   - `"Astro-related dependencies already in sync for apps/my-app/package.json"` (if no changes)
 
 **Location**: `nx-astro/src/utils/sync-astrojs-deps.ts`
 
 ### What Gets Synced
 
-**Only `@astrojs/*` packages** are managed by the sync mechanism:
+**Only `astro` and `@astrojs/*` packages** are managed by the sync mechanism:
 
+- `astro`
 - `@astrojs/react`
 - `@astrojs/vue`
 - `@astrojs/svelte`
-- `@astrojs/tailwind`
 - `@astrojs/sitemap`
 - `@astrojs/check`
 - And any other `@astrojs/*` packages
 
 **All other dependencies** in your project `package.json` are preserved unchanged.
 
+The sync only runs in the build executor, not in `dev` or `sync`, and it skips with a warning when the project has no `package.json`.
+
 ### Performance
 
-- **Sync operation**: <50ms (imperceptible overhead)
 - **Build time impact**: None (sync already completes before build starts)
 - **Filesystem writes**: Only when dependencies actually change
 - **Network calls**: None (reads from local filesystem)
@@ -145,6 +146,7 @@ The build executor (lines 38-41):
 │  Workspace Root package.json            │
 │  {                                      │
 │    "dependencies": {                    │
+│      "astro": "^5.0.0",                │
 │      "@astrojs/react": "^3.0.0",       │
 │      "react": "^18.0.0",               │
 │      ...                                │
@@ -181,17 +183,15 @@ The build executor (lines 38-41):
 **createMinimalPackageJson** (`create-minimal-package-json.ts`):
 
 - Reads source `package.json` from filesystem (not from Nx tree)
-- Uses `extractAstrojsDependencies()` helper to filter `@astrojs/*` packages
+- Uses `extractAstrojsDependencies()` helper to filter `astro` and `@astrojs/*` packages
 - Writes minimal JSON structure to Nx tree
-- Test coverage: 100% (5 tests covering edge cases)
 
 **syncAstrojsDependencies** (`sync-astrojs-deps.ts`):
 
 - Runs synchronously before build command construction
 - Reads from filesystem (not Nx tree - runs during execution)
 - Uses `areAstrojsDepsEqual()` for change detection
-- Preserves non-`@astrojs/*` dependencies via `removeAstrojsDependencies()`
-- Test coverage: 100% (10 tests covering all scenarios)
+- Preserves non-Astro dependencies via `removeAstrojsDependencies()`
 
 ### Why package.json Must Exist Before Build
 
@@ -212,8 +212,6 @@ The build executor (lines 38-41):
 The feature was validated with real-world testing using the `geekvetica-page` project:
 
 - **Project**: Astro site with 2 `@astrojs/*` integrations
-- **Build time**: ~1.25s (no performance penalty)
-- **Sync time**: <50ms (imperceptible)
 - **Result**: Zero errors, successful production build
 - **Logs**: Clean sync output confirming dependency management
 
@@ -271,18 +269,18 @@ Build logs don't show sync messages, or builds fail after updating workspace dep
 Check the build logs - you should see one of these messages:
 
 ```
-Synced X @astrojs/* dependencies to apps/my-app/package.json
+Synced X Astro-related dependencies to apps/my-app/package.json
 ```
 
 or
 
 ```
-@astrojs/* dependencies already in sync for apps/my-app/package.json
+Astro-related dependencies already in sync for apps/my-app/package.json
 ```
 
 **Solution:**
 
-1. Verify workspace root has `@astrojs/*` dependencies:
+1. Verify workspace root has `astro` and `@astrojs/*` dependencies:
 
 ```bash
 cat package.json | grep "@astrojs/"
@@ -419,13 +417,14 @@ nx g @geekvetica/nx-astro:import --source=../my-react-app --name=my-app
 #   "private": true,
 #   "type": "module",
 #   "dependencies": {
+#     "astro": "^5.0.0",
 #     "@astrojs/react": "^3.0.0"
 #   }
 # }
 
-# Build works immediately
+# Build works immediately (the workspace root already has the same versions)
 nx build my-app
-# Output: "Synced 1 @astrojs/* dependency to apps/my-app/package.json"
+# Output: "Astro-related dependencies already in sync for apps/my-app/package.json"
 ```
 
 ### Example 2: Multiple Integrations
@@ -436,24 +435,24 @@ Project with multiple `@astrojs/*` integrations:
 # Workspace root package.json:
 # {
 #   "dependencies": {
+#     "astro": "^5.0.0",
 #     "@astrojs/react": "^3.0.0",
-#     "@astrojs/tailwind": "^5.0.0",
 #     "@astrojs/sitemap": "^3.0.0"
 #   }
 # }
 
-# After import, project package.json contains all three:
+# After import, project package.json contains them too:
 # {
 #   "name": "marketing-site",
 #   "dependencies": {
+#     "astro": "^5.0.0",
 #     "@astrojs/react": "^3.0.0",
-#     "@astrojs/tailwind": "^5.0.0",
 #     "@astrojs/sitemap": "^3.0.0"
 #   }
 # }
 
 nx build marketing-site
-# Output: "@astrojs/* dependencies already in sync for apps/marketing-site/package.json"
+# Output: "Astro-related dependencies already in sync for apps/marketing-site/package.json"
 ```
 
 ### Example 3: Updating Dependencies
@@ -467,7 +466,7 @@ bun add @astrojs/react@latest
 
 # Build automatically syncs new version
 nx build my-app
-# Output: "Synced 1 @astrojs/* dependency to apps/my-app/package.json"
+# Output: "Synced 2 Astro-related dependencies to apps/my-app/package.json"
 
 # Verify new version
 cat apps/my-app/package.json | jq '.dependencies["@astrojs/react"]'
@@ -482,23 +481,20 @@ Add a new integration to workspace and rebuild:
 # Add new integration to workspace
 bun add @astrojs/sitemap
 
-# Update astro.config.mjs in project
-cat >> apps/my-app/astro.config.mjs <<EOF
-import sitemap from '@astrojs/sitemap';
-
-export default defineConfig({
-  integrations: [react(), sitemap()],
-});
-EOF
+# Edit apps/my-app/astro.config.mjs: import the integration and add it to the
+# existing defineConfig call
+#   import sitemap from '@astrojs/sitemap';
+#   export default defineConfig({ integrations: [react(), sitemap()] });
 
 # Build automatically syncs new integration
 nx build my-app
-# Output: "Synced 2 @astrojs/* dependencies to apps/my-app/package.json"
+# Output: "Synced 3 Astro-related dependencies to apps/my-app/package.json"
 
 # Verify
 cat apps/my-app/package.json | jq '.dependencies'
 # Output:
 # {
+#   "astro": "^5.0.0",
 #   "@astrojs/react": "^3.0.0",
 #   "@astrojs/sitemap": "^3.0.0"
 # }
@@ -510,14 +506,14 @@ Using Nx release with automatic dependency sync:
 
 ```bash
 # Update dependencies for release
-bun add @astrojs/react@latest @astrojs/tailwind@latest
+bun add @astrojs/react@latest @astrojs/sitemap@latest
 
 # Create release
-nx release --version=minor
+nx release minor
 
 # Build all affected projects (dependencies auto-sync)
 nx affected -t build
-# Each project logs: "Synced X @astrojs/* dependencies to ..."
+# Each project logs: "Synced X Astro-related dependencies to ..."
 
 # All projects now use latest versions automatically
 ```
@@ -548,11 +544,11 @@ EOF
 
 # First build auto-populates dependencies
 nx build legacy-app
-# Output: "Synced 3 @astrojs/* dependencies to apps/legacy-app/package.json"
+# Output: "Synced 3 Astro-related dependencies to apps/legacy-app/package.json"
 
 # Subsequent builds are fast
 nx build legacy-app
-# Output: "@astrojs/* dependencies already in sync for apps/legacy-app/package.json"
+# Output: "Astro-related dependencies already in sync for apps/legacy-app/package.json"
 ```
 
 ## Benefits Summary
@@ -574,14 +570,13 @@ nx build legacy-app
 ### For CI/CD
 
 - **Reliable Builds**: No random failures due to missing dependencies
-- **Faster Builds**: Sync is <50ms, imperceptible overhead
 - **Less Debugging**: Clear logs make issues easy to diagnose
 - **Works Everywhere**: No environment-specific configuration
 
 ## Related Documentation
 
-- [Import Generator](./generators.md#import) - Details on importing Astro projects
-- [Build Executor](./executors.md#build) - Build executor configuration and options
+- [Import Generator](./generators.md#import-generator) - Details on importing Astro projects
+- [Build Executor](./executors.md#build-executor) - Build executor configuration and options
 - [Troubleshooting Guide](./troubleshooting.md) - Solutions for common issues
 - [Architecture](./architecture.md) - Plugin architecture and design decisions
 

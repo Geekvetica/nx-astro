@@ -244,7 +244,7 @@ nx g @geekvetica/nx-astro:application test-app --dry-run
 cd nx-astro/src/executors/build
 
 # Edit executor implementation
-# - build.impl.ts (implementation)
+# - executor.ts (implementation)
 # - schema.json (options schema)
 # - schema.d.ts (TypeScript types)
 
@@ -400,7 +400,7 @@ export async function applicationGenerator(tree: Tree, options: ApplicationGener
 
 ### Naming Conventions
 
-- **Files**: kebab-case (`application.ts`, `dev.impl.ts`)
+- **Files**: kebab-case (`application.ts`, `executor.ts`)
 - **Classes**: PascalCase (`ApplicationGenerator`)
 - **Functions**: camelCase (`applicationGenerator`)
 - **Interfaces**: PascalCase (`ApplicationGeneratorSchema`)
