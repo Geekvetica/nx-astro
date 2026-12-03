@@ -13,7 +13,12 @@ strictPeerDependencies: false
 overrides:
   compression@<1.8.2: ^1.8.2
   handlebars@>=4.0.0 <4.7.10: ^4.7.10
-  undici@>=7.0.0 <7.29.1: ^7.29.1
+  undici@>=7.0.0 <7.30.1: ^7.30.1
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
+  ws@>=8.0.0 <8.23.0: ^8.23.0
+  body-parser@<1.20.9: ^1.20.9
+  fast-uri@>=3.0.0 <3.1.9: ^3.1.9
+  qs@>=6.7.0 <6.16.1: ^6.16.1
 
   # Not a security fix: pnpm fills the undeclared @emnapi/runtime peer of
   # @napi-rs/wasm-runtime with a 2.0 beta, which crashes @astrojs/check against
