@@ -203,6 +203,15 @@ describe('@geekvetica/nx-astro plugin', () => {
     });
   });
 
+  describe('plugin entry point', () => {
+    it('should expose createNodesV2 and createDependencies as a bare Nx plugin module', () => {
+      const entry = require('./index');
+
+      expect(Array.isArray(entry.createNodesV2)).toBe(true);
+      expect(typeof entry.createDependencies).toBe('function');
+    });
+  });
+
   describe('project name', () => {
     const run = async (files: Record<string, string>, configFile: string) => {
       vol.fromJSON(files, '/workspace');

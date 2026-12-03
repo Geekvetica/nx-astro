@@ -1,0 +1,116 @@
+import { Tree, joinPathFragments, readJson } from '@nx/devkit';
+import { posix } from 'path';
+import {
+  TsconfigPaths,
+  TsconfigReader,
+  readEffectivePaths,
+} from '../../../utils/tsconfig-paths';
+import { getRootTsconfigToExtend } from './update-root-tsconfig';
+
+type Paths = TsconfigPaths;
+
+interface RootPaths {
+  paths: Paths;
+  /** Workspace-relative directory the paths are relative to. */
+  baseDir: string;
+}
+
+/**
+ * Returns the workspace's path aliases, rebased so that they are valid in a
+ * tsconfig.json located in `projectRoot` whose `baseUrl` is that directory.
+ *
+ * A project tsconfig that declares its own `paths` replaces the inherited
+ * ones, so the workspace aliases have to be copied into it to stay usable.
+ */
+export function getWorkspaceAliasesForProject(
+  tree: Tree,
+  projectRoot: string,
+): Paths {
+  const rootPaths = readRootPaths(tree);
+  if (!rootPaths) {
+    return {};
+  }
+
+  const aliases: Paths = {};
+  for (const [alias, targets] of Object.entries(rootPaths.paths)) {
+    const rebased = Array.isArray(targets)
+      ? targets
+          .filter((target): target is string => typeof target === 'string')
+          .map((target) => rebasePath(rootPaths.baseDir, target, projectRoot))
+      : [];
+    if (rebased.length > 0) {
+      aliases[alias] = rebased;
+    }
+  }
+  return aliases;
+}
+
+/**
+ * Rebases a path that is relative to `fromDir` (both workspace-relative) so
+ * that it is relative to `toDir`.
+ */
+export function rebasePath(
+  fromDir: string,
+  path: string,
+  toDir: string,
+): string {
+  if (isUnrebasable(path)) {
+    return path;
+  }
+  const workspacePath = posix.join(fromDir, path);
+  const rebased = posix.relative(toDir || '.', workspacePath);
+  return rebased.startsWith('.') ? rebased : `./${rebased}`;
+}
+
+export const treeReader = (tree: Tree): TsconfigReader => ({
+  read: (file) => {
+    try {
+      return readJson(tree, file);
+    } catch {
+      return undefined;
+    }
+  },
+  isFile: (file) => tree.isFile(file),
+  dirname: (file) => posix.dirname(file),
+  resolve: (directory, relative) => joinPathFragments(directory, relative),
+});
+
+/** `${configDir}` templates and absolute paths do not depend on the directory. */
+function isUnrebasable(path: string): boolean {
+  return (
+    path.startsWith('${') ||
+    posix.isAbsolute(path) ||
+    /^[A-Za-z]:[\\/]/.test(path)
+  );
+}
+
+function readRootPaths(tree: Tree): RootPaths | undefined {
+  const rootConfig = getRootTsconfigToExtend(tree);
+  if (!tree.exists(rootConfig)) return undefined;
+
+  const { paths, pathsDir, baseUrl } = readEffectivePaths(
+    treeReader(tree),
+    rootConfig,
+  );
+  return paths && pathsDir
+    ? { paths, baseDir: baseUrl ?? pathsDir }
+    : undefined;
+}
+
+const APP_ALIAS: [string, string[]] = ['@/*', ['./src/*']];
+
+/**
+ * Renders the `paths` value of a generated project tsconfig: the workspace
+ * aliases followed by the project's own `@/*` alias, which always wins.
+ * Indented to sit under `compilerOptions` of a two-space JSON file.
+ */
+export function renderProjectPaths(workspaceAliases: Paths): string {
+  const { '@/*': _ignored, ...inherited } = workspaceAliases;
+  const entries = [...Object.entries(inherited), APP_ALIAS].map(
+    ([alias, targets]) =>
+      `      ${JSON.stringify(alias)}: [${targets
+        .map((target) => JSON.stringify(target))
+        .join(', ')}]`,
+  );
+  return `{\n${entries.join(',\n')}\n    }`;
+}

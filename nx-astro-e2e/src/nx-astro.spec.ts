@@ -1,6 +1,6 @@
 import { execSync } from 'child_process';
 import { dirname, join } from 'path';
-import { mkdtempSync, rmSync } from 'fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import {
   fileExists,
@@ -651,6 +651,121 @@ describe('Sample test', () => {
         );
       }).toThrow();
     }, 120000);
+  });
+
+  describe('imports inside .astro files', () => {
+    const libName = 'shared-ui';
+    const libDir = `libs/${libName}`;
+    const libAlias = '@e2e/shared-ui';
+    const aliasAppName = 'alias-app';
+    const aliasAppDir = `apps/${aliasAppName}`;
+    const greeting = 'hello from the shared ui library';
+
+    beforeAll(() => {
+      logStep('Creating a library that only an .astro file will import...');
+      mkdirSync(join(projectDirectory, libDir, 'src'), { recursive: true });
+      writeFile(
+        `${libDir}/project.json`,
+        JSON.stringify(
+          {
+            name: libName,
+            root: libDir,
+            sourceRoot: `${libDir}/src`,
+            projectType: 'library',
+            targets: {},
+          },
+          null,
+          2,
+        ),
+        projectDirectory,
+      );
+      writeFile(
+        `${libDir}/src/index.ts`,
+        `export const greeting = '${greeting}';\n`,
+        projectDirectory,
+      );
+
+      logStep('Defining the workspace alias before generating the app...');
+      const rootTsconfig = readJsonFile<{
+        compilerOptions?: { paths?: Record<string, string[]> };
+      }>('tsconfig.base.json', projectDirectory);
+      rootTsconfig.compilerOptions = {
+        ...rootTsconfig.compilerOptions,
+        paths: { [libAlias]: [`${libDir}/src/index.ts`] },
+      };
+      writeFile(
+        'tsconfig.base.json',
+        JSON.stringify(rootTsconfig, null, 2),
+        projectDirectory,
+      );
+
+      logStep('Generating an app that imports the library from .astro only...');
+      runNxCommand(
+        `g @geekvetica/nx-astro:app ${aliasAppName} --directory=${aliasAppDir} --no-interactive`,
+        projectDirectory,
+      );
+      writeFile(
+        `${aliasAppDir}/src/pages/index.astro`,
+        `---
+import { greeting } from '${libAlias}';
+---
+<html lang="en">
+  <head><title>Alias app</title></head>
+  <body><p id="greeting">{greeting}</p></body>
+</html>
+`,
+        projectDirectory,
+      );
+
+      runNxCommand('reset', projectDirectory);
+    }, 120000);
+
+    it('should copy the workspace alias into the generated app tsconfig', () => {
+      const tsConfig = readJsonFile<{
+        compilerOptions: { paths: Record<string, string[]> };
+      }>(`${aliasAppDir}/tsconfig.json`, projectDirectory);
+
+      expect(tsConfig.compilerOptions.paths).toEqual({
+        [libAlias]: [`../../${libDir}/src/index.ts`],
+        '@/*': ['./src/*'],
+      });
+    });
+
+    it('should make the library a dependency of the app in the project graph', () => {
+      logStep('Checking the project graph for the .astro import...');
+      const graphFile = join(dirname(projectDirectory), 'graph.json');
+      runNxCommand(`graph --file="${graphFile}"`, projectDirectory, {
+        silent: true,
+      });
+
+      const { graph } = JSON.parse(readFileSync(graphFile, 'utf-8')) as {
+        graph: { dependencies: Record<string, { target: string }[]> };
+      };
+      expect(
+        graph.dependencies[aliasAppName].map((dependency) => dependency.target),
+      ).toContain(libName);
+    }, 120000);
+
+    it('should report the app as affected when the library changes', () => {
+      logStep('Checking affected projects...');
+      const output = runNxCommand(
+        `show projects --affected --files=${libDir}/src/index.ts`,
+        projectDirectory,
+        { silent: true },
+      );
+
+      expect(output.split('\n').map((line) => line.trim())).toContain(
+        aliasAppName,
+      );
+    }, 120000);
+
+    it('should build the app through the workspace alias', () => {
+      logStep('Building the app that imports the library from .astro...');
+      runNxCommand(`build ${aliasAppName}`, projectDirectory);
+
+      const html = readFile(`dist/${aliasAppDir}/index.html`, projectDirectory);
+      expect(html).toContain(greeting);
+    }, 240000);
   });
 });
 

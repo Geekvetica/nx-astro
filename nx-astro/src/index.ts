@@ -9,6 +9,9 @@
 // Export the main plugin
 export { createNodesV2, ASTRO_CONFIG_GLOB } from './plugin';
 
+// Export the dependency analysis for imports made inside .astro files
+export { createDependencies } from './dependencies';
+
 // Export types
 export { AstroPluginOptions } from './types/plugin-options';
 export {

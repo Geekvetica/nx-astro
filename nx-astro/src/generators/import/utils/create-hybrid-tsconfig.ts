@@ -1,5 +1,11 @@
-import { Tree, offsetFromRoot, joinPathFragments } from '@nx/devkit';
+import { Tree, offsetFromRoot, joinPathFragments, readJson } from '@nx/devkit';
 import { getRootTsconfigToExtend } from '../../application/utils/update-root-tsconfig';
+import {
+  getWorkspaceAliasesForProject,
+  rebasePath,
+  treeReader,
+} from '../../application/utils/workspace-aliases';
+import { readEffectivePaths } from '../../../utils/tsconfig-paths';
 
 /**
  * Creates hybrid TypeScript configuration for imported Astro projects.
@@ -21,6 +27,11 @@ import { getRootTsconfigToExtend } from '../../application/utils/update-root-tsc
  * └── tsconfig.json         (extends local base, adds Astro specifics)
  * ```
  *
+ * The project's tsconfig.json declares `paths`, which replaces the inherited
+ * workspace aliases. To keep them usable, the workspace aliases are copied
+ * into it (rebased to the project directory) together with the aliases of the
+ * imported project, which win over workspace aliases of the same name.
+ *
  * @param tree - Nx virtual file system
  * @param projectRoot - Root directory of the project being imported
  *
@@ -41,6 +52,10 @@ import { getRootTsconfigToExtend } from '../../application/utils/update-root-tsc
  * ```
  */
 export function createHybridTsconfig(tree: Tree, projectRoot: string): void {
+  // Read the project's own aliases first: its tsconfig files, including the
+  // ones it extends, are overwritten below
+  const ownAliases = readOwnAliases(tree, projectRoot);
+
   // Calculate offset for relative paths (e.g., "../../" for "apps/my-app")
   const offset = offsetFromRoot(projectRoot);
 
@@ -57,16 +72,62 @@ export function createHybridTsconfig(tree: Tree, projectRoot: string): void {
 
   // Create tsconfig.json (extends local base, adds Astro-specific settings)
   const configPath = joinPathFragments(projectRoot, 'tsconfig.json');
+  const { '@/*': _workspaceAppAlias, ...workspaceAliases } =
+    getWorkspaceAliasesForProject(tree, projectRoot);
+  const paths: Record<string, string[]> = { ...workspaceAliases };
+  for (const [alias, targets] of Object.entries(ownAliases)) {
+    // An alias that points outside the project cannot be right after the
+    // import, so it must not replace a workspace alias that can be
+    const keepsOther =
+      (alias in workspaceAliases || alias === '@/*') && escapesProject(targets);
+    if (!keepsOther) {
+      paths[alias] = targets;
+    }
+  }
   const config = {
     extends: './tsconfig.base.json',
     include: ['.astro/types.d.ts', '**/*'],
     exclude: ['dist'],
     compilerOptions: {
       baseUrl: '.',
-      paths: {
-        '@/*': ['./src/*'],
-      },
+      paths: { '@/*': ['./src/*'], ...paths },
     },
   };
   tree.write(configPath, JSON.stringify(config, null, 2) + '\n');
+}
+
+/**
+ * Reads the aliases the imported project already declares, including those it
+ * inherits through its own `extends` chain, relative to the project directory.
+ * Must run before the project's tsconfig files are overwritten.
+ */
+function readOwnAliases(
+  tree: Tree,
+  projectRoot: string,
+): Record<string, string[]> {
+  const { paths, pathsDir, baseUrl } = readEffectivePaths(
+    treeReader(tree),
+    joinPathFragments(projectRoot, 'tsconfig.json'),
+  );
+  if (!paths || !pathsDir) {
+    return {};
+  }
+
+  const aliases: Record<string, string[]> = {};
+  for (const [alias, targets] of Object.entries(paths)) {
+    const valid = Array.isArray(targets)
+      ? targets.filter((t): t is string => typeof t === 'string')
+      : [];
+    if (valid.length > 0) {
+      aliases[alias] = valid.map((target) =>
+        rebasePath(baseUrl ?? pathsDir, target, projectRoot),
+      );
+    }
+  }
+  return aliases;
+}
+
+/** Whether every target leaves the project directory (e.g. "../shared/*"). */
+function escapesProject(targets: string[]): boolean {
+  return targets.every((target) => target.startsWith('..'));
 }

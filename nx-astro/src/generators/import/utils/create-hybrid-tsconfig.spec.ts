@@ -179,4 +179,174 @@ describe('createHybridTsconfig', () => {
       expect(localBase.extends).toBe('../../tsconfig.base.json');
     });
   });
+
+  describe('path aliases', () => {
+    const pathsOf = (projectRoot: string) =>
+      JSON.parse(tree.read(`${projectRoot}/tsconfig.json`, 'utf-8')!)
+        .compilerOptions.paths;
+
+    it('should only define @/* when neither the workspace nor the project has aliases', () => {
+      createHybridTsconfig(tree, 'apps/my-app');
+
+      expect(pathsOf('apps/my-app')).toEqual({ '@/*': ['./src/*'] });
+    });
+
+    it('should copy workspace aliases rebased to the project directory', () => {
+      tree.write(
+        'tsconfig.base.json',
+        JSON.stringify({
+          compilerOptions: { paths: { '@my/ui': ['libs/ui/src/index.ts'] } },
+        }),
+      );
+
+      createHybridTsconfig(tree, 'apps/my-app');
+
+      expect(pathsOf('apps/my-app')).toEqual({
+        '@my/ui': ['../../libs/ui/src/index.ts'],
+        '@/*': ['./src/*'],
+      });
+    });
+
+    it('should let the @/* alias of the project win over a workspace one', () => {
+      tree.write(
+        'tsconfig.base.json',
+        JSON.stringify({
+          compilerOptions: { paths: { '@/*': ['libs/other/src/*'] } },
+        }),
+      );
+
+      createHybridTsconfig(tree, 'apps/my-app');
+
+      expect(pathsOf('apps/my-app')).toEqual({ '@/*': ['./src/*'] });
+    });
+
+    it('should keep the aliases of the imported project and let them win', () => {
+      tree.write(
+        'tsconfig.base.json',
+        JSON.stringify({
+          compilerOptions: {
+            paths: {
+              '@my/ui': ['libs/ui/src/index.ts'],
+              '~/*': ['libs/other/*'],
+            },
+          },
+        }),
+      );
+      tree.write(
+        'apps/my-app/tsconfig.json',
+        JSON.stringify({
+          compilerOptions: {
+            paths: {
+              '~/*': ['./app-src/*'],
+              '@components/*': ['./src/components/*'],
+              '@/*': ['./source/*'],
+            },
+          },
+        }),
+      );
+
+      createHybridTsconfig(tree, 'apps/my-app');
+
+      expect(pathsOf('apps/my-app')).toEqual({
+        '@my/ui': ['../../libs/ui/src/index.ts'],
+        '~/*': ['./app-src/*'],
+        '@components/*': ['./src/components/*'],
+        '@/*': ['./source/*'],
+      });
+    });
+
+    it('should rebase the aliases of the imported project against its baseUrl', () => {
+      tree.write(
+        'apps/my-app/tsconfig.json',
+        JSON.stringify({
+          compilerOptions: { baseUrl: 'src', paths: { '@lib/*': ['lib/*'] } },
+        }),
+      );
+
+      createHybridTsconfig(tree, 'apps/my-app');
+
+      expect(pathsOf('apps/my-app')).toEqual({
+        '@lib/*': ['./src/lib/*'],
+        '@/*': ['./src/*'],
+      });
+    });
+
+    it('should keep aliases inherited through the extends chain of the imported project', () => {
+      tree.write(
+        'apps/my-app/tsconfig.base.json',
+        JSON.stringify({
+          compilerOptions: { baseUrl: 'src', paths: { '@lib/*': ['lib/*'] } },
+        }),
+      );
+      tree.write(
+        'apps/my-app/tsconfig.json',
+        JSON.stringify({ extends: './tsconfig.base.json' }),
+      );
+
+      createHybridTsconfig(tree, 'apps/my-app');
+
+      expect(pathsOf('apps/my-app')).toEqual({
+        '@lib/*': ['./src/lib/*'],
+        '@/*': ['./src/*'],
+      });
+    });
+
+    it('should apply a baseUrl inherited from the extends chain to own aliases', () => {
+      tree.write(
+        'apps/my-app/tsconfig.base.json',
+        JSON.stringify({ compilerOptions: { baseUrl: 'src' } }),
+      );
+      tree.write(
+        'apps/my-app/tsconfig.json',
+        JSON.stringify({
+          extends: './tsconfig.base.json',
+          compilerOptions: { paths: { '@x': ['x.ts'] } },
+        }),
+      );
+
+      createHybridTsconfig(tree, 'apps/my-app');
+
+      expect(pathsOf('apps/my-app')['@x']).toEqual(['./src/x.ts']);
+    });
+
+    it('should not let an alias that escapes the project override a workspace alias', () => {
+      tree.write(
+        'tsconfig.base.json',
+        JSON.stringify({
+          compilerOptions: { paths: { '@shared/*': ['libs/shared/src/*'] } },
+        }),
+      );
+      tree.write(
+        'apps/my-app/tsconfig.json',
+        JSON.stringify({
+          compilerOptions: {
+            paths: { '@shared/*': ['../shared/*'], '@gone/*': ['../gone/*'] },
+          },
+        }),
+      );
+
+      createHybridTsconfig(tree, 'apps/my-app');
+
+      expect(pathsOf('apps/my-app')).toEqual({
+        '@shared/*': ['../../libs/shared/src/*'],
+        '@gone/*': ['../gone/*'],
+        '@/*': ['./src/*'],
+      });
+    });
+
+    it('should not let an inherited @/* that escapes the project replace the default', () => {
+      tree.write(
+        'apps/my-app/tsconfig.base.json',
+        JSON.stringify({ compilerOptions: { paths: { '@/*': ['../src/*'] } } }),
+      );
+      tree.write(
+        'apps/my-app/tsconfig.json',
+        JSON.stringify({ extends: './tsconfig.base.json' }),
+      );
+
+      createHybridTsconfig(tree, 'apps/my-app');
+
+      expect(pathsOf('apps/my-app')).toEqual({ '@/*': ['./src/*'] });
+    });
+  });
 });

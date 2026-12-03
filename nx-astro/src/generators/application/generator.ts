@@ -14,6 +14,10 @@ import {
   getRootTsconfigToExtend,
   updateRootTsconfig,
 } from './utils/update-root-tsconfig';
+import {
+  getWorkspaceAliasesForProject,
+  renderProjectPaths,
+} from './utils/workspace-aliases';
 import { createProjectConfig } from '../import/utils/create-project-config';
 import { NormalizedImportOptions } from '../import/utils/normalize-options';
 
@@ -32,7 +36,7 @@ import { NormalizedImportOptions } from '../import/utils/normalize-options';
  * await applicationGenerator(tree, {
  *   name: 'my-app',
  *   directory: 'apps/my-app',
- *   unitTestRunner: 'vitest'
+ *   tags: 'type:app'
  * });
  * ```
  *
@@ -41,7 +45,6 @@ import { NormalizedImportOptions } from '../import/utils/normalize-options';
  * - Create project structure (src/, public/, etc.)
  * - Generate astro.config.mjs
  * - Set up TypeScript configuration
- * - Configure test runner if specified
  * - Register project in workspace
  * - Run formatFiles unless skipFormat is true
  */
@@ -145,6 +148,7 @@ function getTemplateSubstitutions(
     projectRoot,
     offsetFromRoot: offsetFromRoot(projectRoot),
     rootTsconfig: getRootTsconfigToExtend(tree),
+    paths: renderProjectPaths(getWorkspaceAliasesForProject(tree, projectRoot)),
     className: projectName
       .split('-')
       .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
@@ -157,9 +161,11 @@ async function createNewProject(
   tree: Tree,
   options: ReturnType<typeof normalizeOptions>,
 ): Promise<void> {
-  if (options.template !== 'minimal') {
+  // The schema only offers "minimal"; other values can only arrive programmatically
+  const template: string = options.template;
+  if (template !== 'minimal') {
     throw new Error(
-      `Template "${options.template}" is not yet implemented. Only "minimal" template is currently supported.`,
+      `Template "${template}" is not supported. Only the "minimal" template is available.`,
     );
   }
 
