@@ -493,14 +493,6 @@ nx daemon --status
 
 # Clear cache
 nx reset
-
-# Check for large number of projects
-nx show projects | wc -l
-
-# Optimize project graph
-# Exclude unnecessary files in .nxignore
-echo "**/*.md" >> .nxignore
-echo "**/docs/**" >> .nxignore
 ```
 
 ---
@@ -512,10 +504,8 @@ echo "**/docs/**" >> .nxignore
 **Solution**:
 
 ```bash
-# Check cache is enabled
-cat nx.json | grep cacheableOperations
-
-# Verify outputs are configured
+# Only build, check and test are cached (dev, preview and sync never are).
+# Verify the target has cache: true and its outputs
 nx show project my-app
 
 # Check inputs haven't changed

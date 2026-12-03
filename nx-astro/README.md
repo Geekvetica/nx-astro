@@ -134,7 +134,7 @@ The import generator automatically:
 - Creates Nx project configuration with the `dev`, `build`, `preview`, `check` and `sync` targets
 - Replaces the project's `tsconfig.json` and `package.json` with generated ones. Your own `paths` aliases are kept (merged with the workspace aliases); other tsconfig options such as `extends` and `strict` are dropped, so re-add them
 - Adds a path alias to `tsconfig.base.json` if that file exists
-- Adds the project's other dependencies to the workspace `package.json` (not `workspace:`, `file:` or `link:` ones)
+- Adds all of the source project's dependencies (optional ones are merged into `devDependencies`) to the workspace root `package.json`, except `workspace:`, `file:` and `link:` ones
 
 After importing:
 
@@ -305,6 +305,7 @@ The plugin adds a `test` target to projects when `vitest` is installed in the pr
 
 ```typescript
 // src/components/Button.test.ts
+import { test, expect } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import Button from './Button.astro';
 
@@ -422,7 +423,7 @@ If you have an existing project using Astro 6 and want to upgrade to Astro 7:
 
    Update any other `@astrojs/*` integrations to their Astro 7 compatible majors as well.
 
-2. Node.js requirement is unchanged (22.12.0+)
+2. Node.js 22.12.0 or later (22.23.4 or later for Astro 7.4.7 and newer)
 
 3. Key breaking changes in Astro 7:
    - Vite 8 (check Vite plugin compatibility)

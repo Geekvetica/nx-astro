@@ -142,13 +142,13 @@ npx nx g @geekvetica/nx-astro:init
 
 #### Step 3: Import the Project
 
-Use the import generator. Do not copy the files by hand: Nx needs every Astro project to have a `package.json` and a `project.json`, and the import generator creates them (a project without them breaks the project graph).
+Use the import generator rather than copying the files by hand: it also creates the `package.json`, `tsconfig.json` and `project.json`, sets `outDir` and adds the project's dependencies to the workspace.
 
 ```bash
 npx nx g @geekvetica/nx-astro:import --source=/path/to/old-project --name=my-app --directory=apps/my-app
 ```
 
-The source needs an Astro config file and a `package.json` that lists `astro`. The generator copies the project (without `node_modules`, build output, lock files and `.env` files) and adds the project's dependencies to the workspace root `package.json`, except `workspace:`, `file:` and `link:` ones. It then installs them unless you pass `--skipInstall`; if you did, run your package manager's install command.
+The source needs an Astro config file and a `package.json` that lists `astro`. The generator copies the project (without `node_modules`, build output, lock files and local `.env` files such as `.env` and `.env.local`) and adds the project's dependencies to the workspace root `package.json`, except `workspace:`, `file:` and `link:` ones. It then installs them unless you pass `--skipInstall`; if you did, run your package manager's install command.
 
 #### Step 4: Review the Generated Files
 
@@ -156,7 +156,7 @@ The generator changes these files, so check them:
 
 - `astro.config.mjs` gets `outDir: '../../dist/apps/my-app'` if it did not mention `outDir`. For `astro.config.ts` or `.js`, add `outDir` yourself (relative to the project root).
 - `tsconfig.json` is replaced by a generated one that extends `tsconfig.base.json`. Your own `compilerOptions.paths` are kept; other options (for example `extends: astro/tsconfigs/strict` or `strict`) are dropped, so add them back to `apps/my-app/tsconfig.json`.
-- `package.json` is replaced by a minimal one that lists `astro` and `@astrojs/*` dependencies. Your other dependencies are now in the workspace root `package.json`.
+- `package.json` is replaced by a minimal one that lists `astro` and `@astrojs/*` dependencies. All your dependencies, including `astro` and `@astrojs/*`, are now in the workspace root `package.json`.
 - The `dev`, `build`, `preview`, `check` and `sync` targets are in `project.json`.
 
 #### Step 5: Verify Migration
@@ -233,7 +233,7 @@ Review the changes to `astro.config.*`, `tsconfig.json` and `package.json` for e
 
 #### Step 4: Consolidate Dependencies
 
-The import generator adds each project's dependencies to the workspace root `package.json`. Run your package manager's install command and resolve version conflicts between the projects. Keep the generated per-project `package.json` files: the plugin needs them to build.
+The import generator adds each project's dependencies to the workspace root `package.json`. Run your package manager's install command and resolve version conflicts between the projects. Keep the generated per-project `package.json` files: the build syncs `astro` and `@astrojs/*` versions into them so Astro finds its integrations.
 
 #### Step 5: Extract Shared Code
 
@@ -255,7 +255,10 @@ mv apps/blog/src/components/Card.astro libs/shared-ui/src/lib/
 npx nx g @nx/js:library libs/utils --bundler=none
 
 # Move shared utilities
-mv apps/marketing-site/src/lib/formatDate.ts libs/utils/src/
+mv apps/marketing-site/src/lib/formatDate.ts libs/utils/src/lib/
+
+# Export it from libs/utils/src/index.ts:
+#   export { formatDate } from './lib/formatDate';
 ```
 
 #### Step 6: Update Imports
@@ -356,7 +359,7 @@ If the project is already inside the workspace at `apps/my-site`, register it in
 npx nx g @geekvetica/nx-astro:application my-site --importExisting
 ```
 
-`--importExisting` only checks for an `astro.config.*` file and adds `project.json`; it does not create `package.json` or `tsconfig.json`.
+`--importExisting` only checks for an `astro.config.*` file and adds `project.json`; it does not create `package.json` or `tsconfig.json`. Without a `package.json` in the project, the build executor skips its dependency sync with a warning and Astro may not find your `@astrojs/*` integrations (see the [Monorepo Compatibility Guide](./MONOREPO-COMPATIBILITY.md)), so add one if you register a project this way.
 
 #### Step 2: Verify Structure
 

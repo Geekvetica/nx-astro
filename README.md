@@ -21,7 +21,7 @@ An Nx plugin for [Astro](https://astro.build) that provides generators and execu
 - **Import Generator**: Import existing Astro projects into your Nx workspace
   - **Automatic `outDir` Configuration**: Imported projects are automatically configured to output builds to the correct Nx workspace location
   - **Smart Dependency Extraction**: All dependencies from source projects are merged into workspace root
-  - **Preserves Project Structure**: Maintains your original file organization and configuration
+  - **Keeps Your Source Layout**: Copies `src/`, `public/` and the Astro config as they are; `tsconfig.json` and `package.json` are replaced by generated files
 - **Build Executor**: Build Astro sites with Nx caching
 - **Dev Server Executor**: Run Astro dev server with hot reload
 - **Preview Executor**: Preview production builds locally
@@ -118,13 +118,13 @@ Options:
 
 The import generator will:
 
-- Copy the project files to the workspace, skipping `node_modules`, build output, lock files, `.env` files and similar
+- Copy the project files to the workspace, skipping `node_modules`, build output, lock files, `.env`, `.env.local` and `.env.<mode>.local` files and similar
 - Add `outDir: '<offset>/dist/<project root>'` to `astro.config.mjs` when the file does not mention `outDir`. Other config files (`astro.config.ts`, `.js`) are not changed, so set `outDir` there yourself
 - Create a `project.json` with `dev`, `build`, `preview`, `check` and `sync` targets
 - Add Astro-specific metadata to the `sync` target to prevent TypeScript sync conflicts
 - Replace the project's `tsconfig.json` with a generated one (plus a new `tsconfig.base.json`). Only the project's own `compilerOptions.paths` are carried over, merged with the workspace aliases; other options such as `extends` or `strict` are dropped, so re-add them
 - Replace the project's `package.json` with a minimal one that lists only `astro` and `@astrojs/*` dependencies
-- Add the other dependencies to the workspace root `package.json`, except `workspace:`, `file:` and `link:` ones
+- Add all of the source project's dependencies (optional ones are merged into `devDependencies`) to the workspace root `package.json`, except `workspace:`, `file:` and `link:` ones
 - Add a path alias (see `--importPath`) to `tsconfig.base.json`, but only if that file exists. The alias points to `<project root>/src/index.ts`, which an Astro project usually does not have
 
 The source project needs an Astro config file and a `package.json` that lists `astro`. The `test` target is not added by the import. The plugin infers it when `vitest` is in the workspace root or project `package.json`.
@@ -295,7 +295,7 @@ project-root/
 }
 ```
 
-When the application generator creates an app, it copies the workspace's path aliases into the app's own `tsconfig.json` `paths`, next to `@/*`. The import generator does the same and merges them with the project's own `paths` (the project's own win). The app's `paths` replaces the workspace's `paths` instead of merging with it, so an alias for a library created later is not visible to the app until you add it to the app's `tsconfig.json` by hand. See [Sharing Code Between Apps](#how-do-i-share-components-between-astro-apps).
+When the application generator creates an app, it copies the workspace's path aliases into the app's own `tsconfig.json` `paths`, next to `@/*`. The import generator does the same and merges them with the project's own `paths` (including those it inherits through `extends`). The project's own alias wins, except that a workspace alias or `@/*` is kept when the project's own alias for the same name points outside the project folder. The app's `paths` replaces the workspace's `paths` instead of merging with it, so an alias for a library created later is not visible to the app until you add it to the app's `tsconfig.json` by hand. See [Sharing Code Between Apps](#how-do-i-share-components-between-astro-apps).
 
 #### Benefits of Hybrid Configuration
 
@@ -351,7 +351,7 @@ The nx-astro plugin automatically solves a critical compatibility issue that occ
 
 ### The Problem
 
-When Astro projects run in monorepo environments, Astro's built-in heuristics fail to detect `@astrojs/*` integration packages (like `@astrojs/react`, `@astrojs/tailwind`, etc.). This happens because Astro looks for these packages in the project's own `package.json`, but in monorepos, dependencies are typically hoisted to the workspace root.
+When Astro projects run in monorepo environments, Astro's built-in heuristics fail to detect `@astrojs/*` integration packages (like `@astrojs/react`, `@astrojs/sitemap`, etc.). This happens because Astro looks for these packages in the project's own `package.json`, but in monorepos, dependencies are typically hoisted to the workspace root.
 
 This causes build failures with the error:
 
@@ -388,8 +388,8 @@ Generated `apps/my-app/package.json`:
   "private": true,
   "type": "module",
   "dependencies": {
-    "@astrojs/react": "^3.0.0",
-    "@astrojs/tailwind": "^5.0.0"
+    "astro": "^5.0.0",
+    "@astrojs/react": "^3.0.0"
   }
 }
 ```
@@ -819,7 +819,7 @@ nx g @geekvetica/nx-astro:import --source=/path/to/your/astro-project --name=my-
 
 This will:
 
-- Copy your project into the workspace (without `node_modules`, build output, lock files and `.env` files)
+- Copy your project into the workspace (without `node_modules`, build output, lock files and `.env`, `.env.local` and `.env.<mode>.local` files; `.env.production` and the like are copied)
 - Set up Nx targets automatically
 - Replace the project's `tsconfig.json` and `package.json` with generated ones (see the import notes above)
 - Enable Nx caching and task orchestration

@@ -93,7 +93,6 @@ Technical reference documentation for advanced users.
 - [API Reference](./api-reference.md) - Complete API documentation
   - Generator APIs
   - Executor APIs
-  - Utility functions
   - Type definitions
 
 ### Architecture

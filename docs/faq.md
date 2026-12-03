@@ -42,10 +42,8 @@ Nx provides several advantages for Astro projects:
 
 Yes! The plugin has:
 
-- 307+ unit tests with high coverage
-- 26 E2E tests for real-world scenarios
+- Unit tests and E2E tests for the generators and executors
 - Comprehensive documentation
-- Battle-tested in production environments
 
 ### Do I need to know Nx to use nx-astro?
 
@@ -114,7 +112,7 @@ nx g @geekvetica/nx-astro:application my-site --importExisting --directory=apps/
 nx dev my-site
 ```
 
-`--importExisting` only checks for an `astro.config.*` file and adds a `project.json`. It does not create a `package.json` or `tsconfig.json`, set `outDir`, or add the project's dependencies to the workspace. To have those handled, use the import generator instead (`nx g @geekvetica/nx-astro:import --source=/path/to/my-astro-site --name=my-site`).
+`--importExisting` only checks for an `astro.config.*` file and adds a `project.json`. It does not create a `package.json` or `tsconfig.json`, set `outDir`, or add the project's dependencies to the workspace. Without a `package.json` in the project, the build executor skips its dependency sync with a warning and Astro may not find your `@astrojs/*` integrations (see the [Monorepo Compatibility Guide](./MONOREPO-COMPATIBILITY.md)), so add one if you register a project this way. To have those handled, use the import generator instead (`nx g @geekvetica/nx-astro:import --source=/path/to/my-astro-site --name=my-site`).
 
 See the [Migration Guide](./migration-guide.md) for detailed instructions.
 
@@ -205,14 +203,14 @@ export default defineConfig({
 Yes! Install and configure Tailwind:
 
 ```bash
-# Install Tailwind integration
-npm install @astrojs/tailwind tailwindcss
+# Install Tailwind with its Vite plugin (@astrojs/tailwind supports Astro 3-5 only)
+pnpm add -Dw tailwindcss @tailwindcss/vite
 
 # Configure in astro.config.mjs
-import tailwind from '@astrojs/tailwind';
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  integrations: [tailwind()]
+  vite: { plugins: [tailwindcss()] }
 });
 ```
 
@@ -307,7 +305,7 @@ Create a shared library:
 
 ```bash
 # Create library
-nx g @nx/js:library shared-ui --directory=libs/shared-ui
+nx g @nx/js:library libs/shared-ui --bundler=none
 
 # Add components
 # libs/shared-ui/src/components/Button.astro
@@ -439,18 +437,22 @@ nx connect-to-nx-cloud
 
 ### How is TypeScript configured?
 
-The plugin sets up TypeScript automatically:
+The application generator writes two files. `tsconfig.base.json` in the project extends the workspace's root `tsconfig.base.json`, and `tsconfig.json` extends that file:
 
 ```json
 // apps/my-app/tsconfig.json
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "./tsconfig.base.json",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"],
   "compilerOptions": {
-    "types": ["astro/client"]
-  },
-  "include": ["src/**/*", ".astro/**/*"]
+    "baseUrl": ".",
+    "paths": { "@/*": ["./src/*"] }
+  }
 }
 ```
+
+The `paths` also hold the workspace aliases that existed when the app was generated.
 
 ### Are .astro files type-checked?
 
@@ -509,6 +511,7 @@ import { formatDate } from '@/lib/utils';
 Use Vitest with Astro container:
 
 ```typescript
+import { test, expect } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import Button from './Button.astro';
 
@@ -579,8 +582,8 @@ Yes! Build and deploy each:
 nx run-many --target=build --all
 
 # Deploy individually
-cd dist/apps/marketing && netlify deploy
-cd dist/apps/blog && netlify deploy
+(cd dist/apps/marketing && netlify deploy)
+(cd dist/apps/blog && netlify deploy)
 ```
 
 Or use a monorepo deployment strategy:

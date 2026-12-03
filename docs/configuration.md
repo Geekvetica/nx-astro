@@ -93,7 +93,7 @@ If your organization uses different naming conventions:
 }
 ```
 
-The `dependsOn` entries follow the names you configure: `preview` depends on the configured build target, `check` on the configured sync target, and `build` on `^build` plus `^<build target name>`.
+For inferred targets, the `dependsOn` entries follow the names you configure (a generated `project.json` uses the fixed names `build`, `sync` and `^build`): `preview` depends on the configured build target, `check` on the configured sync target, and `build` on `^build` plus `^<build target name>`.
 
 Now you can run:
 
@@ -379,10 +379,10 @@ Add framework integrations:
 ```javascript
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
-import tailwind from '@astrojs/tailwind';
+import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  integrations: [react(), tailwind()],
+  integrations: [react(), sitemap()],
 });
 ```
 
@@ -557,12 +557,16 @@ In a monorepo, extend the workspace `tsconfig.base.json`:
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["astro/client"]
+    "types": ["astro/client"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@shared/*": ["../../libs/shared/src/*"]
+    }
   }
 }
 ```
 
-`compilerOptions.paths` in a project's `tsconfig.json` replaces the workspace `paths` instead of merging with them. The application and import generators copy the workspace aliases into the project's `paths` when they create it; aliases added to the workspace later are not picked up, so add them to the project's `tsconfig.json` yourself.
+Paths in the project file are relative to that file, so the library path starts with `../../`. `compilerOptions.paths` in a project's `tsconfig.json` replaces the workspace `paths` instead of merging with them. The application and import generators copy the workspace aliases into the project's `paths` when they create it; aliases added to the workspace later are not picked up, so add them to the project's `tsconfig.json` yourself.
 
 ---
 
@@ -812,7 +816,7 @@ Build for different environments:
       "executor": "@geekvetica/nx-astro:build",
       "options": {
         "site": "https://example.com",
-        "outputPath": "dist/production"
+        "outputPath": "../../dist/production"
       }
     }
   }
@@ -887,6 +891,7 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://blog.example.com',
   integrations: [mdx(), sitemap()],
+  outDir: '../../dist/apps/blog', // keep the generated outDir
   markdown: {
     shikiConfig: {
       theme: 'github-dark',
@@ -920,7 +925,8 @@ export default defineConfig({
 export default defineConfig({
   site: process.env.SITE_URL || 'http://localhost:4321',
   output: 'static',
-  integrations: [tailwind(), react()],
+  integrations: [react()],
+  outDir: '../../dist/apps/my-app', // keep the generated outDir
 });
 ```
 
@@ -932,7 +938,7 @@ export default defineConfig({
       "executor": "@geekvetica/nx-astro:build",
       "options": {
         "site": "https://preview.example.com",
-        "outputPath": "dist/preview"
+        "outputPath": "../../dist/preview"
       }
     },
     "build:prod": {

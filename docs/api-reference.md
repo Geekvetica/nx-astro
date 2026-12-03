@@ -390,22 +390,22 @@ Build an Astro project for production.
 
 #### Properties
 
-| Property                              | Type       | Default      | Description                                                                                                                 |
-| ------------------------------------- | ---------- | ------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `outputPath`                          | `string`   | from config  | Passed to Astro as `--outDir`; a relative path is relative to the project folder                                            |
-| `mode`                                | `string`   | -            | Astro environment mode passed as `--mode` (for example `production`, `staging`); it does not choose static or server output |
-| `root`                                | `string`   | project root | Project root path                                                                                                           |
-| `config`                              | `string`   | -            | Path to Astro config file; when omitted, Astro finds `astro.config.*` itself                                                |
-| `site`                                | `string`   | -            | Site URL for absolute URLs                                                                                                  |
-| `base`                                | `string`   | -            | Base path for deployment                                                                                                    |
-| `sourcemap`                           | `boolean`  | -            | Deprecated; has no effect and is not passed to Astro                                                                        |
-| `clean`                               | `boolean`  | -            | Deprecated; has no effect and is not passed to Astro                                                                        |
-| `verbose`                             | `boolean`  | `false`      | Enable verbose output                                                                                                       |
-| `additionalArgs`                      | `string[]` | -            | Additional CLI arguments                                                                                                    |
-| `generatePackageJson`                 | `boolean`  | `false`      | Generate `package.json` and lockfile in the output path                                                                     |
-| `includeDevDependenciesInPackageJson` | `boolean`  | `false`      | Include `devDependencies` in the generated `package.json`                                                                   |
-| `skipOverrides`                       | `boolean`  | `false`      | Skip the `overrides` field in the generated `package.json`                                                                  |
-| `skipPackageManager`                  | `boolean`  | `false`      | Skip the `packageManager` field in the generated `package.json`                                                             |
+| Property                              | Type       | Default      | Description                                                                                                                                                |
+| ------------------------------------- | ---------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `outputPath`                          | `string`   | from config  | Passed to Astro as `--outDir`; a relative path is relative to the project folder                                                                           |
+| `mode`                                | `string`   | -            | Astro environment mode passed as `--mode` (for example `production`, `staging`); it does not choose static or server output                                |
+| `root`                                | `string`   | project root | Project root path                                                                                                                                          |
+| `config`                              | `string`   | -            | Path to Astro config file; when omitted, Astro finds `astro.config.*` itself                                                                               |
+| `site`                                | `string`   | -            | Site URL for absolute URLs                                                                                                                                 |
+| `base`                                | `string`   | -            | Base path for deployment                                                                                                                                   |
+| `sourcemap`                           | `boolean`  | -            | Deprecated; has no effect and is not passed to Astro                                                                                                       |
+| `clean`                               | `boolean`  | -            | Deprecated; has no effect and is not passed to Astro                                                                                                       |
+| `verbose`                             | `boolean`  | `false`      | Enable verbose output                                                                                                                                      |
+| `additionalArgs`                      | `string[]` | -            | Additional CLI arguments                                                                                                                                   |
+| `generatePackageJson`                 | `boolean`  | `false`      | Generate `package.json` and lockfile in `outputPath` (or `<project>/dist`); `outDir` from the config is ignored, so set `outputPath` to the same directory |
+| `includeDevDependenciesInPackageJson` | `boolean`  | `false`      | Include `devDependencies` in the generated `package.json`                                                                                                  |
+| `skipOverrides`                       | `boolean`  | `false`      | Skip the `overrides` field in the generated `package.json`                                                                                                 |
+| `skipPackageManager`                  | `boolean`  | `false`      | Skip the `packageManager` field in the generated `package.json`                                                                                            |
 
 #### Usage
 
@@ -568,7 +568,7 @@ Run tests using Vitest for an Astro project.
 
 | Property          | Type       | Default      | Description                                                                          |
 | ----------------- | ---------- | ------------ | ------------------------------------------------------------------------------------ |
-| `testPathPattern` | `string`   | -            | Test file pattern to match (regex)                                                   |
+| `testPathPattern` | `string`   | -            | File filter passed to Vitest as a positional argument (substring match)              |
 | `watch`           | `boolean`  | `false`      | Watch mode for continuous testing                                                    |
 | `coverage`        | `boolean`  | `false`      | Generate coverage reports                                                            |
 | `ci`              | `boolean`  | `false`      | Run once without watching; nothing extra is passed to Vitest (it has no `--ci` flag) |

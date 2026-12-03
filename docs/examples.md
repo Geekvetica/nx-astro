@@ -157,6 +157,7 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   site: 'https://example.com',
+  outDir: '../../dist/apps/marketing',
   server: { port: 4321 },
 });
 
@@ -167,6 +168,7 @@ import mdx from '@astrojs/mdx';
 export default defineConfig({
   site: 'https://blog.example.com',
   integrations: [mdx()],
+  outDir: '../../dist/apps/blog',
   server: { port: 4322 },
 });
 
@@ -175,6 +177,7 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   site: 'https://docs.example.com',
+  outDir: '../../dist/apps/docs',
   server: { port: 4323 },
 });
 ```
@@ -191,8 +194,9 @@ npx nx run-many --target=build --all
 # Build only affected sites
 npx nx affected --target=build
 
-# Build with dependencies
-npx nx build marketing --with-deps
+# Building a project also builds the libraries it depends on
+# (the inferred build target depends on ^build)
+npx nx build marketing
 ```
 
 ### Port Management
@@ -222,8 +226,8 @@ Creating reusable components across multiple Astro apps.
 
 ```bash
 # Create shared UI library
-npx nx g @nx/js:library shared-ui \
-  --directory=libs/shared-ui \
+npx nx g @nx/js:library libs/shared-ui \
+  --bundler=none \
   --unitTestRunner=vitest
 
 # Create directory structure
@@ -612,8 +616,10 @@ export const collections = { blog };
 ### Blog Posts
 
 ```markdown
----
 <!-- src/content/blog/first-post.md -->
+
+---
+
 title: "Getting Started with Astro and Nx"
 description: "Learn how to build fast websites with Astro in an Nx monorepo"
 pubDate: 2025-01-15
@@ -886,6 +892,7 @@ export default defineConfig({
   adapter: node({
     mode: 'standalone',
   }),
+  outDir: '../../dist/apps/my-app', // keep the generated outDir
   server: {
     port: 3000,
     host: true,
@@ -1128,6 +1135,8 @@ RUN npx nx build my-app
 FROM node:22-alpine
 WORKDIR /app
 COPY --from=builder /app/dist/apps/my-app ./
+# The server bundle imports packages at runtime, so it needs node_modules
+COPY --from=builder /app/node_modules ./node_modules
 EXPOSE 3000
 CMD ["node", "./server/entry.mjs"]
 ```

@@ -476,10 +476,10 @@ Configured in `tsconfig.base.json` for monorepo imports:
 
 ```typescript
 // Instead of:
-import { something } from '../../nx-astro/src/utils';
+import { something } from '../../nx-astro/src/index';
 
-// Use:
-import { something } from '@geekvetica/nx-astro/utils';
+// Use (the only alias in tsconfig.base.json):
+import { something } from '@geekvetica/nx-astro';
 ```
 
 ## Testing Infrastructure

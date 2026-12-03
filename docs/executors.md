@@ -129,7 +129,7 @@ nx dev my-app --verbose
 nx dev my-app --config=astro.config.production.mjs
 
 # Pass additional Astro CLI arguments
-nx dev my-app --additionalArgs="--experimental-assets"
+nx dev my-app --additionalArgs="--verbose"
 ```
 
 ### Running Multiple Dev Servers
@@ -198,7 +198,7 @@ nx build my-app --verbose
 | `clean`                               | `boolean`  | -            | Deprecated: has no effect and is not passed to Astro, which always empties `outDir` before building                                                                                                                                                                           |
 | `verbose`                             | `boolean`  | `false`      | Enable verbose output for debugging                                                                                                                                                                                                                                           |
 | `additionalArgs`                      | `string[]` | -            | Additional CLI arguments to pass to Astro                                                                                                                                                                                                                                     |
-| `generatePackageJson`                 | `boolean`  | `false`      | Generate `package.json` and lockfile artifacts in the build output directory                                                                                                                                                                                                  |
+| `generatePackageJson`                 | `boolean`  | `false`      | Generate `package.json` and lockfile in `outputPath` (or `<project>/dist` when unset). It ignores `outDir` from `astro.config.*`, so set `outputPath` to the same directory as `outDir`                                                                                       |
 | `includeDevDependenciesInPackageJson` | `boolean`  | `false`      | Include `devDependencies` in the generated `package.json`                                                                                                                                                                                                                     |
 | `skipOverrides`                       | `boolean`  | `false`      | Omit `overrides` from the generated `package.json`                                                                                                                                                                                                                            |
 | `skipPackageManager`                  | `boolean`  | `false`      | Omit `packageManager` from the generated `package.json`                                                                                                                                                                                                                       |
@@ -215,7 +215,8 @@ dist/apps/my-app/
 │   ├── index.abc123.css
 │   └── index.xyz789.js
 ├── index.html           # Built HTML pages
-├── about.html
+├── about/
+│   └── index.html
 └── favicon.svg
 ```
 
@@ -326,8 +327,9 @@ nx affected --target=build
 ### Build with Dependencies
 
 ```bash
-# Build with dependencies (topological order)
-nx build my-app --with-deps
+# The inferred build target depends on ^build, so Nx builds the projects
+# my-app depends on first, in topological order
+nx build my-app
 
 # If my-app depends on shared-components, both will build
 ```
@@ -424,8 +426,10 @@ nx preview my-app --open
 
 ```bash
 # Preview subdirectory deployment
-nx build my-app --base=/subpath
-nx preview my-app --base=/subpath
+# Put the base in astro.config.* (base: '/subpath'): it is baked into the
+# build, and `nx preview` (which builds first without --base) would not match
+nx build my-app
+nx preview my-app
 
 # Access at http://localhost:4321/subpath
 ```
@@ -512,18 +516,7 @@ nx check my-app
 # Output shows any type errors found
 ```
 
-Example output:
-
-```
-Checking my-app...
-✓ No type errors found
-
-# Or if errors exist:
-✗ Found 2 type errors:
-
-src/components/Card.astro:5:3 - error TS2322: Type 'string' is not assignable to type 'number'.
-src/pages/index.astro:12:7 - error TS2339: Property 'notExist' does not exist on type '{ title: string; }'.
-```
+The errors are `astro check`'s own report, with file, line and message.
 
 #### Watch Mode
 
@@ -627,18 +620,18 @@ nx test my-app --coverage
 
 ### Options
 
-| Option            | Type       | Default      | Description                                                      |
-| ----------------- | ---------- | ------------ | ---------------------------------------------------------------- |
-| `testPathPattern` | `string`   | -            | Test file pattern to match (regex)                               |
-| `watch`           | `boolean`  | `false`      | Watch mode for continuous testing                                |
-| `coverage`        | `boolean`  | `false`      | Generate coverage reports                                        |
-| `ci`              | `boolean`  | `false`      | CI mode (non-interactive, fails on error)                        |
-| `root`            | `string`   | project root | Project root path (provided by Nx)                               |
-| `config`          | `string`   | -            | Path to Vitest config file                                       |
-| `reporter`        | `string`   | -            | Reporter to use (for example `'default'`, `'verbose'`, `'json'`) |
-| `run`             | `boolean`  | -            | Run tests once and exit                                          |
-| `verbose`         | `boolean`  | `false`      | Verbose output                                                   |
-| `additionalArgs`  | `string[]` | -            | Additional CLI arguments to pass to Vitest                       |
+| Option            | Type       | Default      | Description                                                                |
+| ----------------- | ---------- | ------------ | -------------------------------------------------------------------------- |
+| `testPathPattern` | `string`   | -            | File filter passed to Vitest as a positional argument (substring match)    |
+| `watch`           | `boolean`  | `false`      | Watch mode for continuous testing                                          |
+| `coverage`        | `boolean`  | `false`      | Generate coverage reports                                                  |
+| `ci`              | `boolean`  | `false`      | Run once without watching; nothing extra is passed to Vitest               |
+| `root`            | `string`   | project root | Project root path (provided by Nx)                                         |
+| `config`          | `string`   | -            | Path to Vitest config file                                                 |
+| `reporter`        | `string`   | -            | Reporter to use (for example `'default'`, `'verbose'`, `'json'`)           |
+| `run`             | `boolean`  | -            | Deprecated; has no effect (run mode is the default and `watch` still wins) |
+| `verbose`         | `boolean`  | `false`      | Verbose output                                                             |
+| `additionalArgs`  | `string[]` | -            | Additional CLI arguments to pass to Vitest                                 |
 
 ### Examples
 
@@ -776,7 +769,7 @@ nx affected --target=test
   run: nx affected --target=test --coverage
 
 - name: Upload coverage reports
-  uses: codecov/codecov-action@v3
+  uses: codecov/codecov-action@v5
   with:
     directory: ./coverage
 ```

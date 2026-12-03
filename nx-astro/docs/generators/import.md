@@ -69,8 +69,8 @@ nx g @geekvetica/nx-astro:import \
   --tags=astro,web,public-facing,ssg
 
 # Query projects by tags
-nx show projects --tag=public-facing
-nx run-many --target=build --tag=astro
+nx show projects --projects=tag:public-facing
+nx run-many --target=build --projects=tag:astro
 ```
 
 ### Custom Import Paths
@@ -168,8 +168,8 @@ Comma-separated tags for organizing projects. Useful for filtering and running t
 --tags=astro,web,public-facing,blog
 
 # Use tags to filter projects
-nx show projects --tag=astro
-nx run-many --target=build --tag=public-facing
+nx show projects --projects=tag:astro
+nx run-many --target=build --projects=tag:public-facing
 ```
 
 #### `importPath` (optional)
@@ -200,8 +200,8 @@ The generator copies:
 The generator then changes some of these files:
 
 - `astro.config.mjs` gets `outDir: '<offset>/dist/<project root>'` added, but only if the file does not mention `outDir`. `astro.config.ts` and `astro.config.js` are not changed: set `outDir` there yourself, or builds go to `<project>/dist`.
-- `tsconfig.json` is replaced by a generated one that extends a new `tsconfig.base.json`. Only the project's own `compilerOptions.paths` are kept, merged with the workspace aliases (the project's own win). Other options, including `extends` and `strict`, are dropped, so re-add them if you need them.
-- `package.json` is replaced by a minimal one that lists only `astro` and `@astrojs/*` dependencies. The other dependencies are added to the workspace root `package.json`, except `workspace:`, `file:` and `link:` ones.
+- `tsconfig.json` is replaced by a generated one that extends a new `tsconfig.base.json`. Only the project's own `compilerOptions.paths` (including inherited ones) are kept, merged with the workspace aliases. The project's own alias wins, except that a workspace alias or `@/*` is kept when the project's own alias for the same name points outside the project folder. Other options, including `extends` and `strict`, are dropped, so re-add them if you need them.
+- `package.json` is replaced by a minimal one that lists only `astro` and `@astrojs/*` dependencies. All of the project's dependencies (optional ones merged into `devDependencies`), including `astro` and `@astrojs/*`, are added to the workspace root `package.json`, except `workspace:`, `file:` and `link:` ones.
 - The source project must have an Astro config file and a `package.json` that lists `astro`.
 
 ### Excluded Files
@@ -215,7 +215,7 @@ The generator excludes:
 - IDE directories (`.vscode/`, `.idea/`)
 - OS files (`.DS_Store`, `Thumbs.db`)
 - Log files (`*.log`)
-- Environment files (`.env`, `.env.local`)
+- Local environment files (`.env`, `.env.local` and `.env.<development|test|production>.local`); other files such as `.env.production` are copied
 - Symbolic links, to files or directories: they are skipped with a `Warning: Skipping symbolic link <path>` message, because they can point outside the project. Copy the files they point to into the project before importing if you need them.
 
 ## Generated Configuration
@@ -276,6 +276,8 @@ TypeScript type checking with caching.
 }
 ```
 
+In a Bun workspace the generator writes `{workspaceRoot}/bun.lockb` and `{workspaceRoot}/bun.lock` into the `inputs` instead of `externalDependencies`.
+
 ### `sync` Target
 
 Generate content collection types.
@@ -297,7 +299,7 @@ You have a standalone Astro site and want to move it to Nx:
 
 ```bash
 # 1. Create Nx workspace (if needed)
-npx create-nx-workspace@latest my-workspace
+npx create-nx-workspace@latest my-workspace --pm=pnpm
 cd my-workspace
 
 # 2. Install and initialize nx-astro (-w is needed at a pnpm workspace root)
@@ -341,7 +343,7 @@ nx g @geekvetica/nx-astro:import \
   --tags=documentation
 
 # Build all websites
-nx run-many --target=build --tag=public-facing
+nx run-many --target=build --projects=tag:public-facing
 ```
 
 ### Scenario 3: Template Import
@@ -462,10 +464,10 @@ cat tsconfig.base.json | grep "@myorg/my-app"
 # Restart TypeScript server in your IDE
 # VSCode: Cmd+Shift+P → "TypeScript: Restart TS Server"
 
-# Ensure importPath was provided during import
-nx g @geekvetica/nx-astro:import \
-  --source=../app \
-  --importPath=@myorg/my-app
+# The alias is only written when you pass --importPath during import and
+# tsconfig.base.json existed. Importing the same project again fails because
+# the project already exists, so add the alias to tsconfig.base.json by hand:
+#   "@myorg/my-app": ["apps/my-app/src/index.ts"]
 ```
 
 ### Dependencies Not Installing
@@ -478,10 +480,8 @@ nx g @geekvetica/nx-astro:import \
 # Manually install dependencies
 pnpm install
 
-# Or re-run import without skipInstall
-nx g @geekvetica/nx-astro:import \
-  --source=../app \
-  --skipInstall=false
+# The dependencies are already in the workspace root package.json; if you
+# used --skipInstall, run your package manager's install command
 ```
 
 ## Best Practices
@@ -565,7 +565,7 @@ Yes, but you may need to manually adjust the generated `project.json` after impo
 
 ### Will my .env files be copied?
 
-No, actual environment files (`.env`, `.env.local`) are excluded for security. Only `.env.example` and `.env.template` are copied. You'll need to recreate environment files in the new location.
+Not the local ones: `.env`, `.env.local` and `.env.development.local`, `.env.test.local`, `.env.production.local` are excluded. Other files such as `.env.production` and `.env.example` are copied. Recreate the excluded files in the new location.
 
 ### Can I import non-Astro projects?
 
