@@ -42,10 +42,6 @@ npx create-nx-workspace@latest my-workspace --preset=apps --pm=pnpm
 cd my-workspace
 pnpm add -Dw @geekvetica/nx-astro
 pnpm exec nx g @geekvetica/nx-astro:init
-pnpm install # installs the Astro packages init added
-
-# Generated apps extend this file, which the apps preset does not create
-echo '{ "compilerOptions": {} }' > tsconfig.base.json
 ```
 
 ### Existing Workspace

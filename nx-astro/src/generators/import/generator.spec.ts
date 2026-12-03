@@ -173,7 +173,7 @@ describe('importGenerator', () => {
 
       const tsConfig = readJson(tree, 'tsconfig.base.json');
       expect(tsConfig.compilerOptions.paths['@myorg/my-app']).toEqual([
-        'apps/my-app/src/index.ts',
+        './apps/my-app/src/index.ts',
       ]);
     });
 
@@ -561,5 +561,29 @@ describe('importGenerator', () => {
         /conflict-app/i,
       );
     });
+  });
+
+  it('should write a path mapping that is valid without baseUrl', async () => {
+    tree.delete('tsconfig.base.json');
+
+    await importGenerator(tree, { source: sourcePath, name: 'my-app' });
+
+    const { compilerOptions } = readJson(tree, 'tsconfig.base.json');
+    expect(compilerOptions.baseUrl).toBeUndefined();
+    expect(Object.values(compilerOptions.paths)).toEqual([
+      ['./apps/my-app/src/index.ts'],
+    ]);
+  });
+
+  it('should extend the root tsconfig.json when it holds the workspace options', async () => {
+    tree.delete('tsconfig.base.json');
+    tree.write('tsconfig.json', '{ "compilerOptions": { "strict": true } }');
+
+    await importGenerator(tree, { source: sourcePath, name: 'my-app' });
+
+    expect(readJson(tree, 'apps/my-app/tsconfig.base.json').extends).toBe(
+      '../../tsconfig.json',
+    );
+    expect(tree.exists('tsconfig.base.json')).toBe(false);
   });
 });

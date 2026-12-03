@@ -1515,4 +1515,18 @@ describe('Check Executor', () => {
       });
     });
   });
+
+  it('should not limit the size of the command output', async () => {
+    mockExec.mockImplementation((_command, _options, callback) => {
+      callback(null, { stdout: '', stderr: '' });
+    });
+
+    await checkExecutor({}, context);
+
+    expect(mockExec).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ maxBuffer: Infinity }),
+      expect.any(Function),
+    );
+  });
 });

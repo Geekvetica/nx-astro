@@ -1,5 +1,6 @@
 import {
   Tree,
+  GeneratorCallback,
   addDependenciesToPackageJson,
   readJson,
   updateJson,
@@ -80,7 +81,7 @@ const DEFAULT_PLUGIN_OPTIONS = {
 export async function initGenerator(
   tree: Tree,
   options: InitGeneratorSchema,
-): Promise<void> {
+): Promise<GeneratorCallback | void> {
   // Check if nx.json exists
   if (!tree.exists('nx.json')) {
     throw new Error('nx.json not found in workspace root');
@@ -89,15 +90,19 @@ export async function initGenerator(
   // Add plugin to nx.json
   addPluginToNxJson(tree);
 
+  let installTask: GeneratorCallback | undefined;
+
   // Add dependencies to package.json unless skipPackageJson is true
   if (!options.skipPackageJson) {
     if (!tree.exists('package.json')) {
       throw new Error('package.json not found in workspace root');
     }
-    addDependencies(tree, options.astroVersion ?? 'latest');
+    installTask = addDependencies(tree, options.astroVersion ?? 'latest');
   }
 
   await formatFiles(tree);
+
+  return installTask;
 }
 
 function addPluginToNxJson(tree: Tree): void {
@@ -129,7 +134,7 @@ function addPluginToNxJson(tree: Tree): void {
 function addDependencies(
   tree: Tree,
   astroVersion: '5' | '6' | '7' | 'latest',
-): void {
+): GeneratorCallback | undefined {
   const packageJson = readJson(tree, 'package.json');
   const existingDependencies = packageJson.dependencies || {};
   const existingDevDependencies = packageJson.devDependencies || {};
@@ -157,8 +162,10 @@ function addDependencies(
   }
 
   if (Object.keys(devDependencies).length > 0) {
-    addDependenciesToPackageJson(tree, {}, devDependencies);
+    return addDependenciesToPackageJson(tree, {}, devDependencies);
   }
+
+  return undefined;
 }
 
 function resolveVersionRange(astroVersion: '5' | '6' | '7' | 'latest'): string {

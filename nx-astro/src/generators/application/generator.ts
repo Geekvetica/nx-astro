@@ -10,7 +10,10 @@ import { join } from 'path';
 import { ApplicationGeneratorSchema } from './schema';
 import { normalizeOptions } from './utils/normalize-options';
 import { validateExistingProject } from './utils/validate-project';
-import { updateRootTsconfig } from './utils/update-root-tsconfig';
+import {
+  getRootTsconfigToExtend,
+  updateRootTsconfig,
+} from './utils/update-root-tsconfig';
 import { createProjectConfig } from '../import/utils/create-project-config';
 import { NormalizedImportOptions } from '../import/utils/normalize-options';
 
@@ -133,6 +136,7 @@ function addProjectToWorkspace(
 }
 
 function getTemplateSubstitutions(
+  tree: Tree,
   projectName: string,
   projectRoot: string,
 ): Record<string, string> {
@@ -140,6 +144,7 @@ function getTemplateSubstitutions(
     projectName,
     projectRoot,
     offsetFromRoot: offsetFromRoot(projectRoot),
+    rootTsconfig: getRootTsconfigToExtend(tree),
     className: projectName
       .split('-')
       .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
@@ -160,6 +165,7 @@ async function createNewProject(
 
   const templatePath = join(__dirname, 'files');
   const substitutions = getTemplateSubstitutions(
+    tree,
     options.projectName,
     options.projectRoot,
   );

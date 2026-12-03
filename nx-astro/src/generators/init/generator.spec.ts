@@ -1,7 +1,10 @@
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { Tree, readJson, updateJson } from '@nx/devkit';
+import * as devkit from '@nx/devkit';
 import { initGenerator } from './generator';
 import { InitGeneratorSchema } from './schema';
+
+jest.mock('@nx/devkit', () => ({ ...jest.requireActual('@nx/devkit') }));
 
 describe('init generator', () => {
   let tree: Tree;
@@ -350,6 +353,34 @@ describe('init generator', () => {
       await expect(
         initGenerator(tree, { skipPackageJson: true }),
       ).resolves.not.toThrow();
+    });
+  });
+
+  describe('package installation', () => {
+    it('should return the install task for the added dependencies', async () => {
+      const installTask = jest.fn();
+      const addDependencies = jest
+        .spyOn(devkit, 'addDependenciesToPackageJson')
+        .mockReturnValue(installTask);
+
+      expect(await initGenerator(tree, {})).toBe(installTask);
+
+      addDependencies.mockRestore();
+    });
+
+    it('should not return a callback when skipPackageJson is true', async () => {
+      expect(
+        await initGenerator(tree, { skipPackageJson: true }),
+      ).toBeUndefined();
+    });
+
+    it('should not return a callback when no dependency was added', async () => {
+      updateJson(tree, 'package.json', (json) => {
+        json.devDependencies = { astro: '^7.3.6', '@astrojs/node': '^11.1.7' };
+        return json;
+      });
+
+      expect(await initGenerator(tree, {})).toBeUndefined();
     });
   });
 });
