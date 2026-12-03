@@ -54,12 +54,15 @@ export function rebasePath(
   path: string,
   toDir: string,
 ): string {
+  if (isUnrebasable(path)) {
+    return path;
+  }
   const workspacePath = posix.join(fromDir, path);
   const rebased = posix.relative(toDir || '.', workspacePath);
   return rebased.startsWith('.') ? rebased : `./${rebased}`;
 }
 
-const treeReader = (tree: Tree): TsconfigReader => ({
+export const treeReader = (tree: Tree): TsconfigReader => ({
   read: (file) => {
     try {
       return readJson(tree, file);
@@ -71,6 +74,15 @@ const treeReader = (tree: Tree): TsconfigReader => ({
   dirname: (file) => posix.dirname(file),
   resolve: (directory, relative) => joinPathFragments(directory, relative),
 });
+
+/** `${configDir}` templates and absolute paths do not depend on the directory. */
+function isUnrebasable(path: string): boolean {
+  return (
+    path.startsWith('${') ||
+    posix.isAbsolute(path) ||
+    /^[A-Za-z]:[\\/]/.test(path)
+  );
+}
 
 function readRootPaths(tree: Tree): RootPaths | undefined {
   const rootConfig = getRootTsconfigToExtend(tree);

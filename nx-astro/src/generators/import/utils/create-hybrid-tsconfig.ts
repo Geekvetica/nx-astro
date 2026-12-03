@@ -3,7 +3,9 @@ import { getRootTsconfigToExtend } from '../../application/utils/update-root-tsc
 import {
   getWorkspaceAliasesForProject,
   rebasePath,
+  treeReader,
 } from '../../application/utils/workspace-aliases';
+import { readEffectivePaths } from '../../../utils/tsconfig-paths';
 
 /**
  * Creates hybrid TypeScript configuration for imported Astro projects.
@@ -50,6 +52,10 @@ import {
  * ```
  */
 export function createHybridTsconfig(tree: Tree, projectRoot: string): void {
+  // Read the project's own aliases first: its tsconfig files, including the
+  // ones it extends, are overwritten below
+  const ownAliases = readOwnAliases(tree, projectRoot);
+
   // Calculate offset for relative paths (e.g., "../../" for "apps/my-app")
   const offset = offsetFromRoot(projectRoot);
 
@@ -68,7 +74,14 @@ export function createHybridTsconfig(tree: Tree, projectRoot: string): void {
   const configPath = joinPathFragments(projectRoot, 'tsconfig.json');
   const { '@/*': _workspaceAppAlias, ...workspaceAliases } =
     getWorkspaceAliasesForProject(tree, projectRoot);
-  const paths = { ...workspaceAliases, ...readOwnAliases(tree, configPath) };
+  const paths: Record<string, string[]> = { ...workspaceAliases };
+  for (const [alias, targets] of Object.entries(ownAliases)) {
+    // An alias that points outside the project cannot be right after the
+    // import, so it must not replace a workspace alias that can be
+    if (!(alias in workspaceAliases && escapesProject(targets))) {
+      paths[alias] = targets;
+    }
+  }
   const config = {
     extends: './tsconfig.base.json',
     include: ['.astro/types.d.ts', '**/*'],
@@ -82,41 +95,37 @@ export function createHybridTsconfig(tree: Tree, projectRoot: string): void {
 }
 
 /**
- * Reads the aliases the imported project already declares, relative to the
- * new tsconfig.json (which uses the project directory as `baseUrl`).
+ * Reads the aliases the imported project already declares, including those it
+ * inherits through its own `extends` chain, relative to the project directory.
+ * Must run before the project's tsconfig files are overwritten.
  */
 function readOwnAliases(
   tree: Tree,
-  configPath: string,
+  projectRoot: string,
 ): Record<string, string[]> {
-  if (!tree.isFile(configPath)) {
+  const { paths, pathsDir, baseUrl } = readEffectivePaths(
+    treeReader(tree),
+    joinPathFragments(projectRoot, 'tsconfig.json'),
+  );
+  if (!paths || !pathsDir) {
     return {};
   }
 
-  try {
-    const { compilerOptions } = readJson<{
-      compilerOptions?: { baseUrl?: unknown; paths?: Record<string, unknown> };
-    }>(tree, configPath);
-    const baseUrl =
-      typeof compilerOptions?.baseUrl === 'string'
-        ? compilerOptions.baseUrl
-        : '.';
-
-    const aliases: Record<string, string[]> = {};
-    for (const [alias, targets] of Object.entries(
-      compilerOptions?.paths ?? {},
-    )) {
-      const valid = Array.isArray(targets)
-        ? targets.filter((t): t is string => typeof t === 'string')
-        : [];
-      if (valid.length > 0) {
-        aliases[alias] = valid.map((target) =>
-          rebasePath(baseUrl, target, '.'),
-        );
-      }
+  const aliases: Record<string, string[]> = {};
+  for (const [alias, targets] of Object.entries(paths)) {
+    const valid = Array.isArray(targets)
+      ? targets.filter((t): t is string => typeof t === 'string')
+      : [];
+    if (valid.length > 0) {
+      aliases[alias] = valid.map((target) =>
+        rebasePath(baseUrl ?? pathsDir, target, projectRoot),
+      );
     }
-    return aliases;
-  } catch {
-    return {};
   }
+  return aliases;
+}
+
+/** Whether every target leaves the project directory (e.g. "../shared/*"). */
+function escapesProject(targets: string[]): boolean {
+  return targets.every((target) => target.startsWith('..'));
 }

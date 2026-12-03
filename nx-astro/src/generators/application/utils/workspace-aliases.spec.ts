@@ -101,4 +101,20 @@ describe('getWorkspaceAliasesForProject', () => {
       '@ok': ['../../libs/ok.ts'],
     });
   });
+
+  it('should leave ${configDir} and absolute targets unchanged', () => {
+    writeRoot({
+      compilerOptions: {
+        paths: {
+          '@cfg/*': ['${configDir}/libs/cfg/*'],
+          '@abs': ['/opt/shared/index.ts'],
+        },
+      },
+    });
+
+    expect(getWorkspaceAliasesForProject(tree, 'apps/my-app')).toEqual({
+      '@cfg/*': ['${configDir}/libs/cfg/*'],
+      '@abs': ['/opt/shared/index.ts'],
+    });
+  });
 });
