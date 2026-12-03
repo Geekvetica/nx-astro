@@ -218,7 +218,7 @@ Located in `nx-astro/src/plugin.ts`:
 
 ```typescript
 // Plugin registration: processes all matching config files in one call.
-// Typed with the V2 names, which both Nx 22 and Nx 23 export.
+// Typed with the V2 names, which Nx 22, 23 and 24 all export.
 export const createNodesV2: CreateNodesV2<AstroPluginOptions> = [
   '**/astro.config.{mjs,js,ts}',
   async (configFiles, options, context) => {
@@ -579,11 +579,11 @@ Located in root `package.json`:
 ```json
 {
   "dependencies": {
-    "@nx/devkit": "23.3.0"
+    "@nx/devkit": "24.1.0"
   },
   "devDependencies": {
-    "@nx/jest": "23.3.0",
-    "@nx/js": "23.3.0",
+    "@nx/jest": "24.1.0",
+    "@nx/js": "24.1.0",
     "typescript": "6.0.3",
     "jest": "^30.4.2",
     "@types/node": "25.6.2"
@@ -598,11 +598,11 @@ Located in `nx-astro/package.json`:
 ```json
 {
   "dependencies": {
-    "@nx/devkit": ">=22.0.0 <24.0.0",
-    "@nx/js": ">=22.0.0 <24.0.0"
+    "@nx/devkit": ">=22.0.0 <25.0.0",
+    "@nx/js": ">=22.0.0 <25.0.0"
   },
   "peerDependencies": {
-    "nx": ">=22.0.0 <24.0.0",
+    "nx": ">=22.0.0 <25.0.0",
     "astro": ">=5.0.0 <8.0.0"
   }
 }

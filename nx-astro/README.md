@@ -344,7 +344,7 @@ Optimize your CI pipeline with affected detection:
 
 ## Requirements
 
-- **Nx**: 21.6.4 or higher
+- **Nx**: 22.x, 23.x, or 24.x
 - **Astro**: 5.x, 6.x, or 7.x
 - **Node.js**: 22.12.0 or higher (project-wide minimum for all supported Astro versions)
 - **TypeScript**: 5.9.x or 6.x (`astro check` does not support TypeScript 7 yet)
