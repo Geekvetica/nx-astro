@@ -207,6 +207,26 @@ describe('createProjectConfig', () => {
       } as unknown as Tree;
     }
 
+    it('should detect bun from bun.lock and track it in inputs', () => {
+      const tree = createMockTree({ 'bun.lock': '' });
+
+      const config = createProjectConfig(options, tree);
+
+      expect(config.targets!.build.inputs).toContain(
+        '{workspaceRoot}/bun.lock',
+      );
+    });
+
+    it('should not detect bun from bun.lock when pnpm-lock.yaml exists', () => {
+      const tree = createMockTree({ 'bun.lock': '', 'pnpm-lock.yaml': '' });
+
+      const config = createProjectConfig(options, tree);
+
+      expect(config.targets!.build.inputs).not.toContain(
+        '{workspaceRoot}/bun.lock',
+      );
+    });
+
     it('should use bun.lockb in inputs when packageManager is bun', () => {
       const tree = createMockTree({
         'package.json': JSON.stringify({ packageManager: 'bun@1.0.0' }),

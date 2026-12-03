@@ -29,10 +29,7 @@ export function detectPackageManager(
   rootDir: string,
 ): 'bun' | 'pnpm' | 'yarn' | 'npm' {
   // First check lock files (most reliable indicator of actual package manager used)
-  if (
-    existsSync(join(rootDir, 'bun.lockb')) ||
-    existsSync(join(rootDir, 'bun.lock'))
-  ) {
+  if (existsSync(join(rootDir, 'bun.lockb'))) {
     return 'bun';
   }
   if (existsSync(join(rootDir, 'pnpm-lock.yaml'))) {
@@ -62,6 +59,12 @@ export function detectPackageManager(
     } catch {
       // If package.json parsing fails, default to npm
     }
+  }
+
+  // bun.lock (text lockfile, bun 1.2+) is checked last so that no repository
+  // that resolved to another package manager before changes
+  if (existsSync(join(rootDir, 'bun.lock'))) {
+    return 'bun';
   }
 
   // Ultimate fallback

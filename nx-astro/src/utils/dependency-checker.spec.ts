@@ -92,6 +92,23 @@ describe('dependency-checker', () => {
       expect(detectPackageManager('/project')).toBe('bun');
     });
 
+    it('should not let bun.lock override pnpm or yarn lockfiles', () => {
+      vol.fromJSON({ '/pnpm/bun.lock': '', '/pnpm/pnpm-lock.yaml': '' });
+      vol.fromJSON({ '/yarn/bun.lock': '', '/yarn/yarn.lock': '' });
+
+      expect(detectPackageManager('/pnpm')).toBe('pnpm');
+      expect(detectPackageManager('/yarn')).toBe('yarn');
+    });
+
+    it('should not let bun.lock override the packageManager field', () => {
+      vol.fromJSON({
+        '/project/bun.lock': '',
+        '/project/package.json': '{"packageManager":"pnpm@9.0.0"}',
+      });
+
+      expect(detectPackageManager('/project')).toBe('pnpm');
+    });
+
     it('should detect pnpm from pnpm-lock.yaml', () => {
       // Arrange
       vol.fromJSON({

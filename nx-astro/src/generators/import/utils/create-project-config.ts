@@ -29,6 +29,7 @@ function detectPackageManager(tree: Tree): 'bun' | 'pnpm' | 'yarn' | 'npm' {
   if (tree.exists('bun.lockb')) return 'bun';
   if (tree.exists('pnpm-lock.yaml')) return 'pnpm';
   if (tree.exists('yarn.lock')) return 'yarn';
+  if (tree.exists('bun.lock')) return 'bun';
   return 'npm'; // Default fallback
 }
 
@@ -167,7 +168,7 @@ export function createProjectConfig(
   const createInputs = (base: any[], externalDeps: string[]): any[] => {
     if (isBun) {
       // For Bun: use lockfile instead of externalDependencies
-      return [...base, '{workspaceRoot}/bun.lockb'];
+      return [...base, '{workspaceRoot}/bun.lockb', '{workspaceRoot}/bun.lock'];
     } else {
       // For npm/pnpm/yarn: use externalDependencies (precise)
       return [...base, { externalDependencies: externalDeps }];
