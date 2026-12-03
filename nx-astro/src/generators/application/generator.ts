@@ -36,7 +36,7 @@ import { NormalizedImportOptions } from '../import/utils/normalize-options';
  * await applicationGenerator(tree, {
  *   name: 'my-app',
  *   directory: 'apps/my-app',
- *   unitTestRunner: 'vitest'
+ *   tags: 'type:app'
  * });
  * ```
  *
@@ -45,7 +45,6 @@ import { NormalizedImportOptions } from '../import/utils/normalize-options';
  * - Create project structure (src/, public/, etc.)
  * - Generate astro.config.mjs
  * - Set up TypeScript configuration
- * - Configure test runner if specified
  * - Register project in workspace
  * - Run formatFiles unless skipFormat is true
  */
