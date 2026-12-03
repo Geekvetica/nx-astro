@@ -220,6 +220,21 @@ describe('@geekvetica/nx-astro plugin', () => {
       expect(project?.name).toBe('my-app');
     });
 
+    it('should lowercase the inferred name like Nx does', async () => {
+      vol.fromJSON(
+        { 'apps/My-App/astro.config.ts': 'export default {};' },
+        '/workspace',
+      );
+      const [, createNodesFunction] = createNodesV2;
+      const results = await createNodesFunction(
+        ['apps/My-App/astro.config.ts'],
+        {},
+        context,
+      );
+
+      expect(results[0][1].projects?.['apps/My-App']?.name).toBe('my-app');
+    });
+
     it('should not set a name when package.json exists', async () => {
       const project = await run(
         {

@@ -147,8 +147,11 @@ async function createNodesForConfigFile(
 
 /**
  * Nx throws ProjectWithNoNameError for the whole graph when a project root has
- * neither package.json nor project.json to provide its name. Only in that case
- * name the project after its directory; otherwise Nx keeps using those files.
+ * no name. Only when neither package.json nor project.json exists in the root,
+ * name the project after its lowercased directory; otherwise Nx keeps using
+ * those files. A package.json that Nx does not pick up as a project (for
+ * example outside the workspace package globs) still leaves the project
+ * unnamed, because that cannot be detected here.
  */
 function inferProjectName(
   projectRoot: string,
@@ -161,7 +164,7 @@ function inferProjectName(
   ) {
     return {};
   }
-  return { name: basename(absoluteRoot) };
+  return { name: basename(absoluteRoot).toLowerCase() };
 }
 
 /**
