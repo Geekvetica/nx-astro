@@ -6,10 +6,9 @@ export interface NormalizedOptions {
   projectRoot: string;
   projectDirectory: string;
   parsedTags: string[];
-  template: 'minimal' | 'blog' | 'portfolio';
+  template: 'minimal';
   skipFormat: boolean;
   importExisting: boolean;
-  astroVersion: '5' | '6' | '7' | 'latest';
 }
 
 export function normalizeOptions(
@@ -46,7 +45,6 @@ export function normalizeOptions(
   const template = options.template || 'minimal';
   const skipFormat = options.skipFormat || false;
   const importExisting = options.importExisting || false;
-  const astroVersion = options.astroVersion || 'latest';
 
   return {
     projectName,
@@ -56,6 +54,5 @@ export function normalizeOptions(
     template,
     skipFormat,
     importExisting,
-    astroVersion,
   };
 }

@@ -92,12 +92,18 @@ describe('normalizeOptions', () => {
   it('should respect provided template', () => {
     const options: ApplicationGeneratorSchema = {
       name: 'my-app',
-      template: 'blog',
+      template: 'minimal',
     };
 
     const result = normalizeOptions(options);
 
-    expect(result.template).toBe('blog');
+    expect(result.template).toBe('minimal');
+  });
+
+  it('should not carry the deprecated astroVersion option over', () => {
+    const result = normalizeOptions({ name: 'my-app', astroVersion: '5' });
+
+    expect(result).not.toHaveProperty('astroVersion');
   });
 
   it('should default skipFormat to false', () => {
