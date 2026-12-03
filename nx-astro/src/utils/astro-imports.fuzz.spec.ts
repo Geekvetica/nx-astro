@@ -78,10 +78,22 @@ describe('extractAstroImports robustness', () => {
     ['nested unterminated templates', '---\n' + '`${'.repeat(200) + '\n---\n'],
     ['deeply nested braces', '---\n' + '${'.repeat(5000) + '\n---\n'],
     ['many unterminated quotes in a tag', '<script ' + 'a="'.repeat(2000)],
+    ['leading comments without a fence', '<!-- a -->\n'.repeat(200) + '<p/>'],
   ])('should terminate quickly for %s', (_name, source) => {
     const started = Date.now();
 
     expect(() => extractAstroImports(source)).not.toThrow();
     expect(Date.now() - started).toBeLessThan(2000);
+  });
+
+  it('should find frontmatter imports after many leading comments', () => {
+    const source =
+      '\uFEFF' +
+      '<!-- a -->\n'.repeat(200) +
+      "---\nimport { x } from '@org/ui';\n---\n";
+
+    expect(extractAstroImports(source).map((i) => i.specifier)).toEqual([
+      '@org/ui',
+    ]);
   });
 });

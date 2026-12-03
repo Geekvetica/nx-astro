@@ -34,11 +34,12 @@ function splitFrontmatter(source: string): {
   frontmatter: string;
   markup: string;
 } {
-  const open = /^(?:\s|<!--[\s\S]*?-->)*---[ \t]*\r?\n/.exec(source);
+  const start = skipLeadingComments(source);
+  const open = /^---[ \t]*\r?\n/.exec(source.slice(start));
   if (!open) {
     return { frontmatter: '', markup: source };
   }
-  const rest = source.slice(open[0].length);
+  const rest = source.slice(start + open[0].length);
   const close = /(^|\n)[ \t]*---[ \t]*(\r?\n|$|(?=<))/.exec(rest);
   if (!close) {
     return { frontmatter: rest, markup: '' };
@@ -47,6 +48,21 @@ function splitFrontmatter(source: string): {
     frontmatter: rest.slice(0, close.index),
     markup: rest.slice(close.index + close[0].length),
   };
+}
+
+/**
+ * Returns the index after leading whitespace and HTML comments. A loop rather
+ * than a regex: a starred comment pattern backtracks exponentially.
+ */
+function skipLeadingComments(source: string): number {
+  let i = 0;
+  for (;;) {
+    while (i < source.length && /\s/.test(source[i])) i++;
+    if (!source.startsWith('<!--', i)) return i;
+    const end = source.indexOf('-->', i + 4);
+    if (end === -1) return i;
+    i = end + 3;
+  }
 }
 
 // ---------------------------------------------------------------------------
