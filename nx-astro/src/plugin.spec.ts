@@ -205,7 +205,6 @@ describe('@geekvetica/nx-astro plugin', () => {
 
   describe('plugin entry point', () => {
     it('should expose createNodesV2 and createDependencies as a bare Nx plugin module', () => {
-       
       const entry = require('./index');
 
       expect(Array.isArray(entry.createNodesV2)).toBe(true);
