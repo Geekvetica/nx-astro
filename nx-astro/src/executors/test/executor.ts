@@ -37,10 +37,11 @@ export default async function testExecutor(
     const args: string[] = [];
 
     // Determine command mode: run (default) or watch
-    // ci and run force run mode and disable watch. vitest has no --ci flag
-    // (it rejects it as an unknown option); `vitest run` is already
-    // non-interactive and vitest detects CI from the CI environment variable.
-    const useWatchMode = options.watch && !options.ci && !options.run;
+    // ci forces run mode and disables watch. vitest has no --ci flag (it
+    // rejects it as an unknown option); `vitest run` is already non-interactive
+    // and vitest detects CI from the CI environment variable. `run` is the
+    // default, so it has no effect and an explicit watch wins.
+    const useWatchMode = options.watch && !options.ci;
 
     if (useWatchMode) {
       args.push('watch');

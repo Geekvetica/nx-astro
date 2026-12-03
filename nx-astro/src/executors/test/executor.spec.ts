@@ -269,19 +269,22 @@ describe('Test Executor', () => {
       (process.on as jest.Mock).mockRestore();
     });
 
-    it('should not use watch when run=true even if watch=true', async () => {
+    it('should still watch when watch=true and run=true because run is the default', async () => {
       const options: TestExecutorSchema = { watch: true, run: true };
 
-      mockExec.mockImplementation((cmd: string, opts: any, callback: any) => {
-        callback(null, { stdout: 'Tests passed', stderr: '' });
-        return {} as any;
+      mockSpawn.mockReturnValue({
+        stdout: { on: jest.fn() },
+        stderr: { on: jest.fn() },
+        on: jest.fn(),
+        kill: jest.fn(),
       });
 
-      await executor(options, context);
+      executor(options, context);
+      await new Promise((r) => setImmediate(r));
 
-      const command = mockExec.mock.calls[0][0];
-      expect(command).not.toContain('watch');
-      expect(mockSpawn).not.toHaveBeenCalled();
+      expect(mockSpawn).toHaveBeenCalled();
+      expect(mockSpawn.mock.calls[0][1]).toContain('watch');
+      expect(mockExec).not.toHaveBeenCalled();
     });
 
     it('should not use watch when ci=true', async () => {

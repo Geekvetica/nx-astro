@@ -6,6 +6,7 @@ export interface TestExecutorSchema {
   root?: string;
   config?: string;
   reporter?: string;
+  /** @deprecated Has no effect: run mode is the default and watch still wins. */
   run?: boolean;
   verbose?: boolean;
   additionalArgs?: string[];
