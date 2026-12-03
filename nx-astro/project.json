@@ -72,6 +72,7 @@
         "{workspaceRoot}/jest.preset.js",
         "{workspaceRoot}/nx.json",
         "{workspaceRoot}/package.json",
+        "{workspaceRoot}/.ai/agentic.config.json",
         "{workspaceRoot}/.github/dependabot.yml",
         "{workspaceRoot}/.github/workflows/ci.yml",
         "{workspaceRoot}/.github/workflows/release.yml",

@@ -19,7 +19,7 @@
 #
 # Jobs:
 #   1. setup: Install dependencies with caching
-#   2. lint: Run ESLint on all projects
+#   2. lint: Check formatting and run ESLint on all projects
 #   3. test: Run unit tests with coverage
 #   4. build: Build the plugin
 #   5. e2e: Run end-to-end tests

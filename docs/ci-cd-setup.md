@@ -86,10 +86,10 @@ setup (install dependencies)
 pnpm exec nx format:check --all
 
 # On PRs (only affected projects)
-npx nx affected -t lint --base=origin/<PR base branch> --head=HEAD --parallel=3
+pnpm exec nx affected -t lint --base=origin/<PR base branch> --head=HEAD --parallel=3
 
 # On main branch (all projects)
-npx nx run-many -t lint --all --parallel=3
+pnpm exec nx run-many -t lint --all --parallel=3
 ```
 
 #### 3. Test
@@ -524,7 +524,7 @@ pnpm install --frozen-lockfile
 pnpm exec nx format:check --all
 
 # Run lint
-npx nx run-many -t lint --all --parallel=3
+pnpm exec nx run-many -t lint --all --parallel=3
 
 # Run tests with coverage
 npx nx run-many -t test --all --parallel=3 --configuration=ci
