@@ -70,6 +70,21 @@ describe('createSpecifierResolver', () => {
       expect(resolve('@my/ui', SOURCE, 'app')).toBe('app');
     });
 
+    it('should not let an existing root project target shadow a later project target', () => {
+      const resolve = resolverFor(
+        {
+          'tsconfig.base.json': paths({
+            '@my/ui': ['dist/libs/ui', 'libs/ui/src/index.ts'],
+          }),
+          'dist/libs/ui/index.js': '',
+          'libs/ui/src/index.ts': '',
+        },
+        { ...PROJECTS, root: '.' },
+      );
+
+      expect(resolve('@my/ui', SOURCE, 'app')).toBe('ui');
+    });
+
     it('should accept extensionless files and directory indexes', () => {
       const resolve = resolverFor(
         {

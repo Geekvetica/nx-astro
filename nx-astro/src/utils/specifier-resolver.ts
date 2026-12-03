@@ -107,10 +107,15 @@ export function createSpecifierResolver(
         project: findProjectOfWorkspacePath(absolute),
       }));
 
-    const existing = candidates.find(
+    // An existing target in the root project (such as a "dist" folder) must
+    // not hide a later existing target in a real project
+    const existing = candidates.filter(
       ({ project, absolute }) => project && exists(absolute),
     );
-    if (existing) return existing.project;
+    const chosen =
+      existing.find(({ project }) => project && !isRootProject(project)) ??
+      existing[0];
+    if (chosen) return chosen.project;
 
     return candidates.find(
       ({ project }) =>
