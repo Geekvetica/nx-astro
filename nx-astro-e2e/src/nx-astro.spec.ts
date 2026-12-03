@@ -1,6 +1,6 @@
 import { execSync } from 'child_process';
 import { dirname, join } from 'path';
-import { mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import {
   fileExists,
@@ -671,7 +671,9 @@ function createTestProject() {
 }
 
 /**
- * Creates the workspace in projectDirectory and adds tsconfig.base.json
+ * Creates the workspace in projectDirectory. It deliberately has no
+ * tsconfig.base.json, like a real `--preset apps` workspace: the generators
+ * must create it.
  */
 function setUpTestProject(projectName: string, projectDirectory: string) {
   // nxMajor defaults to the newest Nx major in the plugin's peer range (nx-astro/package.json):
@@ -692,46 +694,6 @@ function setUpTestProject(projectName: string, projectDirectory: string) {
     },
   );
   console.log(`Created test project in "${projectDirectory}"`);
-
-  // Ensure tsconfig.base.json exists at workspace root (required for hybrid TypeScript configuration)
-  // Create it only if missing in one atomic step (flag 'wx'), with no
-  // separate existence check that could race
-  const tsconfigBasePath = join(projectDirectory, 'tsconfig.base.json');
-  try {
-    writeFileSync(
-      tsconfigBasePath,
-      JSON.stringify(
-        {
-          compileOnSave: false,
-          compilerOptions: {
-            rootDir: '.',
-            sourceMap: true,
-            declaration: false,
-            moduleResolution: 'node',
-            emitDecoratorMetadata: true,
-            experimentalDecorators: true,
-            importHelpers: true,
-            target: 'es2015',
-            module: 'esnext',
-            lib: ['es2020', 'dom'],
-            skipLibCheck: true,
-            skipDefaultLibCheck: true,
-            baseUrl: '.',
-            paths: {},
-          },
-          exclude: ['node_modules', 'tmp'],
-        },
-        null,
-        2,
-      ),
-      { flag: 'wx' },
-    );
-    console.log('Created tsconfig.base.json at workspace root');
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
-      throw error;
-    }
-  }
 }
 
 interface PnpmLsNode {

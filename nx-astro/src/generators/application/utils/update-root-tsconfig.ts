@@ -1,7 +1,8 @@
 import { Tree, updateJson } from '@nx/devkit';
 
 /**
- * Updates or creates root tsconfig.json and adds project reference.
+ * Updates or creates root tsconfig.json and adds project reference. Also
+ * creates root tsconfig.base.json when missing.
  *
  * This ensures Nx TypeScript sync (@nx/js:typescript-sync) can function
  * properly by maintaining the root solution-style tsconfig.json with
@@ -23,6 +24,8 @@ import { Tree, updateJson } from '@nx/devkit';
  * ```
  */
 export function updateRootTsconfig(tree: Tree, projectRoot: string): void {
+  ensureTsconfigBase(tree);
+
   // Create root tsconfig.json if it doesn't exist
   if (!tree.exists('tsconfig.json')) {
     tree.write(
@@ -58,4 +61,17 @@ export function updateRootTsconfig(tree: Tree, projectRoot: string): void {
 
     return json;
   });
+}
+
+/**
+ * Creates root tsconfig.base.json when missing. Generated project configs
+ * extend it, and some workspaces (such as `--preset apps`) do not have one.
+ */
+function ensureTsconfigBase(tree: Tree): void {
+  if (!tree.exists('tsconfig.base.json')) {
+    tree.write(
+      'tsconfig.base.json',
+      JSON.stringify({ compilerOptions: {} }, null, 2) + '\n',
+    );
+  }
 }

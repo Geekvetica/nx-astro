@@ -147,4 +147,25 @@ describe('updateRootTsconfig', () => {
       expect(content.references).toContainEqual({ path: './libs/lib1' });
     });
   });
+
+  describe('root tsconfig.base.json', () => {
+    it('should create it when missing, because generated configs extend it', () => {
+      tree.delete('tsconfig.base.json');
+
+      updateRootTsconfig(tree, 'apps/my-app');
+
+      expect(JSON.parse(tree.read('tsconfig.base.json', 'utf-8')!)).toEqual({
+        compilerOptions: {},
+      });
+    });
+
+    it('should keep an existing one unchanged', () => {
+      const existing = '{ "compilerOptions": { "strict": true } }';
+      tree.write('tsconfig.base.json', existing);
+
+      updateRootTsconfig(tree, 'apps/my-app');
+
+      expect(tree.read('tsconfig.base.json', 'utf-8')).toBe(existing);
+    });
+  });
 });
