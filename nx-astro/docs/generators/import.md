@@ -55,11 +55,6 @@ nx g @geekvetica/nx-astro:import \
   --name=company-blog \
   --directory=apps/websites/blog
 
-# Import into libs for shared code
-nx g @geekvetica/nx-astro:import \
-  --source=../shared-components \
-  --name=shared-ui \
-  --directory=libs/shared-ui
 ```
 
 ### Adding Tags for Organization
@@ -89,8 +84,7 @@ nx g @geekvetica/nx-astro:import \
   --name=my-app \
   --importPath=@company/my-app
 
-# Use in other projects
-# import { config } from '@company/my-app';
+# The alias is added to tsconfig.base.json and points to apps/my-app/src/index.ts
 ```
 
 ### Skipping Optional Steps
@@ -180,7 +174,7 @@ nx run-many --target=build --tag=public-facing
 
 #### `importPath` (optional)
 
-Custom TypeScript path alias for importing from the project. If not provided, automatically generated as `@{workspace}/{name}`.
+Custom TypeScript path alias for the project. If not provided, it is generated as `@{workspace}/{name}`. The alias is written to the workspace `tsconfig.base.json` and points to `<project root>/src/index.ts`; it is skipped when the workspace has no `tsconfig.base.json`. An Astro project does not usually have a `src/index.ts`, so check that the alias is useful before relying on it.
 
 ```bash
 # Auto-generated (workspace: 'acme', name: 'my-app')
@@ -198,11 +192,17 @@ Custom TypeScript path alias for importing from the project. If not provided, au
 The generator copies:
 
 - Source code (`src/`, `public/`, etc.)
-- Configuration files (`astro.config.*`, `tsconfig.json`, etc.)
-- Package metadata (`package.json`)
+- Configuration files such as `astro.config.*`
 - Documentation (`README.md`, `docs/`, etc.)
 - Example environment files (`.env.example`, `.env.template`)
 - Test files (`*.test.ts`, `*.spec.ts`, etc.)
+
+The generator then changes some of these files:
+
+- `astro.config.mjs` gets `outDir: '<offset>/dist/<project root>'` added, but only if the file does not mention `outDir`. `astro.config.ts` and `astro.config.js` are not changed: set `outDir` there yourself, or builds go to `<project>/dist`.
+- `tsconfig.json` is replaced by a generated one that extends a new `tsconfig.base.json`. Only the project's own `compilerOptions.paths` are kept, merged with the workspace aliases (the project's own win). Other options, including `extends` and `strict`, are dropped, so re-add them if you need them.
+- `package.json` is replaced by a minimal one that lists only `astro` and `@astrojs/*` dependencies. The other dependencies are added to the workspace root `package.json`, except `workspace:`, `file:` and `link:` ones.
+- The source project must have an Astro config file and a `package.json` that lists `astro`.
 
 ### Excluded Files
 
@@ -242,8 +242,8 @@ Production build with caching and dependency tracking.
 {
   "executor": "@geekvetica/nx-astro:build",
   "options": {},
-  "inputs": ["production", "^production", { "externalDependencies": ["astro"] }],
-  "outputs": ["{workspaceRoot}/dist/{projectRoot}", "{projectRoot}/.astro"],
+  "inputs": ["production", "^production", "{projectRoot}/package.json", { "externalDependencies": ["astro"] }],
+  "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
   "cache": true,
   "dependsOn": ["^build"]
 }
@@ -285,8 +285,9 @@ Generate content collection types.
   "executor": "@geekvetica/nx-astro:sync",
   "options": {},
   "inputs": ["{projectRoot}/src/content/**/*", { "externalDependencies": ["astro"] }],
-  "outputs": ["{projectRoot}/.astro"],
-  "cache": true
+  "outputs": [],
+  "cache": true,
+  "metadata": { "technologies": ["astro"] }
 }
 ```
 
@@ -301,8 +302,9 @@ You have a standalone Astro site and want to move it to Nx:
 npx create-nx-workspace@latest my-workspace
 cd my-workspace
 
-# 2. Install nx-astro
-pnpm add -D @geekvetica/nx-astro
+# 2. Install and initialize nx-astro (-w is needed at a pnpm workspace root)
+pnpm add -Dw @geekvetica/nx-astro
+nx g @geekvetica/nx-astro:init
 
 # 3. Import your project
 nx g @geekvetica/nx-astro:import --source=../my-existing-site
@@ -344,24 +346,7 @@ nx g @geekvetica/nx-astro:import \
 nx run-many --target=build --tag=public-facing
 ```
 
-### Scenario 3: Shared Component Library
-
-Import an Astro component library for sharing across projects:
-
-```bash
-# Import as library
-nx g @geekvetica/nx-astro:import \
-  --source=../shared-components \
-  --name=shared-ui \
-  --directory=libs/shared-ui \
-  --importPath=@myorg/shared-ui \
-  --tags=shared,ui
-
-# Use in other projects
-# import { Button } from '@myorg/shared-ui';
-```
-
-### Scenario 4: Template Import
+### Scenario 3: Template Import
 
 Import an open-source Astro template for customization:
 

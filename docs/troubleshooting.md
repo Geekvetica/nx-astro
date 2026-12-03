@@ -53,6 +53,10 @@ nx build my-app
 # Generate content collection types
 nx run my-app:sync
 
+# If it reports a cache hit but .astro/ is still missing, force a run
+# (the sync target declares no outputs, so a cache hit restores nothing)
+nx run my-app:sync --skip-nx-cache
+
 # Verify .astro directory was created
 ls -la apps/my-app/.astro/
 
@@ -110,12 +114,15 @@ nx show projects
 # Check path aliases in tsconfig.base.json
 cat tsconfig.base.json
 
-# Verify baseUrl and paths are set
+# A project's own tsconfig.json paths REPLACE the workspace paths (they do not merge),
+# so the alias must be listed in the project's tsconfig.json too
+cat apps/my-app/tsconfig.json
 # {
 #   "compilerOptions": {
 #     "baseUrl": ".",
 #     "paths": {
-#       "@my-org/shared/*": ["libs/shared/src/*"]
+#       "@/*": ["./src/*"],
+#       "@my-org/shared": ["../../libs/shared/src/index.ts"]
 #     }
 #   }
 # }
@@ -167,19 +174,9 @@ nx build my-app
 **Solution**:
 
 ```bash
-# Check if clean option is removing files
-# In project.json, set clean: false temporarily
-{
-  "targets": {
-    "build": {
-      "options": {
-        "clean": false
-      }
-    }
-  }
-}
-
-# Verify output path is correct
+# The build executor ignores the `clean` option, so it is not the cause.
+# Verify output path is correct (a relative outputPath or outDir is
+# relative to the project folder, not the workspace root)
 nx build my-app --verbose
 
 # Check astro.config.mjs output settings
@@ -435,11 +432,14 @@ rm -rf node_modules/.cache
 **Solution**:
 
 ```bash
-# Check path is in tsconfig.base.json
+# Check the alias is in the app's own tsconfig.json (its paths replace the
+# workspace paths; the generators copy only the aliases that existed when the
+# app was created, so add later ones by hand)
 {
   "compilerOptions": {
     "paths": {
-      "@my-org/shared-ui": ["libs/shared-ui/src/index.ts"]
+      "@/*": ["./src/*"],
+      "@my-org/shared-ui": ["../../libs/shared-ui/src/index.ts"]
     }
   }
 }
@@ -450,8 +450,8 @@ cat libs/shared-ui/src/index.ts
 # Check library project.json exists
 ls libs/shared-ui/project.json
 
-# Build library first if needed
-nx build shared-ui
+# After changing a project's own tsconfig aliases, rebuild the project graph
+nx reset
 nx dev my-app
 ```
 
@@ -713,7 +713,7 @@ nx show project my-app
 nx graph
 
 # View affected projects
-nx affected:graph
+nx graph --affected
 ```
 
 ### Inspect Build Output

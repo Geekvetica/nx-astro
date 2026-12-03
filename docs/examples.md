@@ -134,8 +134,8 @@ my-company/
 │   │
 │   ├── blog/              # Company blog
 │   │   ├── src/
+│   │   │   ├── content.config.ts
 │   │   │   ├── content/
-│   │   │   │   ├── config.ts
 │   │   │   │   └── blog/
 │   │   │   └── pages/
 │   │   └── astro.config.mjs
@@ -568,8 +568,8 @@ The generated app contains none of this. This is an example layout you create yo
 ```
 apps/blog/
 └── src/
+    ├── content.config.ts          # Content schema
     ├── content/
-    │   ├── config.ts              # Content schema
     │   └── blog/                  # Blog posts
     │       ├── first-post.md
     │       ├── second-post.md
@@ -577,7 +577,7 @@ apps/blog/
     ├── pages/
     │   ├── index.astro            # Blog list
     │   ├── blog/
-    │   │   └── [...slug].astro    # Blog post page
+    │   │   └── [...id].astro      # Blog post page
     │   └── rss.xml.ts             # RSS feed
     └── components/
         ├── BlogPost.astro
@@ -587,11 +587,13 @@ apps/blog/
 ### Content Configuration
 
 ```typescript
-// src/content/config.ts
-import { defineCollection, z } from 'astro:content';
+// src/content.config.ts (Astro 6 and 7 need a loader)
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const blog = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
@@ -658,7 +660,7 @@ const posts = (await getCollection('blog'))
         description={post.data.description}
         pubDate={post.data.pubDate}
         author={post.data.author}
-        slug={post.slug}
+        slug={post.id}
         image={post.data.image}
         tags={post.data.tags}
       />
@@ -680,21 +682,21 @@ const posts = (await getCollection('blog'))
 
 ```astro
 ---
-// src/pages/blog/[...slug].astro
-import { getCollection, getEntry } from 'astro:content';
+// src/pages/blog/[...id].astro
+import { getCollection, render } from 'astro:content';
 import BaseLayout from '@my-org/shared-ui/layouts/BaseLayout.astro';
 import BlogPost from '../../components/BlogPost.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
   return posts.map(post => ({
-    params: { slug: post.slug },
+    params: { id: post.id },
     props: { post },
   }));
 }
 
 const { post } = Astro.props;
-const { Content } = await post.render();
+const { Content } = await render(post);
 ---
 
 <BaseLayout
@@ -834,7 +836,7 @@ export async function GET(context) {
       title: post.data.title,
       pubDate: post.data.pubDate,
       description: post.data.description,
-      link: `/blog/${post.slug}/`,
+      link: `/blog/${post.id}/`,
     })),
   });
 }
@@ -954,7 +956,7 @@ const user = await response.json();
     "build": {
       "executor": "@geekvetica/nx-astro:build",
       "options": {
-        "outputPath": "dist/apps/api-docs"
+        "outputPath": "../../dist/apps/api-docs"
       }
     },
     "serve": {
@@ -1116,14 +1118,14 @@ See the complete [CI/CD Setup Guide](./ci-cd-setup.md) for more examples.
 
 ```dockerfile
 # Dockerfile
-FROM node:18-alpine AS builder
+FROM node:22-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npx nx build my-app
 
-FROM node:18-alpine
+FROM node:22-alpine
 WORKDIR /app
 COPY --from=builder /app/dist/apps/my-app ./
 EXPOSE 3000

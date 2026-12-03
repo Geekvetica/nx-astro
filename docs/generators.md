@@ -492,14 +492,20 @@ nx g @geekvetica/nx-astro:component Header --project=marketing-site
 nx g @geekvetica/nx-astro:component Header --project=blog
 
 # Share components by creating a library
-# (Consider using @nx/js:library for shared components)
+# (for example: nx g @nx/js:library libs/shared-ui --bundler=none)
 ```
 
 ### Sharing Code Between Apps
 
-The plugin has no library generator. Create a library with an Nx library generator such as `@nx/js:library`, export your `.astro` components from its entry point, and import them through a path alias.
+The plugin has no library generator. Create a library with an Nx library generator and give the folder including `libs/` (without it, `@nx/js:library shared-ui` creates `shared-ui/` at the workspace root):
 
-- The plugin finds imports in `.astro` files (frontmatter and processed scripts, not `is:inline`), so a library imported only from `.astro` files is in the Nx graph and `nx affected` works. No `implicitDependencies` entry is needed for that.
+```bash
+pnpm exec nx g @nx/js:library libs/shared-ui --bundler=none
+```
+
+Export your `.astro` components from the library's `src/index.ts` (for example `export { default as Button } from './lib/Button.astro';`) and import them through the path alias that the library generator adds to `tsconfig.base.json`.
+
+- The plugin finds imports in `.astro` files (frontmatter and processed scripts, not `is:inline`), so a library imported only from `.astro` files is in the Nx graph and `nx affected` works. No `implicitDependencies` entry is needed for that. Imports in `.mdx` files and `<script src>` files are not followed. After changing the aliases in a project's own `tsconfig.json`, run `nx reset`.
 - The application generator copies the workspace's path aliases into the app's `tsconfig.json` when it generates the app. The app's `paths` replaces the workspace's `paths`, so an alias for a library created later must be added to the app's `tsconfig.json` by hand:
 
 ```json
@@ -539,12 +545,13 @@ nx g @geekvetica/nx-astro:import --source=../my-astro-app --name=my-app --direct
 
 ### What it does
 
-- Validates the source and copies the project files
-- Sets `outDir` in `astro.config.*` so builds go to `dist/<project root>`
-- Creates the hybrid `tsconfig.base.json` / `tsconfig.json` pair and a minimal `package.json`
-- Adds the source project's dependencies to the workspace root `package.json`
-- Creates `project.json` with `dev`, `build`, `preview`, `check` and `sync` targets
-- Adds the path alias to `tsconfig.base.json` and a reference to the root `tsconfig.json`
+- Validates the source (it needs an Astro config file and a `package.json` that lists `astro`) and copies the project files
+- Adds `outDir` to `astro.config.mjs` so builds go to `dist/<project root>`, but only if the file does not already mention `outDir`. `astro.config.ts` and `.js` are not changed
+- Replaces `tsconfig.json` with a generated one that extends a new `tsconfig.base.json`. Only the project's own `paths` are kept (merged with the workspace aliases); other options such as `extends` and `strict` are dropped
+- Replaces `package.json` with a minimal one that lists `astro` and `@astrojs/*` dependencies
+- Adds the source project's other dependencies to the workspace root `package.json`, except `workspace:`, `file:` and `link:` ones
+- Creates `project.json` with `dev`, `build`, `preview`, `check` and `sync` targets. `test` is inferred by the plugin when `vitest` is in a `package.json`
+- Adds the path alias to `tsconfig.base.json` (only if that file exists; it points to `<project root>/src/index.ts`) and a reference to the root `tsconfig.json`
 
 ---
 

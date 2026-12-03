@@ -53,7 +53,29 @@ nx g @geekvetica/nx-astro:init --astroVersion=6
       "type": "string",
       "enum": ["5", "6", "7", "latest"],
       "default": "latest",
-      "description": "Major Astro version to install"
+      "description": "Major Astro version to install",
+      "x-prompt": {
+        "message": "Which major Astro version would you like to install?",
+        "type": "list",
+        "items": [
+          {
+            "value": "latest",
+            "label": "Latest (7.x)"
+          },
+          {
+            "value": "7",
+            "label": "7.x"
+          },
+          {
+            "value": "6",
+            "label": "6.x (Legacy)"
+          },
+          {
+            "value": "5",
+            "label": "5.x (Legacy)"
+          }
+        ]
+      }
     }
   },
   "additionalProperties": false
@@ -103,13 +125,16 @@ nx g @geekvetica/nx-astro:application my-app --directory=apps/sites/my-app
 {
   "$schema": "http://json-schema.org/schema",
   "$id": "NxAstroApplication",
-  "title": "Create an Astro application",
+  "title": "Create or import an Astro application",
   "type": "object",
   "properties": {
     "name": {
       "type": "string",
       "description": "Application name",
-      "$default": { "$source": "argv", "index": 0 },
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
       "x-prompt": "What name would you like to use for the application?",
       "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
     },
@@ -139,7 +164,8 @@ nx g @geekvetica/nx-astro:application my-app --directory=apps/sites/my-app
     },
     "astroVersion": {
       "type": "string",
-      "description": "Deprecated: has no effect",
+      "description": "Deprecated: this option has no effect. The init generator's --astroVersion option chooses the major Astro version.",
+      "x-deprecated": "This option has no effect. Use the init generator's --astroVersion option to choose the major Astro version.",
       "enum": ["5", "6", "7", "latest"],
       "default": "latest"
     }
@@ -191,14 +217,19 @@ nx g @geekvetica/nx-astro:component Button --project=my-app --export
     "name": {
       "type": "string",
       "description": "Component name",
-      "$default": { "$source": "argv", "index": 0 },
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
       "x-prompt": "What name would you like to use for the component?",
       "pattern": "^[a-zA-Z][a-zA-Z0-9-_]*$"
     },
     "project": {
       "type": "string",
       "description": "The name of the Astro project",
-      "$default": { "$source": "projectName" },
+      "$default": {
+        "$source": "projectName"
+      },
       "x-prompt": "What is the name of the Astro project?",
       "x-dropdown": "projects"
     },
@@ -295,11 +326,25 @@ nx dev my-app --host=true --open
       "default": 4321
     },
     "host": {
-      "oneOf": [{ "type": "string" }, { "type": "boolean" }],
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "boolean"
+        }
+      ],
       "description": "Host address to bind the server to (default: localhost)"
     },
     "open": {
-      "oneOf": [{ "type": "string" }, { "type": "boolean" }],
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "boolean"
+        }
+      ],
       "description": "Open browser on server start",
       "default": false
     },
@@ -328,7 +373,9 @@ nx dev my-app --host=true --open
     "additionalArgs": {
       "type": "array",
       "description": "Additional CLI arguments to pass to Astro",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     }
   },
   "required": []
@@ -345,29 +392,29 @@ Build an Astro project for production.
 
 #### Properties
 
-| Property                              | Type       | Default              | Description                                                     |
-| ------------------------------------- | ---------- | -------------------- | --------------------------------------------------------------- |
-| `outputPath`                          | `string`   | from config          | Override the default output directory                           |
-| `mode`                                | `string`   | -                    | Build mode: 'static' or 'server'                                |
-| `root`                                | `string`   | project root         | Project root path                                               |
-| `config`                              | `string`   | `"astro.config.mjs"` | Path to Astro config file                                       |
-| `site`                                | `string`   | -                    | Site URL for absolute URLs                                      |
-| `base`                                | `string`   | -                    | Base path for deployment                                        |
-| `sourcemap`                           | `boolean`  | `false`              | Generate source maps                                            |
-| `clean`                               | `boolean`  | `true`               | Clean output directory before build                             |
-| `verbose`                             | `boolean`  | `false`              | Enable verbose output                                           |
-| `additionalArgs`                      | `string[]` | -                    | Additional CLI arguments                                        |
-| `generatePackageJson`                 | `boolean`  | `false`              | Generate `package.json` and lockfile in the output path         |
-| `includeDevDependenciesInPackageJson` | `boolean`  | `false`              | Include `devDependencies` in the generated `package.json`       |
-| `skipOverrides`                       | `boolean`  | `false`              | Skip the `overrides` field in the generated `package.json`      |
-| `skipPackageManager`                  | `boolean`  | `false`              | Skip the `packageManager` field in the generated `package.json` |
+| Property                              | Type       | Default              | Description                                                                      |
+| ------------------------------------- | ---------- | -------------------- | -------------------------------------------------------------------------------- |
+| `outputPath`                          | `string`   | from config          | Passed to Astro as `--outDir`; a relative path is relative to the project folder |
+| `mode`                                | `string`   | -                    | Passed to Astro as `--mode`                                                      |
+| `root`                                | `string`   | project root         | Project root path                                                                |
+| `config`                              | `string`   | `"astro.config.mjs"` | Path to Astro config file                                                        |
+| `site`                                | `string`   | -                    | Site URL for absolute URLs                                                       |
+| `base`                                | `string`   | -                    | Base path for deployment                                                         |
+| `sourcemap`                           | `boolean`  | `false`              | Accepted by the schema but ignored by the executor                               |
+| `clean`                               | `boolean`  | `true`               | Accepted by the schema but ignored by the executor                               |
+| `verbose`                             | `boolean`  | `false`              | Enable verbose output                                                            |
+| `additionalArgs`                      | `string[]` | -                    | Additional CLI arguments                                                         |
+| `generatePackageJson`                 | `boolean`  | `false`              | Generate `package.json` and lockfile in the output path                          |
+| `includeDevDependenciesInPackageJson` | `boolean`  | `false`              | Include `devDependencies` in the generated `package.json`                        |
+| `skipOverrides`                       | `boolean`  | `false`              | Skip the `overrides` field in the generated `package.json`                       |
+| `skipPackageManager`                  | `boolean`  | `false`              | Skip the `packageManager` field in the generated `package.json`                  |
 
 #### Usage
 
 ```bash
 nx build my-app
 nx build my-app --outputPath=dist/custom
-nx build my-app --sourcemap --verbose
+nx build my-app --verbose
 ```
 
 #### JSON Schema
@@ -388,6 +435,11 @@ nx build my-app --sourcemap --verbose
       "type": "string",
       "enum": ["static", "server"],
       "description": "Build mode: 'static' for static site generation, 'server' for SSR"
+    },
+    "verbose": {
+      "type": "boolean",
+      "description": "Enable verbose output",
+      "default": false
     },
     "root": {
       "type": "string",
@@ -416,15 +468,32 @@ nx build my-app --sourcemap --verbose
       "description": "Clean output directory before build",
       "default": true
     },
-    "verbose": {
-      "type": "boolean",
-      "description": "Enable verbose output",
-      "default": false
-    },
     "additionalArgs": {
       "type": "array",
       "description": "Additional CLI arguments to pass to Astro",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
+    },
+    "generatePackageJson": {
+      "type": "boolean",
+      "description": "Generate package.json and lockfile in the output path",
+      "default": false
+    },
+    "includeDevDependenciesInPackageJson": {
+      "type": "boolean",
+      "description": "Include devDependencies in generated package.json",
+      "default": false
+    },
+    "skipOverrides": {
+      "type": "boolean",
+      "description": "Skip overrides field in generated package.json",
+      "default": false
+    },
+    "skipPackageManager": {
+      "type": "boolean",
+      "description": "Skip packageManager field in generated package.json",
+      "default": false
     }
   },
   "required": []
@@ -495,22 +564,22 @@ nx check my-app --verbose
 
 Run tests using Vitest for an Astro project.
 
-**Schema ID**: `NxAstroTest`
+**Schema ID**: none (the test executor schema has no `$id`)
 
 #### Properties
 
-| Property          | Type       | Default      | Description                        |
-| ----------------- | ---------- | ------------ | ---------------------------------- |
-| `testPathPattern` | `string`   | -            | Test file pattern to match (regex) |
-| `watch`           | `boolean`  | `false`      | Watch mode for continuous testing  |
-| `coverage`        | `boolean`  | `false`      | Generate coverage reports          |
-| `ci`              | `boolean`  | `false`      | CI mode (non-interactive)          |
-| `root`            | `string`   | project root | Project root path                  |
-| `config`          | `string`   | -            | Path to Vitest config              |
-| `reporter`        | `string`   | -            | Reporter to use                    |
-| `run`             | `boolean`  | -            | Run tests once and exit            |
-| `verbose`         | `boolean`  | `false`      | Verbose output                     |
-| `additionalArgs`  | `string[]` | -            | Additional arguments               |
+| Property          | Type       | Default      | Description                                                                                        |
+| ----------------- | ---------- | ------------ | -------------------------------------------------------------------------------------------------- |
+| `testPathPattern` | `string`   | -            | Test file pattern to match (regex)                                                                 |
+| `watch`           | `boolean`  | `false`      | Watch mode for continuous testing                                                                  |
+| `coverage`        | `boolean`  | `false`      | Generate coverage reports                                                                          |
+| `ci`              | `boolean`  | `false`      | CI mode (non-interactive)                                                                          |
+| `root`            | `string`   | project root | Project root path                                                                                  |
+| `config`          | `string`   | -            | Path to Vitest config                                                                              |
+| `reporter`        | `string`   | -            | Reporter to use                                                                                    |
+| `run`             | `boolean`  | -            | Accepted by the schema but not read by the executor, which runs `vitest run` unless `watch` is set |
+| `verbose`         | `boolean`  | `false`      | Verbose output                                                                                     |
+| `additionalArgs`  | `string[]` | -            | Additional arguments                                                                               |
 
 #### Usage
 
@@ -568,7 +637,7 @@ Configuration options for the nx-astro plugin in `nx.json`.
 {
   "plugins": [
     {
-      "plugin": "nx-astro",
+      "plugin": "@geekvetica/nx-astro",
       "options": {
         "devTargetName": "serve",
         "buildTargetName": "compile",
@@ -710,6 +779,10 @@ export interface BuildExecutorSchema {
   clean?: boolean;
   verbose?: boolean;
   additionalArgs?: string[];
+  generatePackageJson?: boolean;
+  includeDevDependenciesInPackageJson?: boolean;
+  skipOverrides?: boolean;
+  skipPackageManager?: boolean;
 }
 
 // Preview Executor
@@ -734,6 +807,7 @@ export interface CheckExecutorSchema {
   config?: string;
   verbose?: boolean;
   additionalArgs?: string[];
+  autoInstall?: boolean;
 }
 
 // Test Executor
@@ -777,7 +851,7 @@ export const ASTRO_CONFIG_GLOB = '**/astro.config.{mjs,js,ts}';
 interface InferredTarget {
   executor: string;
   options?: Record<string, any>;
-  inputs?: string[];
+  inputs?: (string | { externalDependencies: string[] })[];
   outputs?: string[];
   cache?: boolean;
   dependsOn?: string[];
@@ -786,39 +860,53 @@ interface InferredTarget {
 
 ### Example Inferred Configuration
 
+This is what `buildAstroTasks` in `utils/task-builder.ts` returns (the `test` target only when `vitest` is in the project or workspace root `package.json`):
+
 ```typescript
 const inferredTasks = {
   dev: {
     executor: '@geekvetica/nx-astro:dev',
-    options: { port: 4321 },
+    options: {},
     cache: false,
   },
   build: {
     executor: '@geekvetica/nx-astro:build',
-    outputs: ['{options.outputPath}'],
+    options: {},
+    inputs: ['production', '^production', '{projectRoot}/package.json', { externalDependencies: ['astro'] }],
+    outputs: ['{workspaceRoot}/dist/{projectRoot}'],
     cache: true,
     dependsOn: ['^build'],
   },
   preview: {
     executor: '@geekvetica/nx-astro:preview',
+    options: {},
     cache: false,
     dependsOn: ['build'],
   },
   check: {
     executor: '@geekvetica/nx-astro:check',
+    options: {},
+    inputs: ['default', '^production', { externalDependencies: ['astro', 'typescript'] }],
+    cache: true,
+    dependsOn: ['sync'],
+  },
+  sync: {
+    executor: '@geekvetica/nx-astro:sync',
+    options: {},
+    inputs: ['{projectRoot}/src/content/**/*', { externalDependencies: ['astro'] }],
+    outputs: [], // a cache hit restores nothing; use --skip-nx-cache to force a run
     cache: true,
   },
   test: {
     executor: '@geekvetica/nx-astro:test',
-    cache: true,
-  },
-  sync: {
-    executor: '@geekvetica/nx-astro:sync',
-    outputs: ['{projectRoot}/.astro'],
+    options: {},
+    inputs: ['default', '^production'],
     cache: true,
   },
 };
 ```
+
+The `dependsOn` entries use the default target names even when you rename targets with the plugin options.
 
 ---
 

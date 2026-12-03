@@ -41,7 +41,7 @@ Imported Astro projects don't have the `outDir` property configured in `astro.co
 
 #### ✅ For New Projects (v1.0.6+)
 
-The `import` generator automatically configures `outDir` for you. No action needed!
+The `import` generator adds `outDir` to `astro.config.mjs` for you, but only when that file does not already mention `outDir`. For `astro.config.ts` or `astro.config.js` it changes nothing, so add `outDir` yourself (see below). The application generator sets `outDir` in the config it creates.
 
 ```bash
 # Import a project (automatic configuration)
@@ -100,7 +100,7 @@ nx build my-app
 
 # Check that output exists at workspace root
 ls dist/apps/my-app/
-# Should show: index.html, _astro/, assets/, etc.
+# Should list the built files, such as index.html
 ```
 
 ---
@@ -177,8 +177,8 @@ This tells Nx to skip the TypeScript sync generator globally, preventing conflic
     "sync": {
       "executor": "@geekvetica/nx-astro:sync",
       "options": {},
-      "inputs": ["{projectRoot}/src/content/**/*"],
-      "outputs": ["{projectRoot}/.astro"],
+      "inputs": ["{projectRoot}/src/content/**/*", { "externalDependencies": ["astro"] }],
+      "outputs": [],
       "cache": true,
       "metadata": {
         "technologies": ["astro"],
@@ -311,11 +311,11 @@ nx preview my-app
 
 ### What Changes Automatically vs Manually
 
-| Change                                       | Automatic (New Projects) | Manual (Existing Projects)    |
-| -------------------------------------------- | ------------------------ | ----------------------------- |
-| `outDir` configuration in `astro.config.mjs` | ✅ Yes (v1.0.6+)         | ❌ No - Add manually          |
-| Sync target metadata in `project.json`       | ✅ Yes (v1.0.6+)         | ⚠️ Optional - Add for clarity |
-| `nx.json` sync configuration                 | ❌ No - Add manually     | ❌ No - Add manually          |
+| Change                                       | Automatic (New Projects)                                                                     | Manual (Existing Projects)    |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------- |
+| `outDir` configuration in `astro.config.mjs` | ✅ Yes (v1.0.6+), only when `outDir` is not already in the file; not for `.ts`/`.js` configs | ❌ No - Add manually          |
+| Sync target metadata in `project.json`       | ✅ Yes (v1.0.6+)                                                                             | ⚠️ Optional - Add for clarity |
+| `nx.json` sync configuration                 | ❌ No - Add manually                                                                         | ❌ No - Add manually          |
 
 **Why some changes are manual:**
 
@@ -399,8 +399,8 @@ The `check` executor requires `@astrojs/check` to be installed.
 # Bun
 bun add -d @astrojs/check
 
-# pnpm
-pnpm add -D @astrojs/check
+# pnpm (at a workspace root, use -Dw)
+pnpm add -Dw @astrojs/check
 
 # Yarn
 yarn add -D @astrojs/check
@@ -426,7 +426,7 @@ Enable auto-install in your `project.json`:
 }
 ```
 
-Now the plugin will automatically install `@astrojs/check` if missing.
+Now the plugin will automatically install `@astrojs/check` if missing. The install command it runs for pnpm is `pnpm add -D @astrojs/check`, which fails with ERR_PNPM_ADDING_TO_ROOT when `pnpm-workspace.yaml` lists `packages`; in that case install it yourself with `pnpm add -Dw @astrojs/check`.
 
 ---
 
@@ -456,8 +456,8 @@ The `test` executor is only available when Vitest is installed.
 # Bun
 bun add -d vitest
 
-# pnpm
-pnpm add -D vitest
+# pnpm (at a workspace root, use -Dw)
+pnpm add -Dw vitest
 
 # Yarn
 yarn add -D vitest
@@ -468,17 +468,10 @@ npm install --save-dev vitest
 
 **Verify test target exists:**
 
-After installation, the import generator should detect Vitest and add the test target automatically. Check `project.json`:
+The plugin infers the `test` target when `vitest` is listed in the project or workspace root `package.json`; the import generator does not add it to `project.json`. If the target is missing after installing Vitest, run `nx reset` and check it with:
 
-```json
-{
-  "targets": {
-    "test": {
-      "executor": "@geekvetica/nx-astro:test",
-      "options": {}
-    }
-  }
-}
+```bash
+nx show project my-app
 ```
 
 ---

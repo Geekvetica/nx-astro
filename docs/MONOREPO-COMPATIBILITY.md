@@ -131,7 +131,6 @@ The build executor (lines 38-41):
 
 ### Performance
 
-- **Sync operation**: <50ms (imperceptible overhead)
 - **Build time impact**: None (sync already completes before build starts)
 - **Filesystem writes**: Only when dependencies actually change
 - **Network calls**: None (reads from local filesystem)
@@ -212,8 +211,6 @@ The build executor (lines 38-41):
 The feature was validated with real-world testing using the `geekvetica-page` project:
 
 - **Project**: Astro site with 2 `@astrojs/*` integrations
-- **Build time**: ~1.25s (no performance penalty)
-- **Sync time**: <50ms (imperceptible)
 - **Result**: Zero errors, successful production build
 - **Logs**: Clean sync output confirming dependency management
 
@@ -574,7 +571,6 @@ nx build legacy-app
 ### For CI/CD
 
 - **Reliable Builds**: No random failures due to missing dependencies
-- **Faster Builds**: Sync is <50ms, imperceptible overhead
 - **Less Debugging**: Clear logs make issues easy to diagnose
 - **Works Everywhere**: No environment-specific configuration
 

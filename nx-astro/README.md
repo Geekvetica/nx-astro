@@ -82,7 +82,7 @@ nx test my-app --coverage  # With coverage
 nx run my-app:sync         # Generate content types
 ```
 
-Use `nx run my-app:sync` for the sync target. `nx sync` is a built-in Nx command that runs Nx's own sync generators ("There are no sync generators to run"), not the Astro sync target.
+Use `nx run my-app:sync` for the sync target. `nx sync` is a built-in Nx command that runs Nx's own sync generators (TypeScript project references), not the Astro sync target.
 
 ## Monorepo Workflows
 
@@ -128,11 +128,13 @@ nx g @geekvetica/nx-astro:import --source=../app --name=my-app --importPath=@myo
 
 The import generator automatically:
 
-- Validates the source is a valid Astro project
-- Copies all project files (excluding node_modules, build outputs, etc.)
-- Creates Nx project configuration with all standard targets (dev, build, preview, check, sync)
-- Updates TypeScript path mappings in tsconfig.base.json
-- Registers the project in your workspace
+- Validates the source has an Astro config file and a `package.json`
+- Copies the project files (excluding node_modules, build outputs, lock files, `.env` files, etc.)
+- Adds `outDir` to `astro.config.mjs` if it does not mention `outDir` (other config file names are not changed)
+- Creates Nx project configuration with the `dev`, `build`, `preview`, `check` and `sync` targets
+- Replaces the project's `tsconfig.json` and `package.json` with generated ones. Your own `paths` aliases are kept (merged with the workspace aliases); other tsconfig options such as `extends` and `strict` are dropped, so re-add them
+- Adds a path alias to `tsconfig.base.json` if that file exists
+- Adds the project's other dependencies to the workspace `package.json` (not `workspace:`, `file:` or `link:` ones)
 
 After importing:
 
@@ -170,7 +172,7 @@ Configure the plugin in `nx.json`:
 
 ### Project Configuration
 
-The plugin automatically infers tasks from `astro.config.mjs`. To customize, create a `project.json`:
+The plugin automatically infers tasks from `astro.config.{mjs,js,ts}`. To customize, create a `project.json`:
 
 ```json
 {
@@ -186,7 +188,7 @@ The plugin automatically infers tasks from `astro.config.mjs`. To customize, cre
     "build": {
       "executor": "@geekvetica/nx-astro:build",
       "options": {
-        "outputPath": "dist/apps/my-app",
+        "outputPath": "../../dist/apps/my-app",
         "site": "https://example.com"
       }
     }
@@ -194,52 +196,62 @@ The plugin automatically infers tasks from `astro.config.mjs`. To customize, cre
 }
 ```
 
+`outputPath` is passed to Astro as `--outDir`, together with `--root` set to the project, so a relative path is relative to the project folder (hence `../../dist/apps/my-app`).
+
 ## Shared Libraries
 
-Create shared component libraries for use across multiple Astro apps. The plugin has no library generator, so use an Nx one such as `@nx/js:library`:
+Create shared component libraries for use across multiple Astro apps. The plugin has no library generator, so use an Nx one such as `@nx/js:library`. Pass the folder including `libs/`; without it the library is created in a folder at the workspace root and the alias points there:
 
 ```bash
-# Create shared library
-nx g @nx/js:library shared-ui --directory=libs/shared-ui
+nx g @nx/js:library libs/shared-ui --bundler=none
 ```
 
-Add a path alias for it in the app's `tsconfig.json` (the alias below is an example):
+Export the components from the library's `src/index.ts`, and import them in an app page:
+
+```ts
+// libs/shared-ui/src/index.ts
+export { default as Button } from './lib/Button.astro';
+```
+
+```astro
+---
+import { Button } from '@my-org/shared-ui';
+---
+```
+
+The library generator adds the alias to the workspace `tsconfig.base.json`. An app's own `tsconfig.json` has its own `paths` that replace the workspace's, so for an app that was generated earlier, add the alias there too:
 
 ```json
 {
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"],
-      "@my-org/shared-ui/*": ["../../libs/shared-ui/src/*"]
+      "@my-org/shared-ui": ["../../libs/shared-ui/src/index.ts"]
     }
   }
 }
 ```
 
-```astro
----
-import Button from '@my-org/shared-ui/components/Button.astro';
----
-```
-
 Two things to know:
 
-- The plugin detects imports in `.astro` files (frontmatter and processed scripts, not `is:inline`), so a library imported only from `.astro` files is in the Nx graph and `nx affected` works. No `implicitDependencies` workaround is needed.
-- The application generator copies the workspace's path aliases into the app's `tsconfig.json` when it generates the app. The app's `paths` replaces the workspace's `paths`, so an alias for a library created later must be added to the app's `tsconfig.json` by hand, as above.
+- The plugin detects imports in `.astro` files (frontmatter and processed scripts, not `is:inline`), so a library imported only from `.astro` files is in the Nx graph and `nx affected` works. No `implicitDependencies` workaround is needed. Imports in `.mdx` files and files loaded with `<script src>` are not followed. After changing a project's own `tsconfig.json` aliases, run `nx reset`.
+- The application generator copies the workspace's path aliases into the app's `tsconfig.json` when it generates the app (the import generator does the same and merges them with the project's own `paths`). An alias for a library created later must be added to the app's `tsconfig.json` by hand, as above.
 
 ## Content Collections
 
 Full support for Astro content collections with type generation:
 
 ```typescript
-// src/content/config.ts
-import { defineCollection, z } from 'astro:content';
+// src/content.config.ts (Astro 5 and later)
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const blog = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
-    pubDate: z.date(),
+    pubDate: z.coerce.date(),
     description: z.string(),
   }),
 });
@@ -250,11 +262,20 @@ export const collections = { blog };
 ```bash
 # Generate types
 nx run my-app:sync
-
-# Types are now available
-import { getCollection } from 'astro:content';
-const posts = await getCollection('blog'); // Fully typed!
 ```
+
+```astro
+---
+import { getCollection, render } from 'astro:content';
+
+const posts = await getCollection('blog'); // Fully typed
+const { Content } = await render(posts[0]); // Entries have an `id`, not a `slug`
+---
+
+<Content />
+```
+
+Astro 6 and 7 need the loader-based `src/content.config.ts`; the older `src/content/config.ts` with `type: 'content'` no longer works. `nx run my-app:sync` is cached on the files in `src/content/`, so a change to `src/content.config.ts` alone does not invalidate it; pass `--skip-nx-cache` to force a run.
 
 ## SSR Support
 
@@ -268,6 +289,8 @@ import node from '@astrojs/node';
 export default defineConfig({
   output: 'server',
   adapter: node({ mode: 'standalone' }),
+  // Keep the outDir that the generator created (relative to the project)
+  outDir: '../../dist/apps/my-app',
 });
 ```
 
@@ -394,7 +417,7 @@ If you have an existing project using Astro 6 and want to upgrade to Astro 7:
 1. Update your workspace dependencies:
 
    ```bash
-   pnpm add -D astro@^7.3.6 @astrojs/node@^11.1.7
+   pnpm add -Dw astro@^7.3.6 @astrojs/node@^11.1.7
    ```
 
    Update any other `@astrojs/*` integrations to their Astro 7 compatible majors as well.
@@ -419,7 +442,7 @@ If you have an existing project using Astro 5 and want to upgrade to Astro 6:
 1. Update your workspace dependencies:
 
    ```bash
-   pnpm add -D astro@^6.2.0 @astrojs/node@^10.0.0
+   pnpm add -Dw astro@^6.2.0 @astrojs/node@^10.0.0
    ```
 
 2. Ensure Node.js version is 22.12.0 or higher
@@ -494,8 +517,8 @@ nx dev docs       # port 4323
 # Create the application
 nx g @geekvetica/nx-astro:application my-blog
 
-# Define a collection and add posts under src/content/blog/ (see above),
-# then generate types for content
+# Define a collection in src/content.config.ts and add posts under
+# src/content/blog/ (see above), then generate types for content
 nx run my-blog:sync
 ```
 
@@ -503,7 +526,7 @@ nx run my-blog:sync
 
 ```bash
 # Create library
-nx g @nx/js:library shared-ui
+nx g @nx/js:library libs/shared-ui --bundler=none
 
 # Add components
 # libs/shared-ui/src/components/Button.astro

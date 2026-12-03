@@ -243,6 +243,4 @@ This documentation is part of the `@geekvetica/nx-astro` project and is licensed
 
 ---
 
-**Plugin Version**: 3.1.1
-
 **Maintained by**: Geekvetica Paweł Wojciechowski

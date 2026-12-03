@@ -118,14 +118,16 @@ Options:
 
 The import generator will:
 
-- Copy all project files to the workspace
-- **Automatically configure `outDir` in `astro.config.mjs`** to align with Nx output structure (`dist/{projectRoot}`)
-- Create a `project.json` with inferred Nx targets (build, dev, preview, check, sync)
-- Add Astro-specific metadata to prevent TypeScript sync conflicts
-- Update TypeScript path mappings in `tsconfig.base.json`
-- Preserve the original project structure and configuration
-- Automatically detect and configure available targets based on dependencies (e.g., test target only if vitest is installed)
-- Merge all project dependencies into the workspace root `package.json`
+- Copy the project files to the workspace, skipping `node_modules`, build output, lock files, `.env` files and similar
+- Add `outDir: '<offset>/dist/<project root>'` to `astro.config.mjs` when the file does not mention `outDir`. Other config files (`astro.config.ts`, `.js`) are not changed, so set `outDir` there yourself
+- Create a `project.json` with `dev`, `build`, `preview`, `check` and `sync` targets
+- Add Astro-specific metadata to the `sync` target to prevent TypeScript sync conflicts
+- Replace the project's `tsconfig.json` with a generated one (plus a new `tsconfig.base.json`). Only the project's own `compilerOptions.paths` are carried over, merged with the workspace aliases; other options such as `extends` or `strict` are dropped, so re-add them
+- Replace the project's `package.json` with a minimal one that lists only `astro` and `@astrojs/*` dependencies
+- Add the other dependencies to the workspace root `package.json`, except `workspace:`, `file:` and `link:` ones
+- Add a path alias (see `--importPath`) to `tsconfig.base.json`, but only if that file exists. The alias points to `<project root>/src/index.ts`, which an Astro project usually does not have
+
+The source project needs an Astro config file and a `package.json` that lists `astro`. The `test` target is not added by the import. The plugin infers it when `vitest` is in the workspace root or project `package.json`.
 
 Example:
 
@@ -133,10 +135,10 @@ Example:
 # Import a standalone Astro blog into apps/blog
 nx g @geekvetica/nx-astro:import --source=../my-astro-blog --name=blog --directory=apps/blog
 
-# After import, you can use all Nx commands
+# After import, you can use the Nx targets
 nx dev blog
 nx build blog
-nx test blog  # Only available if vitest is installed
+nx test blog  # Only available if vitest is in package.json
 ```
 
 ### Run Development Server
@@ -202,8 +204,8 @@ nx check my-app
 # Bun
 bun add -d @astrojs/check
 
-# pnpm
-pnpm add -D @astrojs/check
+# pnpm (at a workspace root, use -Dw)
+pnpm add -Dw @astrojs/check
 
 # Yarn
 yarn add -D @astrojs/check
@@ -238,14 +240,14 @@ When `autoInstall: true`, the plugin will automatically install `@astrojs/check`
 The plugin ensures all Astro projects follow Nx workspace conventions for build output:
 
 - **Workspace Standard**: All builds output to `{workspaceRoot}/dist/{projectRoot}`
-- **Automatic Configuration**: Import and application generators automatically configure `outDir` in `astro.config.mjs`
+- **Automatic Configuration**: The application generator sets `outDir` in the generated `astro.config.mjs`. The import generator adds it to `astro.config.mjs` only when the file has no `outDir`; for other config file names, set it yourself
 - **Works at Any Depth**: Correctly handles nested projects (e.g., `apps/websites/marketing`)
 
 **Example:**
 
 - Project location: `apps/my-app/`
 - Build output: `dist/apps/my-app/`
-- Configuration: `outDir: '../../dist/apps/my-app'` (automatically injected)
+- Configuration: `outDir: '../../dist/apps/my-app'` (set by the generators as described above)
 
 This ensures the `preview` executor can always find build artifacts and integrates seamlessly with Nx's caching system.
 
@@ -291,11 +293,11 @@ project-root/
 }
 ```
 
-When the application generator creates an app, it copies the workspace's path aliases into the app's own `tsconfig.json` `paths`, next to `@/*`. The app's `paths` replaces the workspace's `paths` instead of merging with it, so an alias for a library created later is not visible to the app until you add it to the app's `tsconfig.json` by hand. See [Sharing Code Between Apps](#how-do-i-share-components-between-astro-apps).
+When the application generator creates an app, it copies the workspace's path aliases into the app's own `tsconfig.json` `paths`, next to `@/*`. The import generator does the same and merges them with the project's own `paths` (the project's own win). The app's `paths` replaces the workspace's `paths` instead of merging with it, so an alias for a library created later is not visible to the app until you add it to the app's `tsconfig.json` by hand. See [Sharing Code Between Apps](#how-do-i-share-components-between-astro-apps).
 
 #### Benefits of Hybrid Configuration
 
-- **Workspace Integration**: Inherits shared compiler options and path mappings from workspace base
+- **Workspace Integration**: Inherits shared compiler options from the workspace base. Path aliases are copied, not inherited (see above)
 - **Astro Compatibility**: Maintains all Astro-specific TypeScript settings
 - **IDE Support**: Better TypeScript IntelliSense across the entire workspace
 - **Nx Sync Compatible**: Works seamlessly with `@nx/js:typescript-sync` plugin
@@ -365,7 +367,7 @@ The nx-astro plugin provides **automatic, zero-configuration dependency manageme
 When you import an Astro project using the import generator, nx-astro automatically:
 
 - Creates a minimal `package.json` in the project directory
-- Extracts all `@astrojs/*` dependencies from your source project
+- Extracts `astro` and all `@astrojs/*` dependencies from your source project
 - Includes only the dependencies Astro needs to detect integrations
 - Sets proper module configuration (`"type": "module"`)
 
@@ -394,9 +396,9 @@ Generated `apps/my-app/package.json`:
 
 Before each build, nx-astro automatically:
 
-- Syncs all `@astrojs/*` dependencies from workspace root to project `package.json`
-- Ensures the project always has the latest versions
-- Preserves all non-`@astrojs/*` dependencies in the project
+- Syncs `astro` and all `@astrojs/*` dependencies from the workspace root to the project `package.json`
+- Ensures the project has the versions from the workspace root
+- Preserves all other dependencies in the project
 - Only writes to disk when changes are detected (performance optimized)
 
 This happens completely transparently - you don't need to configure anything.
@@ -409,7 +411,7 @@ bun add @astrojs/react@latest
 
 # Build automatically syncs the new version
 nx build my-app
-# Logs: "Synced 2 @astrojs/* dependencies to apps/my-app/package.json"
+# Logs: "Synced 2 Astro-related dependencies to apps/my-app/package.json"
 ```
 
 ### Benefits
@@ -424,8 +426,8 @@ nx build my-app
 
 The sync operation:
 
-- Runs before command building in the build executor (line 38-41 in `build/executor.ts`)
-- Extracts `@astrojs/*` deps from both `dependencies` and `devDependencies` in workspace root
+- Runs at the start of the build executor (only `build`, not `dev` or `sync`)
+- Extracts `astro` and `@astrojs/*` deps from both `dependencies` and `devDependencies` in workspace root
 - Merges them into project's `dependencies` section
 - Skips sync with helpful warning if project `package.json` doesn't exist
 
@@ -460,9 +462,9 @@ To verify the sync is working:
 nx build my-app
 
 # You should see:
-# "Synced X @astrojs/* dependencies to apps/my-app/package.json"
+# "Synced X Astro-related dependencies to apps/my-app/package.json"
 # or
-# "@astrojs/* dependencies already in sync for apps/my-app/package.json"
+# "Astro-related dependencies already in sync for apps/my-app/package.json"
 ```
 
 ### Learn More
@@ -656,7 +658,7 @@ nx g @geekvetica/nx-astro:application blog --directory=apps/blog --tags=web,cont
 
 ```bash
 # Import your standalone Astro portfolio site
-nx g @geekvetica/nx-astro:import --source=~/projects/my-portfolio --name=portfolio --directory=apps/portfolio --tags=web,public
+nx g @geekvetica/nx-astro:import --source=$HOME/projects/my-portfolio --name=portfolio --directory=apps/portfolio --tags=web,public
 
 # Build and preview the imported project
 nx build portfolio
@@ -722,14 +724,14 @@ The nx-astro plugin automatically detects your package manager and ensures all A
 
 ### Automatic Detection
 
-The plugin automatically detects your package manager by checking (in order):
+The executors detect your package manager by checking (in order):
 
-1. **`packageManager` field** in `package.json`
-2. **Lock files**:
+1. **Lock files** in the workspace root:
    - `bun.lockb` → Bun
    - `pnpm-lock.yaml` → pnpm
    - `yarn.lock` → Yarn
-   - `package-lock.json` → npm
+2. **`packageManager` field** in `package.json`
+3. **npm**, if neither is found (`package-lock.json` is not checked)
 
 ### Command Execution
 
@@ -814,16 +816,30 @@ nx g @geekvetica/nx-astro:import --source=/path/to/your/astro-project --name=my-
 
 This will:
 
-- Copy your entire project into the workspace
+- Copy your project into the workspace (without `node_modules`, build output, lock files and `.env` files)
 - Set up Nx targets automatically
-- Preserve your existing configuration
+- Replace the project's `tsconfig.json` and `package.json` with generated ones (see the import notes above)
 - Enable Nx caching and task orchestration
 
 For an Astro project that is already inside the workspace folders, run the application generator with `--importExisting` and the project's directory. It checks for an Astro config and registers the project without copying files.
 
 ### How do I share components between Astro apps?
 
-Put the shared code in a library and import it through a TypeScript path alias. The plugin has no library generator, so create the library with an Nx library generator (for example `pnpm exec nx g @nx/js:library shared-components`, which needs `@nx/js`) or by hand. Then import from the alias:
+Put the shared code in a library and import it through a TypeScript path alias. The plugin has no library generator, so create the library with an Nx one. This needs `@nx/js`:
+
+```bash
+pnpm exec nx g @nx/js:library libs/shared-components --bundler=none
+```
+
+Give the path including `libs/`: without it, `@nx/js:library shared-components` creates the library in a `shared-components/` folder at the workspace root. The generator adds an alias (for example `@my-workspace/shared-components`) to the workspace `tsconfig.base.json`.
+
+Export your component from the library's `src/index.ts`:
+
+```ts
+export { default as Button } from './lib/Button.astro';
+```
+
+Then import it in an app page:
 
 ```astro
 ---
@@ -833,11 +849,9 @@ import { Button } from '@my-workspace/shared-components';
 <Button>Click me</Button>
 ```
 
-The library's entry point must export the component, for example `export { default as Button } from './components/Button.astro';`.
-
 Two things to know:
 
-- **Nx graph and `nx affected`**: the plugin finds imports in `.astro` files (the frontmatter and scripts Astro processes, but not `is:inline` scripts). A library imported only from `.astro` files is therefore in the graph, and `nx affected` includes the apps that use it. You do not need `implicitDependencies` for this.
+- **Nx graph and `nx affected`**: the plugin finds imports in `.astro` files (the frontmatter and scripts Astro processes, but not `is:inline` scripts). A library imported only from `.astro` files is therefore in the graph, and `nx affected` includes the apps that use it. You do not need `implicitDependencies` for this. Limits: imports in `.mdx` files are not followed, and `<script src="...">` files are not read. After you change the aliases in a project's own `tsconfig.json`, run `nx reset` so the graph is rebuilt.
 - **Path aliases**: the application generator copies the workspace's path aliases into the app's `tsconfig.json` when it generates the app. The app's `paths` replaces the workspace's `paths`, so an alias for a library you create later is not available in the app. Add it to the app's `tsconfig.json` by hand:
 
 ```json

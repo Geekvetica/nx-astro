@@ -41,6 +41,7 @@ nx-astro/
 │   │   ├── generators/            # Nx generators
 │   │   ├── types/                 # TypeScript type definitions
 │   │   ├── utils/                 # Shared utilities
+│   │   ├── dependencies.ts        # createDependencies (graph edges from .astro imports)
 │   │   ├── index.ts               # Package entry point
 │   │   └── plugin.ts              # Nx plugin implementation
 │   ├── executors.json             # Executor registry
@@ -99,6 +100,7 @@ nx-astro/
 │   ├── generators/                # Code generators
 │   ├── types/                     # Type definitions
 │   ├── utils/                     # Utilities
+│   ├── dependencies.ts            # createDependencies
 │   ├── index.ts                   # Main exports
 │   └── plugin.ts                  # Plugin implementation
 ├── executors.json                 # Executor registry
@@ -181,16 +183,14 @@ Located in `nx-astro/src/types/`:
 
 ```
 types/
-├── astro.ts                       # Astro-specific types
-├── plugin.ts                      # Plugin types
-└── index.ts                       # Type exports
+├── astro-config.ts                # Astro config types
+└── plugin-options.ts              # Plugin options (AstroPluginOptions)
 ```
 
 **Purpose:**
 
 - Shared type definitions
 - Interfaces for options and configurations
-- Type utilities
 
 ### Utils Directory
 
@@ -200,16 +200,21 @@ Located in `nx-astro/src/utils/`:
 utils/
 ├── astro-config-parser.spec.ts
 ├── astro-config-parser.ts
+├── astro-imports.spec.ts
+├── astro-imports.ts               # Finds imports in .astro files
 ├── command-builder.spec.ts
 ├── command-builder.ts
 ├── dependency-checker.spec.ts
 ├── dependency-checker.ts
 ├── path-utils.spec.ts
 ├── path-utils.ts
+├── specifier-resolver.spec.ts
+├── specifier-resolver.ts          # Resolves import specifiers to projects
 ├── sync-astrojs-deps.spec.ts
 ├── sync-astrojs-deps.ts
 ├── task-builder.spec.ts
 ├── task-builder.ts
+├── tsconfig-paths.ts
 ├── version-compatibility.spec.ts
 ├── version-compatibility.ts
 ├── version-detector.spec.ts
@@ -274,17 +279,7 @@ export const createNodesV2: CreateNodesV2<AstroPluginOptions> = [
 }
 ```
 
-**plugin-options.json** - Plugin configuration schema:
-
-```json
-{
-  "$schema": "http://json-schema.org/draft-07/schema",
-  "type": "object",
-  "properties": {
-    // Plugin-level options
-  }
-}
-```
+**plugin-options.json** - Schema of the plugin options (the six `*TargetName` options).
 
 ## Package: nx-astro-e2e
 
@@ -296,10 +291,9 @@ End-to-end tests located in `nx-astro-e2e/`.
 nx-astro-e2e/
 ├── src/
 │   ├── helpers/
-│   │   ├── create-test-workspace.ts  # Workspace creation
-│   │   ├── run-nx-command.ts         # Command execution
-│   │   └── cleanup.ts                # Cleanup utilities
+│   │   └── test-utils.ts             # Workspace and command helpers
 │   └── nx-astro.spec.ts              # Main test suite
+├── fixtures/                         # Test fixtures
 ├── project.json                      # Nx configuration
 ├── jest.config.ts                    # Jest configuration
 └── README.md                         # E2E documentation

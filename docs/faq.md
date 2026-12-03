@@ -72,7 +72,7 @@ npx create-nx-workspace@latest my-workspace
 
 # 2. Install nx-astro
 cd my-workspace
-npm install --save-dev nx-astro
+npm install --save-dev @geekvetica/nx-astro
 
 # 3. Initialize plugin
 nx g @geekvetica/nx-astro:init
@@ -107,12 +107,14 @@ Yes! Use the `--importExisting` flag:
 # Copy your project to apps directory
 cp -r /path/to/my-astro-site apps/my-site
 
-# Import it
-nx g @geekvetica/nx-astro:application my-site --importExisting
+# Register it
+nx g @geekvetica/nx-astro:application my-site --importExisting --directory=apps/my-site
 
 # Verify it works
 nx dev my-site
 ```
+
+`--importExisting` only checks for an `astro.config.*` file and adds a `project.json`. It does not create a `package.json` or `tsconfig.json`, set `outDir`, or add the project's dependencies to the workspace. To have those handled, use the import generator instead (`nx g @geekvetica/nx-astro:import --source=/path/to/my-astro-site --name=my-site`).
 
 See the [Migration Guide](./migration-guide.md) for detailed instructions.
 
@@ -166,6 +168,8 @@ import node from '@astrojs/node';
 export default defineConfig({
   output: 'server',
   adapter: node({ mode: 'standalone' }),
+  // Keep the outDir of the generated config (relative to the project)
+  outDir: '../../dist/apps/my-app',
 });
 ```
 
@@ -218,7 +222,7 @@ export default defineConfig({
 
 ### How does task inference work?
 
-The plugin automatically detects Astro projects by looking for `astro.config.mjs` files. When found, it creates targets (dev, build, preview, check, test, sync) without manual configuration.
+The plugin automatically detects Astro projects by looking for `astro.config.mjs`, `.js` or `.ts` files. When found, it creates targets (dev, build, preview, check, sync, and test when `vitest` is installed) without manual configuration.
 
 You can view inferred configuration:
 
@@ -255,7 +259,7 @@ Yes! Configure in `nx.json`:
 {
   "plugins": [
     {
-      "plugin": "nx-astro",
+      "plugin": "@geekvetica/nx-astro",
       "options": {
         "devTargetName": "serve",
         "buildTargetName": "compile"
@@ -290,7 +294,7 @@ nx affected --target=build
 nx affected --target=test
 
 # View affected projects
-nx affected:graph
+nx graph --affected
 ```
 
 ---
@@ -399,7 +403,7 @@ These executors benefit from caching:
 - **build** - Caches output files
 - **check** - Caches type checking results
 - **test** - Caches test results
-- **sync** - Caches generated types
+- **sync** - Cached, but with no declared outputs: on a cache hit `.astro/` is not restored. Use `--skip-nx-cache` to force a run
 
 These are not cached (long-running servers):
 
@@ -464,11 +468,10 @@ This runs Astro's type checker which understands `.astro` files.
 # Generate types
 nx run my-app:sync
 
-# Types are generated in:
-# - .astro/types.d.ts
-# - src/env.d.ts
+# Types are generated in .astro/types.d.ts
+# (src/env.d.ts only references them; the generator creates it)
 
-# Now you have autocomplete:
+# Now you have autocomplete (define the collection in src/content.config.ts first):
 import { getCollection } from 'astro:content';
 const posts = await getCollection('blog');
 // posts is fully typed!
@@ -476,7 +479,7 @@ const posts = await getCollection('blog');
 
 ### Do path aliases work?
 
-Yes! Configure in `tsconfig.json`:
+Yes! Configure in the project's `tsconfig.json`. A project's `paths` replace the workspace `paths` instead of merging with them, so list every alias the project needs (the application and import generators copy the workspace aliases that exist when they run):
 
 ```json
 {
@@ -520,7 +523,7 @@ test('renders button', async () => {
 
 ### Does it support E2E testing?
 
-Yes! See the [E2E Testing Guide](./e2e-testing-guide.md) for Playwright/Cypress examples.
+The plugin has no E2E generator or executor. Set up Playwright or Cypress with their own Nx plugins or tooling. The [E2E Testing Guide](./e2e-testing-guide.md) describes this plugin's own test suite.
 
 ### How do I run tests?
 

@@ -21,14 +21,21 @@ The nx-astro plugin is configured in your workspace's `nx.json` file. This confi
 
 ### Basic Setup
 
-After running `nx g @geekvetica/nx-astro:init`, your `nx.json` will include:
+After running `nx g @geekvetica/nx-astro:init`, your `nx.json` will include the plugin with all six target-name options written out:
 
 ```json
 {
   "plugins": [
     {
       "plugin": "@geekvetica/nx-astro",
-      "options": {}
+      "options": {
+        "devTargetName": "dev",
+        "buildTargetName": "build",
+        "previewTargetName": "preview",
+        "checkTargetName": "check",
+        "testTargetName": "test",
+        "syncTargetName": "sync"
+      }
     }
   ]
 }
@@ -86,6 +93,8 @@ If your organization uses different naming conventions:
 }
 ```
 
+The `dependsOn` entries of the inferred targets use the default names (`^build`, `build` and `sync`) whatever names you choose here. If you rename `buildTargetName` or `syncTargetName`, `preview` and `check` still depend on targets called `build` and `sync`, so rename those dependencies yourself in `project.json`.
+
 Now you can run:
 
 ```bash
@@ -111,14 +120,14 @@ The nx-astro plugin uses Nx's `createNodesV2` API to automatically infer tasks f
 
 When the plugin detects an Astro project, it automatically creates these targets:
 
+The options are empty: the executors read everything from `astro.config.*` and from the options you pass. The targets are:
+
 #### Dev Target
 
 ```json
 {
   "executor": "@geekvetica/nx-astro:dev",
-  "options": {
-    "port": 4321
-  },
+  "options": {},
   "cache": false
 }
 ```
@@ -128,23 +137,22 @@ When the plugin detects an Astro project, it automatically creates these targets
 ```json
 {
   "executor": "@geekvetica/nx-astro:build",
-  "options": {
-    "outputPath": "dist/apps/my-app"
-  },
-  "outputs": ["{options.outputPath}"],
+  "options": {},
+  "inputs": ["production", "^production", "{projectRoot}/package.json", { "externalDependencies": ["astro"] }],
+  "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
   "cache": true,
   "dependsOn": ["^build"]
 }
 ```
+
+The `outputs` path matches the `outDir` that the generators put in `astro.config.mjs`. If your config builds somewhere else, set `outputs` in `project.json` or Nx will not cache the build output.
 
 #### Preview Target
 
 ```json
 {
   "executor": "@geekvetica/nx-astro:preview",
-  "options": {
-    "port": 4321
-  },
+  "options": {},
   "cache": false,
   "dependsOn": ["build"]
 }
@@ -155,15 +163,22 @@ When the plugin detects an Astro project, it automatically creates these targets
 ```json
 {
   "executor": "@geekvetica/nx-astro:check",
-  "cache": true
+  "options": {},
+  "inputs": ["default", "^production", { "externalDependencies": ["astro", "typescript"] }],
+  "cache": true,
+  "dependsOn": ["sync"]
 }
 ```
 
 #### Test Target
 
+Only inferred when `vitest` is listed in the project or workspace root `package.json`:
+
 ```json
 {
   "executor": "@geekvetica/nx-astro:test",
+  "options": {},
+  "inputs": ["default", "^production"],
   "cache": true
 }
 ```
@@ -173,10 +188,16 @@ When the plugin detects an Astro project, it automatically creates these targets
 ```json
 {
   "executor": "@geekvetica/nx-astro:sync",
-  "outputs": ["{projectRoot}/.astro"],
+  "options": {},
+  "inputs": ["{projectRoot}/src/content/**/*", { "externalDependencies": ["astro"] }],
+  "outputs": [],
   "cache": true
 }
 ```
+
+Because `outputs` is empty, a cache hit restores nothing: if `.astro/` is missing (for example on a fresh CI checkout with a warm remote cache), the target reports success without generating the types. Run `nx run my-app:sync --skip-nx-cache` to force it. The inputs cover `src/content/` only, so a change to `src/content.config.ts` alone does not invalidate the cache.
+
+The plugin also sets the project root, `sourceRoot` (from `srcDir` in the Astro config, default `src`), `projectType: 'application'` and the tag `astro`.
 
 ### Viewing Inferred Configuration
 
@@ -208,7 +229,7 @@ Configure custom names in `nx.json`:
 {
   "plugins": [
     {
-      "plugin": "nx-astro",
+      "plugin": "@geekvetica/nx-astro",
       "options": {
         "devTargetName": "start",
         "buildTargetName": "bundle",
@@ -240,7 +261,7 @@ You can override inferred targets on a per-project basis using `project.json`:
     "build": {
       "executor": "@geekvetica/nx-astro:build",
       "options": {
-        "outputPath": "dist/production/my-app",
+        "outputPath": "../../dist/production/my-app",
         "site": "https://example.com",
         "base": "/app"
       },
@@ -269,6 +290,8 @@ When you provide explicit configuration in `project.json`, it takes precedence o
 ```
 
 #### Custom Build Output
+
+`outputPath` is passed to Astro as `--outDir` and is resolved against the project folder, not the workspace root. `build/production` below means `apps/my-app/build/production`; use `../../dist/production/my-app` for a folder under the workspace `dist/`. The inferred `outputs` (`{workspaceRoot}/dist/{projectRoot}`) only match the default location, so set `outputs` too when you change the output path.
 
 ```json
 {
@@ -321,8 +344,9 @@ export default defineConfig({
   // Output mode: 'static' (SSG) or 'server' (SSR)
   output: 'static',
 
-  // Build output directory
-  outDir: './dist',
+  // Build output directory, relative to the project. The generators set
+  // '../../dist/apps/my-app' so the output lands in the workspace dist/ folder
+  outDir: '../../dist/apps/my-app',
 
   // Source directory
   srcDir: './src',
@@ -345,6 +369,8 @@ export default defineConfig({
   adapter: node({
     mode: 'standalone',
   }),
+  // Keep the outDir of the generated config (relative to the project)
+  outDir: '../../dist/apps/my-app',
 });
 ```
 
@@ -409,22 +435,26 @@ export default defineConfig({
 
 For blogs and content-heavy sites:
 
-```javascript
-// src/content/config.ts
-import { defineCollection, z } from 'astro:content';
+```typescript
+// src/content.config.ts (Astro 5 and later; required with loaders in Astro 6 and 7)
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const blog = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    pubDate: z.date(),
+    pubDate: z.coerce.date(),
     tags: z.array(z.string()).optional(),
   }),
 });
 
 export const collections = { blog };
 ```
+
+Entries have an `id` (there is no `slug`), and you render them with `render(entry)` from `astro:content`.
 
 After defining collections, run:
 
@@ -533,6 +563,8 @@ In a monorepo, extend the workspace `tsconfig.base.json`:
   }
 }
 ```
+
+`compilerOptions.paths` in a project's `tsconfig.json` replaces the workspace `paths` instead of merging with them. The application and import generators copy the workspace aliases into the project's `paths` when they create it; aliases added to the workspace later are not picked up, so add them to the project's `tsconfig.json` yourself.
 
 ---
 
@@ -663,7 +695,7 @@ In workspace root `tsconfig.base.json`:
 }
 ```
 
-Use in any project:
+Use in any project that lists the alias in its own `paths` (the generators copy the aliases that exist when the project is created; add later ones by hand, as described above):
 
 ```typescript
 import { Button } from '@my-org/shared-ui';
@@ -928,6 +960,7 @@ export default defineConfig({
   output: 'server',
   adapter: node({ mode: 'standalone' }),
   integrations: [react()],
+  outDir: '../../dist/apps/my-app', // keep the generated outDir
   server: {
     port: 3000,
     host: true,
