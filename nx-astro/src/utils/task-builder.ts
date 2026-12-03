@@ -65,7 +65,7 @@ export function buildAstroTasks(
     ],
     outputs: [`{workspaceRoot}/dist/{projectRoot}`],
     cache: true,
-    dependsOn: ['^build'],
+    dependsOn: [`^${options.buildTargetName}`],
   };
 
   // Preview task - serves built application
@@ -73,7 +73,7 @@ export function buildAstroTasks(
     executor: '@geekvetica/nx-astro:preview',
     options: {},
     cache: false,
-    dependsOn: ['build'],
+    dependsOn: [options.buildTargetName],
   };
 
   // Check task - type checking
@@ -88,7 +88,7 @@ export function buildAstroTasks(
       },
     ],
     cache: true,
-    dependsOn: ['sync'],
+    dependsOn: [options.syncTargetName],
   };
 
   // Sync task - generates types for content collections

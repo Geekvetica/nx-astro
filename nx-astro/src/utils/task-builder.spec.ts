@@ -203,6 +203,22 @@ describe('task-builder', () => {
       expect(tasks).toHaveProperty('generate-types');
     });
 
+    it('should depend on the custom build and sync target names', () => {
+      const tasks = buildAstroTasks(
+        mockProjectRoot,
+        {},
+        {
+          ...mockOptions,
+          buildTargetName: 'compile',
+          syncTargetName: 'generate-types',
+        },
+      );
+
+      expect(tasks.compile.dependsOn).toEqual(['^compile']);
+      expect(tasks.preview.dependsOn).toEqual(['compile']);
+      expect(tasks.check.dependsOn).toEqual(['generate-types']);
+    });
+
     it('should configure build inputs correctly', () => {
       const astroConfig: Partial<AstroConfig> = {};
 
