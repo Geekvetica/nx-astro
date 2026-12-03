@@ -70,6 +70,7 @@ nx-astro/
 │
 ├── node_modules/                  # Dependencies (gitignored)
 │
+├── .ai/agentic.config.json        # Agent workflow settings (see DEC-OPS-001)
 ├── .gitignore                     # Git ignore rules
 ├── .prettierrc                    # Prettier configuration
 ├── .prettierignore                # Prettier ignore rules

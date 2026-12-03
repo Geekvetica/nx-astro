@@ -56,4 +56,21 @@ describe('workspace CI configuration', () => {
       expect(line.trim()).toBe('BASE_REF: ${{ github.base_ref }}');
     }
   });
+
+  it('checks formatting with the command from the workflow config', () => {
+    const { validation } = JSON.parse(
+      readFileSync(
+        join(__dirname, '..', '..', '.ai', 'agentic.config.json'),
+        'utf-8',
+      ),
+    ) as { validation: { format: string[] } };
+    const jobs = readBlock(workflow, 'jobs', 0);
+    const lint = jobs && readBlock(jobs, 'lint', 2);
+    const commands = lint
+      ?.match(/^ +run: .+$/gm)
+      ?.map((line) => line.replace(/^ +run: /, ''));
+
+    expect(validation.format).toHaveLength(1);
+    expect(commands).toEqual(expect.arrayContaining(validation.format));
+  });
 });

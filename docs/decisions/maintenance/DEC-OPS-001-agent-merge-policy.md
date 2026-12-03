@@ -1,0 +1,29 @@
+---
+status: accepted
+date: 2026-12-03
+area: agent-workflow
+covers: ['.ai/**']
+---
+
+# DEC-OPS-001
+
+**Agents may merge low- and medium-risk pull requests**
+
+Supersedes: -
+
+## Context
+
+Without a config, the workflow defaults let agents merge low-risk pull requests only. Alternatives: the owner merges everything; low risk only; medium risk in `shadow` mode, which records what it would have merged; medium risk in `live` mode.
+
+## Decision
+
+- Agents merge low-risk pull requests after a `ready-to-merge` verdict, and medium-risk ones after a Codex pass on the same commit as well (`mediumMode: live`).
+- The owner merges high-risk pull requests and changes to the merge, review or docs settings or to agent instruction files.
+- The external review sends diffs and repository content to OpenAI. The owner approved this.
+- Pull request CI may run narrower forms of the configured checks (`nx affected`, `nx build nx-astro`); `pnpm format:check` is a narrower form for local use. These are accepted differences, not contradictions.
+
+## Consequences
+
+- Fewer stops during multi-issue work; a wrong verdict can reach `main`, so reverts must stay easy.
+- `main` has no required checks on GitHub. Revisit when protection is turned on, or after a bad agent merge.
+- Browser QA is not configured; browser-visible pull requests wait for it (#255).
