@@ -1,5 +1,9 @@
-import { Tree, offsetFromRoot, joinPathFragments } from '@nx/devkit';
+import { Tree, offsetFromRoot, joinPathFragments, readJson } from '@nx/devkit';
 import { getRootTsconfigToExtend } from '../../application/utils/update-root-tsconfig';
+import {
+  getWorkspaceAliasesForProject,
+  rebasePath,
+} from '../../application/utils/workspace-aliases';
 
 /**
  * Creates hybrid TypeScript configuration for imported Astro projects.
@@ -20,6 +24,11 @@ import { getRootTsconfigToExtend } from '../../application/utils/update-root-tsc
  * ├── tsconfig.base.json   (extends workspace, adds JSX settings)
  * └── tsconfig.json         (extends local base, adds Astro specifics)
  * ```
+ *
+ * The project's tsconfig.json declares `paths`, which replaces the inherited
+ * workspace aliases. To keep them usable, the workspace aliases are copied
+ * into it (rebased to the project directory) together with the aliases of the
+ * imported project, which win over workspace aliases of the same name.
  *
  * @param tree - Nx virtual file system
  * @param projectRoot - Root directory of the project being imported
@@ -57,16 +66,57 @@ export function createHybridTsconfig(tree: Tree, projectRoot: string): void {
 
   // Create tsconfig.json (extends local base, adds Astro-specific settings)
   const configPath = joinPathFragments(projectRoot, 'tsconfig.json');
+  const { '@/*': _workspaceAppAlias, ...workspaceAliases } =
+    getWorkspaceAliasesForProject(tree, projectRoot);
+  const paths = { ...workspaceAliases, ...readOwnAliases(tree, configPath) };
   const config = {
     extends: './tsconfig.base.json',
     include: ['.astro/types.d.ts', '**/*'],
     exclude: ['dist'],
     compilerOptions: {
       baseUrl: '.',
-      paths: {
-        '@/*': ['./src/*'],
-      },
+      paths: { '@/*': ['./src/*'], ...paths },
     },
   };
   tree.write(configPath, JSON.stringify(config, null, 2) + '\n');
+}
+
+/**
+ * Reads the aliases the imported project already declares, relative to the
+ * new tsconfig.json (which uses the project directory as `baseUrl`).
+ */
+function readOwnAliases(
+  tree: Tree,
+  configPath: string,
+): Record<string, string[]> {
+  if (!tree.isFile(configPath)) {
+    return {};
+  }
+
+  try {
+    const { compilerOptions } = readJson<{
+      compilerOptions?: { baseUrl?: unknown; paths?: Record<string, unknown> };
+    }>(tree, configPath);
+    const baseUrl =
+      typeof compilerOptions?.baseUrl === 'string'
+        ? compilerOptions.baseUrl
+        : '.';
+
+    const aliases: Record<string, string[]> = {};
+    for (const [alias, targets] of Object.entries(
+      compilerOptions?.paths ?? {},
+    )) {
+      const valid = Array.isArray(targets)
+        ? targets.filter((t): t is string => typeof t === 'string')
+        : [];
+      if (valid.length > 0) {
+        aliases[alias] = valid.map((target) =>
+          rebasePath(baseUrl, target, '.'),
+        );
+      }
+    }
+    return aliases;
+  } catch {
+    return {};
+  }
 }
