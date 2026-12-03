@@ -121,6 +121,38 @@ import { real } from '@my/real';
       expect(specifiers(source)).toEqual(['@my/real']);
     });
 
+    it('should handle regex literals inside template substitutions', () => {
+      const source = `---
+const s = \`\${x.replace(/"/g, '&quot;')}\`;
+const m = await import('@my/lazy');
+---`;
+      expect(specifiers(source)).toEqual(['@my/lazy']);
+    });
+
+    it('should treat a slash after return as a regex', () => {
+      const source = `---
+function f(v) { return /\`/.test(v); }
+import { real } from '@my/real';
+---`;
+      expect(specifiers(source)).toEqual(['@my/real']);
+    });
+
+    it('should recover from an unterminated template literal', () => {
+      const source = `---
+const a = (b) /\`/ c;
+import { real } from '@my/real';
+---`;
+      expect(specifiers(source)).toEqual(['@my/real']);
+    });
+
+    it('should support unicode identifiers', () => {
+      const source = `---
+import Żaba from '@my/x';
+import { Ünï as ñ } from '@my/y';
+---`;
+      expect(specifiers(source)).toEqual(['@my/x', '@my/y']);
+    });
+
     it('should not match identifiers that merely contain import', () => {
       const source = `---
 const myimport = 1;
@@ -195,9 +227,38 @@ import { real } from '@my/real';
 ---
 <pre><code>import { a } from '@my/text';</code></pre>
 <p>import { b } from '@my/paragraph'</p>
-<Code code={\`<script>import '@my/example';</script>\`} />
-<p>{"<script>import '@my/string';</script>"}</p>`;
+<p>&lt;script&gt;import '@my/escaped';&lt;/script&gt;</p>`;
       expect(specifiers(source)).toEqual([]);
+    });
+
+    it('should ignore scripts inside JavaScript comments in expressions', () => {
+      const source = `{/* <script>import '@my/commented';</script> */}\n<script>import '@my/real';</script>`;
+      expect(specifiers(source)).toEqual(['@my/real']);
+    });
+
+    it('should find scripts inside markup expressions', () => {
+      const source = `{show && <script>import { open } from '@my/modal';</script>}`;
+      expect(specifiers(source)).toEqual(['@my/modal']);
+    });
+
+    it('should find scripts after apostrophes in expressions and text', () => {
+      const source = `<p>{isNew && <b>Don't miss it</b>} - it's free</p>\n<script>import '@my/after';</script>`;
+      expect(specifiers(source)).toEqual(['@my/after']);
+    });
+
+    it('should find scripts after an unbalanced brace in a comment', () => {
+      const source = `{/* TODO: handle { */}\n<script>import '@my/after';</script>`;
+      expect(specifiers(source)).toEqual(['@my/after']);
+    });
+
+    it('should resynchronise after an unterminated html comment', () => {
+      const source = `<!-- oops\n<script>import '@my/after';</script>`;
+      expect(specifiers(source)).toEqual(['@my/after']);
+    });
+
+    it('should resynchronise after odd quotes in a tag', () => {
+      const source = `<script data-x="it's>import '@my/odd';</script>\n<script>import '@my/next';</script>`;
+      expect(specifiers(source)).toContain('@my/next');
     });
 
     it('should combine frontmatter and script imports', () => {
@@ -206,12 +267,6 @@ import A from '@my/a';
 ---
 <script>import B from '@my/b';</script>`;
       expect(specifiers(source)).toEqual(['@my/a', '@my/b']);
-    });
-
-    it('should find scripts after expressions that contain apostrophes', () => {
-      const source = `<p>{cond && <b>don't</b>}</p>
-<script>import '@my/after';</script>`;
-      expect(specifiers(source)).toEqual(['@my/after']);
     });
   });
 });

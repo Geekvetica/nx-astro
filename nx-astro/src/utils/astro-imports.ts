@@ -51,21 +51,34 @@ function splitFrontmatter(source: string): {
 // Markup: locate processed <script> blocks
 // ---------------------------------------------------------------------------
 
+/**
+ * Finds every processed `<script>` body in the markup. Markup expressions are
+ * deliberately not parsed: a script inside `{cond && <script>...</script>}` is
+ * found like any other, and text that merely looks like a script (for example
+ * in a template string) yields an extra edge at worst, which is harmless.
+ * A missed script would drop a real dependency, so all scanning here
+ * resynchronises instead of giving up when it meets something odd.
+ */
 function findProcessedScripts(markup: string): string[] {
   const bodies: string[] = [];
   let i = 0;
   while (i < markup.length) {
-    const char = markup[i];
     if (markup.startsWith('<!--', i)) {
-      i = skipPast(markup, '-->', i + 4);
-    } else if (char === '{') {
-      i = skipMarkupExpression(markup, i + 1);
+      const end = markup.indexOf('-->', i + 4);
+      i = end === -1 ? i + 4 : end + 3;
+    } else if (
+      markup[i] === '{' &&
+      /^\{\s*\/\*/.test(markup.slice(i, i + 40))
+    ) {
+      const end = markup.indexOf('*/', i);
+      i = end === -1 ? i + 1 : end + 2;
     } else if (/^<style[\s>]/i.test(markup.slice(i, i + 7))) {
-      i = skipPast(markup, '</style', i + 6);
+      const end = markup.search(/<\/style/i);
+      i = end <= i ? i + 6 : end + 7;
     } else if (/^<script[\s/>]/i.test(markup.slice(i, i + 8))) {
-      const tagEnd = skipTag(markup, i + 7);
+      const tagEnd = findTagEnd(markup, i + 7);
       const attributes = markup.slice(i + 7, tagEnd);
-      if (attributes.endsWith('/>') || !markup.startsWith('>', tagEnd - 1)) {
+      if (attributes.endsWith('/>')) {
         i = tagEnd;
         continue;
       }
@@ -91,57 +104,28 @@ function isProcessedScript(attributes: string): boolean {
   return !type || type[2].toLowerCase() === 'module';
 }
 
-function skipPast(text: string, marker: string, from: number): number {
-  const at = text.indexOf(marker, from);
-  return at === -1 ? text.length : at + marker.length;
-}
-
-/** Skips from inside an opening tag to just after its closing `>`. */
-function skipTag(markup: string, from: number): number {
+/**
+ * Returns the index just after the `>` that closes an opening tag. A quote
+ * only hides a `>` when it is closed before the tag could end anyway, so an
+ * odd quote cannot swallow the scripts that follow.
+ */
+function findTagEnd(markup: string, from: number): number {
   let i = from;
   while (i < markup.length) {
     const char = markup[i];
     if (char === '"' || char === "'") {
-      const end = markup.indexOf(char, i + 1);
-      i = end === -1 ? markup.length : end + 1;
-    } else if (char === '{') {
-      i = skipMarkupExpression(markup, i + 1);
+      const close = markup.indexOf(char, i + 1);
+      const limit = markup.indexOf('</script', i);
+      if (close !== -1 && (limit === -1 || close < limit)) {
+        i = close + 1;
+        continue;
+      }
     } else if (char === '>') {
       return i + 1;
-    } else {
-      i++;
     }
+    i++;
   }
-  return i;
-}
-
-/**
- * Skips a `{ ... }` expression in markup, starting just after the `{`.
- * A quote only starts a string when it is closed on the same line, so that an
- * apostrophe in nested markup text cannot swallow the rest of the file.
- */
-function skipMarkupExpression(markup: string, from: number): number {
-  let depth = 1;
-  let i = from;
-  while (i < markup.length && depth > 0) {
-    const char = markup[i];
-    if (char === '`') {
-      i = skipTemplate(markup, i);
-    } else if ((char === '"' || char === "'") && closesOnSameLine(markup, i)) {
-      i = skipLineString(markup, i);
-    } else {
-      if (char === '{') depth++;
-      if (char === '}') depth--;
-      i++;
-    }
-  }
-  return i;
-}
-
-function closesOnSameLine(text: string, quoteAt: number): boolean {
-  const lineEnd = text.indexOf('\n', quoteAt);
-  const close = text.indexOf(text[quoteAt], quoteAt + 1);
-  return close !== -1 && (lineEnd === -1 || close < lineEnd);
+  return markup.length;
 }
 
 function skipLineString(text: string, from: number): number {
@@ -161,27 +145,53 @@ function skipLineString(text: string, from: number): number {
 
 const REGEX_PRECEDERS = '(,=:[!&|?{};+-*%<>~^';
 
+/** Keywords after which a `/` starts a regex literal rather than a division. */
+const REGEX_KEYWORDS = new Set([
+  'return',
+  'typeof',
+  'instanceof',
+  'in',
+  'of',
+  'case',
+  'do',
+  'else',
+  'void',
+  'delete',
+  'new',
+  'throw',
+  'yield',
+  'await',
+]);
+
+// Any non-ASCII character counts as an identifier character, which covers
+// unicode identifiers without a full ID_Start/ID_Continue check.
 function isIdentifierStart(char: string): boolean {
-  return /[A-Za-z_$]/.test(char);
+  return /[A-Za-z_$]/.test(char) || char > '\x7f';
 }
 
 function isIdentifierPart(char: string): boolean {
-  return /[A-Za-z0-9_$]/.test(char);
+  return /[A-Za-z0-9_$]/.test(char) || char > '\x7f';
+}
+
+function startsRegex(previous: string, previousWord: string): boolean {
+  return (
+    previous === '' ||
+    REGEX_PRECEDERS.includes(previous) ||
+    (previous === 'a' && REGEX_KEYWORDS.has(previousWord))
+  );
 }
 
 function scanScript(code: string): AstroImport[] {
   const imports: AstroImport[] = [];
   let previous = '';
+  let previousWord = '';
   let i = 0;
 
   while (i < code.length) {
     const char = code[i];
 
     if (char === '/' && code[i + 1] !== '/' && code[i + 1] !== '*') {
-      i =
-        previous === '' || REGEX_PRECEDERS.includes(previous)
-          ? skipRegex(code, i)
-          : i + 1;
+      i = startsRegex(previous, previousWord) ? skipRegex(code, i) : i + 1;
       previous = '/';
       continue;
     }
@@ -199,6 +209,7 @@ function scanScript(code: string): AstroImport[] {
       const word = code.slice(i, end);
       const isMemberAccess = previous === '.';
       previous = 'a';
+      previousWord = word;
       i = end;
       if (isMemberAccess) continue;
       if (word === 'import') {
@@ -226,13 +237,17 @@ function skipNonCode(code: string, from: number): number {
     return end === -1 ? code.length : end;
   }
   if (char === '/' && code[from + 1] === '*') {
-    return skipPast(code, '*/', from + 2);
+    const end = code.indexOf('*/', from + 2);
+    // An unterminated comment is not trusted to swallow the rest of the file
+    return end === -1 ? from : end + 2;
   }
   if (char === '"' || char === "'") {
     return skipLineString(code, from);
   }
   if (char === '`') {
-    return skipTemplate(code, from);
+    const end = skipTemplate(code, from);
+    // An unterminated template is not trusted to swallow the rest of the file
+    return end === -1 ? from : end;
   }
   return from;
 }
@@ -251,20 +266,38 @@ function skipTemplate(code: string, from: number): number {
       i++;
     }
   }
-  return code.length;
+  return -1;
 }
 
 function skipBalancedBraces(code: string, from: number): number {
   let depth = 1;
+  let previous = '';
+  let previousWord = '';
   let i = from;
   while (i < code.length && depth > 0) {
+    const char = code[i];
+    if (char === '/' && code[i + 1] !== '/' && code[i + 1] !== '*') {
+      i = startsRegex(previous, previousWord) ? skipRegex(code, i) : i + 1;
+      previous = '/';
+      continue;
+    }
     const next = skipNonCode(code, i);
     if (next !== i) {
       i = next;
+      previous = '"';
       continue;
     }
-    if (code[i] === '{') depth++;
-    if (code[i] === '}') depth--;
+    if (isIdentifierStart(char)) {
+      let end = i + 1;
+      while (end < code.length && isIdentifierPart(code[end])) end++;
+      previous = 'a';
+      previousWord = code.slice(i, end);
+      i = end;
+      continue;
+    }
+    if (char === '{') depth++;
+    if (char === '}') depth--;
+    if (!/\s/.test(char)) previous = char;
     i++;
   }
   return i;
