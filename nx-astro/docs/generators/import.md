@@ -553,11 +553,11 @@ Don't import everything at once:
 
 ## Related Documentation
 
-- [Application Generator](./application.md) - Create new Astro applications
-- [Component Generator](./component.md) - Generate Astro components
-- [Build Executor](../executors/build.md) - Build configuration
-- [Dev Executor](../executors/dev.md) - Development server
-- [Migration Guide](../migration-guide.md) - Complete migration guide
+- [Application Generator](../../../docs/generators.md) - Create new Astro applications
+- [Component Generator](../../../docs/generators.md) - Generate Astro components
+- [Build Executor](../../../docs/executors.md) - Build configuration
+- [Dev Executor](../../../docs/executors.md) - Development server
+- [Migration Guide](../../../docs/migration-guide.md) - Complete migration guide
 
 ## FAQ
 
@@ -589,7 +589,7 @@ Treat it like any other project in your workspace. Make changes, commit them, an
 
 Need help with the import generator?
 
-- Check the [Troubleshooting Guide](../troubleshooting.md)
+- Check the [Troubleshooting Guide](../../../docs/troubleshooting.md)
 - Review [GitHub Issues](https://github.com/geekvetica/nx-astro/issues)
 - Join the [Nx Community Discord](https://discord.gg/nx)
 - Ask in [GitHub Discussions](https://github.com/geekvetica/nx-astro/discussions)
