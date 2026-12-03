@@ -14,6 +14,10 @@ import {
   getRootTsconfigToExtend,
   updateRootTsconfig,
 } from './utils/update-root-tsconfig';
+import {
+  getWorkspaceAliasesForProject,
+  renderProjectPaths,
+} from './utils/workspace-aliases';
 import { createProjectConfig } from '../import/utils/create-project-config';
 import { NormalizedImportOptions } from '../import/utils/normalize-options';
 
@@ -145,6 +149,7 @@ function getTemplateSubstitutions(
     projectRoot,
     offsetFromRoot: offsetFromRoot(projectRoot),
     rootTsconfig: getRootTsconfigToExtend(tree),
+    paths: renderProjectPaths(getWorkspaceAliasesForProject(tree, projectRoot)),
     className: projectName
       .split('-')
       .map((part) => part.charAt(0).toUpperCase() + part.slice(1))

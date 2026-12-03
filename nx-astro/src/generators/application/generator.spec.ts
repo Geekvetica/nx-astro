@@ -672,4 +672,88 @@ describe('application generator', () => {
     );
     expect(tree.exists('tsconfig.base.json')).toBe(false);
   });
+
+  describe('workspace path aliases', () => {
+    const appPaths = () =>
+      readJson(tree, 'apps/my-app/tsconfig.json').compilerOptions.paths;
+
+    it('should only define @/* when the workspace has no aliases', async () => {
+      await applicationGenerator(tree, { name: 'my-app', skipFormat: true });
+
+      expect(appPaths()).toEqual({ '@/*': ['./src/*'] });
+    });
+
+    it('should copy workspace aliases into the app tsconfig, rebased to the app directory', async () => {
+      tree.write(
+        'tsconfig.base.json',
+        JSON.stringify({
+          compilerOptions: {
+            paths: {
+              '@my/ui': ['libs/ui/src/index.ts'],
+              '@my/utils/*': ['./libs/utils/src/*'],
+            },
+          },
+        }),
+      );
+
+      await applicationGenerator(tree, { name: 'my-app' });
+
+      expect(appPaths()).toEqual({
+        '@my/ui': ['../../libs/ui/src/index.ts'],
+        '@my/utils/*': ['../../libs/utils/src/*'],
+        '@/*': ['./src/*'],
+      });
+    });
+
+    it('should respect the root baseUrl and a custom app directory', async () => {
+      tree.write(
+        'tsconfig.base.json',
+        JSON.stringify({
+          compilerOptions: {
+            baseUrl: '.',
+            paths: { '@my/ui': ['libs/ui/src/index.ts'] },
+          },
+        }),
+      );
+
+      await applicationGenerator(tree, {
+        name: 'my-app',
+        directory: 'apps/web/my-app',
+      });
+
+      expect(
+        readJson(tree, 'apps/web/my-app/tsconfig.json').compilerOptions.paths,
+      ).toEqual({
+        '@my/ui': ['../../../libs/ui/src/index.ts'],
+        '@/*': ['./src/*'],
+      });
+    });
+
+    it('should let the @/* alias of the app win over the workspace one', async () => {
+      tree.write(
+        'tsconfig.base.json',
+        JSON.stringify({
+          compilerOptions: { paths: { '@/*': ['libs/other/src/*'] } },
+        }),
+      );
+
+      await applicationGenerator(tree, { name: 'my-app' });
+
+      expect(appPaths()).toEqual({ '@/*': ['./src/*'] });
+    });
+
+    it('should copy aliases from the root tsconfig.json when it is extended directly', async () => {
+      tree.delete('tsconfig.base.json');
+      tree.write(
+        'tsconfig.json',
+        JSON.stringify({
+          compilerOptions: { paths: { '@my/ui': ['libs/ui/src/index.ts'] } },
+        }),
+      );
+
+      await applicationGenerator(tree, { name: 'my-app' });
+
+      expect(appPaths()['@my/ui']).toEqual(['../../libs/ui/src/index.ts']);
+    });
+  });
 });
