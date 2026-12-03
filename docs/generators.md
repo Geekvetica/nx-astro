@@ -4,11 +4,14 @@ Generators in the nx-astro plugin help you create and configure Astro projects a
 
 ## Overview
 
-The nx-astro plugin provides three generators:
+The nx-astro plugin provides four generators:
 
 - **init** - Initialize the plugin in your workspace
-- **application** - Create or import an Astro application
+- **application** - Create an Astro application, or register one that is already in the workspace
 - **component** - Generate an Astro component
+- **import** - Copy an existing Astro project into the workspace
+
+There are no `library` or `configuration` generators. To share code between apps, create a library with an Nx library generator such as `@nx/js:library` (see [Sharing Code Between Apps](#sharing-code-between-apps)).
 
 ## Init Generator
 
@@ -26,9 +29,10 @@ nx g @geekvetica/nx-astro:init
 
 ### Options
 
-| Option            | Type      | Default | Description                                    |
-| ----------------- | --------- | ------- | ---------------------------------------------- |
-| `skipPackageJson` | `boolean` | `false` | Skip adding Astro dependencies to package.json |
+| Option            | Type      | Default  | Description                                                     |
+| ----------------- | --------- | -------- | --------------------------------------------------------------- |
+| `skipPackageJson` | `boolean` | `false`  | Skip adding Astro dependencies to package.json                  |
+| `astroVersion`    | `string`  | `latest` | Major Astro version to install: `5`, `6`, `7` or `latest` (7.x) |
 
 ### What Gets Generated
 
@@ -44,6 +48,9 @@ The init generator:
 # Standard initialization
 nx g @geekvetica/nx-astro:init
 
+# Install a specific Astro major version
+nx g @geekvetica/nx-astro:init --astroVersion=6
+
 # Skip package.json updates (if dependencies already installed)
 nx g @geekvetica/nx-astro:init --skipPackageJson
 ```
@@ -58,15 +65,17 @@ nx g @geekvetica/nx-astro:init --skipPackageJson
 
 ## Application Generator
 
-The application generator creates a new Astro application or imports an existing one into your Nx workspace.
+The application generator creates a new Astro application, or registers an Astro project that is already in the workspace.
 
 ### Purpose
 
 Use this generator to:
 
-- Create a new Astro application from scratch using a template
-- Import an existing Astro project into your Nx monorepo
-- Set up project configuration with automatically inferred tasks
+- Create a new Astro application from the `minimal` template
+- Register an Astro project that already sits in a workspace folder (`--importExisting`)
+- Set up project configuration with the standard targets
+
+To copy a project from outside the workspace, use the [import generator](#import-generator).
 
 ### Usage
 
@@ -74,50 +83,25 @@ Use this generator to:
 # Create a new application
 nx g @geekvetica/nx-astro:application my-app
 
-# Import an existing project
+# Register an existing project that is already in apps/my-app
 nx g @geekvetica/nx-astro:application my-app --importExisting
 ```
 
 ### Options
 
-| Option           | Type      | Default     | Description                                                                                                       |
-| ---------------- | --------- | ----------- | ----------------------------------------------------------------------------------------------------------------- |
-| `name`           | `string`  | -           | **Required.** Application name (must start with a letter and contain only alphanumeric characters and hyphens)    |
-| `directory`      | `string`  | -           | Directory where the application will be placed (e.g., 'apps/my-app'). If not provided, uses workspace conventions |
-| `tags`           | `string`  | -           | Tags to add to the project (comma-separated, e.g., 'frontend,astro,public')                                       |
-| `importExisting` | `boolean` | `false`     | Import an existing Astro project into the workspace                                                               |
-| `template`       | `string`  | `"minimal"` | Starter template to use: `minimal`, `blog`, or `portfolio`                                                        |
-| `skipFormat`     | `boolean` | `false`     | Skip formatting files after generation                                                                            |
+| Option           | Type      | Default     | Description                                                                                                    |
+| ---------------- | --------- | ----------- | -------------------------------------------------------------------------------------------------------------- |
+| `name`           | `string`  | -           | **Required.** Application name (must start with a letter and contain only alphanumeric characters and hyphens) |
+| `directory`      | `string`  | -           | Directory of the application itself (e.g., 'apps/my-app'). If not provided, uses `apps/<name>`                 |
+| `tags`           | `string`  | -           | Tags to add to the project (comma-separated, e.g., 'frontend,astro,public')                                    |
+| `importExisting` | `boolean` | `false`     | Register an Astro project that already exists at the project directory (it needs an `astro.config.*` file)     |
+| `template`       | `string`  | `"minimal"` | Starter template. Only `minimal` is accepted                                                                   |
+| `skipFormat`     | `boolean` | `false`     | Skip formatting files after generation                                                                         |
+| `astroVersion`   | `string`  | `"latest"`  | Deprecated. Has no effect; use `astroVersion` on the `init` generator                                          |
 
 ### Templates
 
-The generator provides three starter templates:
-
-#### Minimal Template
-
-A basic starter with essential files:
-
-- Basic homepage
-- Minimal configuration
-- Ready for customization
-
-#### Blog Template
-
-A blog-ready starter with:
-
-- Content collections for blog posts
-- Layout components
-- Example blog posts
-- RSS feed setup
-
-#### Portfolio Template
-
-A portfolio starter with:
-
-- Project showcase layout
-- About page
-- Responsive design
-- Image optimization examples
+There is one template, `minimal`: a basic homepage, a layout, a welcome component and a minimal configuration. The `blog` and `portfolio` templates do not exist. For a blog or portfolio, build on the generated app with Astro's content collections and pages.
 
 ### Generated Files
 
@@ -128,55 +112,30 @@ apps/my-app/
 ├── src/
 │   ├── pages/
 │   │   └── index.astro          # Homepage
-│   ├── components/               # Component directory
-│   └── layouts/                  # Layout directory
+│   ├── components/
+│   │   └── Welcome.astro
+│   ├── layouts/
+│   │   └── Layout.astro
+│   └── env.d.ts
 ├── public/                       # Static assets
 │   └── favicon.svg
-├── astro.config.mjs              # Astro configuration
-├── tsconfig.json                 # TypeScript configuration
-├── package.json                  # Project dependencies (if standalone)
-├── .gitignore                    # Git ignore rules
-└── README.md                     # Project documentation
-```
-
-The **blog** template includes additional files:
-
-```
-apps/my-app/
-└── src/
-    ├── content/
-    │   ├── config.ts             # Content collections schema
-    │   └── blog/                 # Blog posts
-    ├── components/
-    │   └── BlogPost.astro        # Blog post component
-    └── pages/
-        ├── blog/
-        │   └── [...slug].astro   # Dynamic blog routes
-        └── rss.xml.ts            # RSS feed
-```
-
-The **portfolio** template includes:
-
-```
-apps/my-app/
-└── src/
-    ├── pages/
-    │   ├── index.astro           # Homepage with projects
-    │   ├── about.astro           # About page
-    │   └── projects/
-    │       └── [slug].astro      # Project detail pages
-    └── components/
-        ├── ProjectCard.astro     # Project card component
-        └── Hero.astro            # Hero component
+├── astro.config.mjs              # Astro configuration (static output)
+├── tsconfig.base.json            # Extends the workspace base config
+├── tsconfig.json                 # Astro TypeScript configuration
+├── package.json
+├── project.json                  # Nx targets
+└── .gitignore
 ```
 
 ### Workspace TypeScript Configuration
 
 The generated project extends the root `tsconfig.base.json`. If the workspace has none, the generator creates it, unless a root `tsconfig.json` already holds the workspace options; then the project extends that file.
 
+The generator also copies the workspace's path aliases into the app's own `tsconfig.json` `paths` at generation time. The app's `paths` replaces the workspace's `paths`, so an alias for a library created later must be added to the app's `tsconfig.json` by hand.
+
 ### Project Configuration
 
-The generator automatically configures the project in `project.json` or workspace configuration with inferred tasks:
+The generator writes a `project.json` with the standard targets:
 
 ```json
 {
@@ -187,13 +146,13 @@ The generator automatically configures the project in `project.json` or workspac
 }
 ```
 
-Tasks are automatically inferred by the plugin when it detects `astro.config.mjs`:
+(trimmed; the file also lists the targets below). The plugin infers the same targets when it detects `astro.config.mjs`, plus `test` when Vitest is installed:
 
 - `dev` - Development server
 - `build` - Production build
 - `preview` - Preview built site
 - `check` - Type checking
-- `sync` - Generate types for content collections
+- `sync` - Generate types for content collections (run it with `nx run my-app:sync`)
 
 ### Usage Examples
 
@@ -203,25 +162,14 @@ Tasks are automatically inferred by the plugin when it detects `astro.config.mjs
 # Creates a minimal Astro app in apps/my-app
 nx g @geekvetica/nx-astro:application my-app
 
-# Same as above (minimal is default)
+# Same as above (minimal is the default and only template)
 nx g @geekvetica/nx-astro:application my-app --template=minimal
 ```
 
-#### Create a Blog
+#### Add Tags
 
 ```bash
-# Creates a blog application with content collections
-nx g @geekvetica/nx-astro:application my-blog --template=blog
-
-# Add tags for organization
-nx g @geekvetica/nx-astro:application my-blog --template=blog --tags="frontend,blog,content"
-```
-
-#### Create a Portfolio
-
-```bash
-# Creates a portfolio application
-nx g @geekvetica/nx-astro:application portfolio --template=portfolio --tags="frontend,marketing"
+nx g @geekvetica/nx-astro:application my-blog --tags="frontend,blog,content"
 ```
 
 #### Custom Directory Structure
@@ -236,11 +184,11 @@ nx g @geekvetica/nx-astro:application marketing-site --directory=apps/websites/m
 #### Import Existing Project
 
 ```bash
-# Import an existing Astro project
+# Register an Astro project that already sits in apps/legacy-site
 nx g @geekvetica/nx-astro:application legacy-site --importExisting
 
-# The generator will prompt you for the existing project location
-# or copy files from the current directory if the project is already in place
+# The generator does not copy files. It checks that an astro.config file
+# exists in the project directory and registers the project.
 ```
 
 ### After Generation
@@ -260,8 +208,8 @@ nx preview my-app
 # Run type checking
 nx check my-app
 
-# Generate types for content collections (if using blog template)
-nx sync my-app
+# Generate types for content collections
+nx run my-app:sync
 ```
 
 ### Tips and Best Practices
@@ -271,24 +219,18 @@ nx sync my-app
    - Add meaningful tags to help organize large monorepos
    - Example: `--tags="frontend,public-facing,marketing"`
 
-2. **Choose the Right Template**
-
-   - Start with `minimal` for maximum flexibility
-   - Use `blog` if you're building a content-heavy site
-   - Use `portfolio` for project showcases
-
-3. **Directory Structure**
+2. **Directory Structure**
 
    - Keep related apps together using the `directory` option
    - Follow a consistent naming convention across your monorepo
 
-4. **Importing Existing Projects**
+3. **Importing Existing Projects**
 
-   - Ensure your existing project has an `astro.config.mjs` file
-   - Back up your project before importing
+   - Ensure your existing project has an `astro.config.*` file
+   - To copy a project from outside the workspace, use the import generator
    - Review generated configuration after import
 
-5. **Monorepo Benefits**
+4. **Monorepo Benefits**
    - Share components across multiple Astro apps
    - Use Nx caching for faster builds
    - Leverage dependency graph for impact analysis
@@ -333,20 +275,18 @@ The generator creates a single `.astro` file with a basic component structure:
 
 ```astro
 ---
-// Component props interface
-interface Props {
+export interface Props {
   // Add your props here
 }
-
-const {} = Astro.props;
 ---
 
 <div>
-  <!-- Component content -->
+  <!-- Add your component content here -->
+  <h2>Button Component</h2>
 </div>
 
 <style>
-  /* Component styles */
+  /* Add your styles here */
 </style>
 ```
 
@@ -381,19 +321,18 @@ Creates `src/components/Hero.astro`:
 
 ```astro
 ---
-interface Props {
+export interface Props {
   // Add your props here
 }
-
-const {} = Astro.props;
 ---
 
 <div>
-  <!-- Component content -->
+  <!-- Add your component content here -->
+  <h2>Hero Component</h2>
 </div>
 
 <style>
-  /* Component styles */
+  /* Add your styles here */
 </style>
 ```
 
@@ -556,6 +495,57 @@ nx g @geekvetica/nx-astro:component Header --project=blog
 # (Consider using @nx/js:library for shared components)
 ```
 
+### Sharing Code Between Apps
+
+The plugin has no library generator. Create a library with an Nx library generator such as `@nx/js:library`, export your `.astro` components from its entry point, and import them through a path alias.
+
+- The plugin finds imports in `.astro` files (frontmatter and processed scripts, not `is:inline`), so a library imported only from `.astro` files is in the Nx graph and `nx affected` works. No `implicitDependencies` entry is needed for that.
+- The application generator copies the workspace's path aliases into the app's `tsconfig.json` when it generates the app. The app's `paths` replaces the workspace's `paths`, so an alias for a library created later must be added to the app's `tsconfig.json` by hand:
+
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "@my-org/shared-ui": ["../../libs/shared-ui/src/index.ts"]
+    }
+  }
+}
+```
+
+---
+
+## Import Generator
+
+The import generator copies an existing Astro project from a path outside (or inside) the workspace into a workspace directory and registers it as an Nx project.
+
+### Usage
+
+```bash
+nx g @geekvetica/nx-astro:import --source=../my-astro-app --name=my-app --directory=apps/my-app
+```
+
+### Options
+
+| Option        | Type      | Default                    | Description                                           |
+| ------------- | --------- | -------------------------- | ----------------------------------------------------- |
+| `source`      | `string`  | -                          | **Required.** Path to the existing Astro project      |
+| `name`        | `string`  | source folder name         | Project name in the workspace                         |
+| `directory`   | `string`  | `apps/<name>`              | Destination directory, relative to the workspace root |
+| `tags`        | `string`  | -                          | Comma-separated tags                                  |
+| `importPath`  | `string`  | `@<workspace-name>/<name>` | TypeScript path alias added to `tsconfig.base.json`   |
+| `skipInstall` | `boolean` | `false`                    | Do not install dependencies after the import          |
+| `skipFormat`  | `boolean` | `false`                    | Skip formatting files after generation                |
+
+### What it does
+
+- Validates the source and copies the project files
+- Sets `outDir` in `astro.config.*` so builds go to `dist/<project root>`
+- Creates the hybrid `tsconfig.base.json` / `tsconfig.json` pair and a minimal `package.json`
+- Adds the source project's dependencies to the workspace root `package.json`
+- Creates `project.json` with `dev`, `build`, `preview`, `check` and `sync` targets
+- Adds the path alias to `tsconfig.base.json` and a reference to the root `tsconfig.json`
+
 ---
 
 ## Common Workflows
@@ -567,7 +557,7 @@ nx g @geekvetica/nx-astro:component Header --project=blog
 nx g @geekvetica/nx-astro:init
 
 # 2. Create your application
-nx g @geekvetica/nx-astro:application my-app --template=minimal
+nx g @geekvetica/nx-astro:application my-app
 
 # 3. Start development
 nx dev my-app
@@ -576,15 +566,15 @@ nx dev my-app
 ### Setting Up a Blog
 
 ```bash
-# 1. Create blog application
-nx g @geekvetica/nx-astro:application my-blog --template=blog --tags="content,blog"
+# 1. Create the application
+nx g @geekvetica/nx-astro:application my-blog --tags="content,blog"
 
 # 2. Generate additional components
 nx g @geekvetica/nx-astro:component BlogCard --project=my-blog --directory=blog --export
 nx g @geekvetica/nx-astro:component AuthorBio --project=my-blog --directory=blog --export
 
-# 3. Generate content collection types
-nx sync my-blog
+# 3. Define a content collection in the app, then generate its types
+nx run my-blog:sync
 
 # 4. Start development
 nx dev my-blog
@@ -594,10 +584,10 @@ nx dev my-blog
 
 ```bash
 # 1. Create main marketing site
-nx g @geekvetica/nx-astro:application marketing --directory=apps/sites --tags="public,marketing"
+nx g @geekvetica/nx-astro:application marketing --directory=apps/sites/marketing --tags="public,marketing"
 
 # 2. Create blog
-nx g @geekvetica/nx-astro:application blog --directory=apps/sites --template=blog --tags="public,content"
+nx g @geekvetica/nx-astro:application blog --directory=apps/sites/blog --tags="public,content"
 
 # 3. Create shared components
 nx g @geekvetica/nx-astro:component Button --project=marketing --directory=ui --export
@@ -613,8 +603,8 @@ nx run-many --target=build --all
 # 1. Ensure plugin is initialized
 nx g @geekvetica/nx-astro:init
 
-# 2. Import the project
-nx g @geekvetica/nx-astro:application existing-site --importExisting
+# 2. Copy the project into the workspace
+nx g @geekvetica/nx-astro:import --source=../existing-site --name=existing-site
 
 # 3. Verify the import worked
 nx build existing-site

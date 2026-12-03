@@ -131,11 +131,14 @@ On Nx 22 or 23, declare `@nx/devkit` and `@nx/js` in your workspace at the same 
 
 ### What generators are available?
 
-The plugin provides three generators:
+The plugin provides four generators:
 
 1. **init** - Initialize the plugin in your workspace
-2. **application** - Create or import Astro applications
+2. **application** - Create an Astro application (or register one already in the workspace)
 3. **component** - Generate Astro components
+4. **import** - Copy an existing Astro project into the workspace
+
+There is no library generator; use an Nx library generator such as `@nx/js:library` for shared code.
 
 See the [Generators Guide](./generators.md) for details.
 
@@ -172,7 +175,7 @@ Absolutely! Content collections work seamlessly:
 
 ```bash
 # Generate types for content collections
-nx sync my-app
+nx run my-app:sync
 
 # Types are generated in .astro/types.d.ts
 ```
@@ -305,16 +308,27 @@ nx g @nx/js:library shared-ui --directory=libs/shared-ui
 # Add components
 # libs/shared-ui/src/components/Button.astro
 
-# Configure path alias in tsconfig.base.json
-{
-  "paths": {
-    "@my-org/shared-ui/*": ["libs/shared-ui/src/*"]
-  }
-}
+# Configure the path alias in the app's tsconfig.json (see below)
 
 # Use in apps
 import Button from '@my-org/shared-ui/components/Button.astro';
 ```
+
+```json
+// apps/my-app/tsconfig.json
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "@my-org/shared-ui/*": ["../../libs/shared-ui/src/*"]
+    }
+  }
+}
+```
+
+The plugin finds imports in `.astro` files (frontmatter and processed scripts, not `is:inline`), so a library imported only from `.astro` files is in the Nx graph and `nx affected` works without `implicitDependencies`.
+
+The application generator copies the workspace's path aliases into the app's `tsconfig.json` when it generates the app. The app's `paths` replaces the workspace's `paths`, so an alias for a library created later must be added to the app's `tsconfig.json` by hand.
 
 See [Examples](./examples.md#shared-component-library) for complete guide.
 
@@ -365,10 +379,10 @@ Nx caches task outputs based on inputs:
 
 ```bash
 # First build (cold)
-nx build my-app  # Takes 15s
+nx build my-app  # Runs Astro
 
 # Second build (no changes)
-nx build my-app  # Takes 0.2s (cached!)
+nx build my-app  # Restored from the cache
 ```
 
 Cache is invalidated when:
@@ -448,7 +462,7 @@ This runs Astro's type checker which understands `.astro` files.
 
 ```bash
 # Generate types
-nx sync my-app
+nx run my-app:sync
 
 # Types are generated in:
 # - .astro/types.d.ts
@@ -638,7 +652,7 @@ nx dev my-app
 
 ```bash
 # Generate types
-nx sync my-app
+nx run my-app:sync
 
 # Run type checking
 nx check my-app

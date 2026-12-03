@@ -115,13 +115,15 @@ Located in `nx-astro/src/executors/`:
 ```
 executors/
 ├── build/                         # Build executor
-│   ├── build.impl.ts              # Implementation
-│   ├── build.impl.spec.ts         # Unit tests
+│   ├── executor.ts                # Implementation
+│   ├── executor.spec.ts           # Unit tests
+│   ├── index.ts                   # Re-export
 │   ├── schema.json                # Options schema
 │   └── schema.d.ts                # TypeScript types
 ├── dev/                           # Dev server executor
-│   ├── dev.impl.ts
-│   ├── dev.impl.spec.ts
+│   ├── executor.ts
+│   ├── executor.spec.ts
+│   ├── index.ts
 │   ├── schema.json
 │   └── schema.d.ts
 ├── preview/                       # Preview executor
@@ -132,8 +134,8 @@ executors/
 
 **Executor File Responsibilities:**
 
-- `*.impl.ts` - Executor implementation with `execute()` function
-- `*.impl.spec.ts` - Unit tests for executor
+- `executor.ts` - Executor implementation (default export)
+- `executor.spec.ts` - Unit tests for executor
 - `schema.json` - JSON schema defining executor options
 - `schema.d.ts` - TypeScript types for options (generated or manual)
 
@@ -144,32 +146,33 @@ Located in `nx-astro/src/generators/`:
 ```
 generators/
 ├── init/                          # Initialize plugin
-│   ├── init.ts                    # Implementation
-│   ├── init.spec.ts               # Unit tests
+│   ├── generator.ts               # Implementation
+│   ├── generator.spec.ts          # Unit tests
+│   ├── index.ts                   # Re-export
 │   ├── schema.json                # Options schema
 │   └── schema.d.ts                # TypeScript types
 ├── application/                   # Generate Astro app
-│   ├── application.ts
-│   ├── application.spec.ts
+│   ├── generator.ts
+│   ├── generator.spec.ts
 │   ├── schema.json
 │   ├── schema.d.ts
+│   ├── utils/                     # Option normalization, tsconfig helpers
 │   └── files/                     # Template files
-│       ├── astro.config.mjs__template__
-│       ├── package.json__template__
+│       ├── astro.config.mjs__tmpl__
+│       ├── package.json__tmpl__
 │       └── src/
-├── library/                       # Generate library
-├── configuration/                 # Add configuration
-└── component/                     # Generate component
+├── component/                     # Generate component
+└── import/                        # Import an existing Astro project
 ```
 
 **Generator File Responsibilities:**
 
-- `*.ts` - Generator implementation with generator function
-- `*.spec.ts` - Unit tests for generator
+- `generator.ts` - Generator implementation with generator function
+- `generator.spec.ts` - Unit tests for generator
 - `schema.json` - JSON schema defining generator options
 - `schema.d.ts` - TypeScript types for options
 - `files/` - Template files for code generation
-  - `__template__` suffix indicates EJS template
+  - `__tmpl__` suffix marks a template file (the suffix is removed on generation)
   - `__name__` tokens are replaced during generation
 
 ### Types Directory
@@ -249,7 +252,7 @@ export const createNodesV2: CreateNodesV2<AstroPluginOptions> = [
 {
   "executors": {
     "build": {
-      "implementation": "./src/executors/build/build.impl",
+      "implementation": "./src/executors/build/executor",
       "schema": "./src/executors/build/schema.json",
       "description": "Build an Astro application"
     }
@@ -263,7 +266,7 @@ export const createNodesV2: CreateNodesV2<AstroPluginOptions> = [
 {
   "generators": {
     "application": {
-      "factory": "./src/generators/application/application",
+      "factory": "./src/generators/application/generator",
       "schema": "./src/generators/application/schema.json",
       "description": "Create an Astro application"
     }
@@ -329,8 +332,8 @@ describe('nx-astro e2e', () => {
     describe('application', () => {
       // Test application generator
     });
-    describe('library', () => {
-      // Test library generator
+    describe('component', () => {
+      // Test component generator
     });
   });
 

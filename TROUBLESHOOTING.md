@@ -109,7 +109,7 @@ ls dist/apps/my-app/
 
 ### Symptoms
 
-Running `nx sync` or `nx affected -t sync` fails with errors like:
+Running `nx sync`, `nx run my-app:sync` or `nx affected -t sync` fails with errors like:
 
 ```bash
 Missing root tsconfig.json file
@@ -197,7 +197,7 @@ After fixing, sync commands should work:
 
 ```bash
 # Run sync for a specific project
-nx sync my-app
+nx run my-app:sync
 # ✅ Should complete without errors
 
 # Run sync for all affected projects
@@ -235,8 +235,8 @@ If you're upgrading from an earlier version of `@geekvetica/nx-astro`, follow th
 # Bun
 bun add -d @geekvetica/nx-astro@latest
 
-# pnpm
-pnpm add -D @geekvetica/nx-astro@latest
+# pnpm (at a workspace root, use -Dw)
+pnpm add -Dw @geekvetica/nx-astro@latest
 
 # Yarn
 yarn add -D @geekvetica/nx-astro@latest
@@ -277,7 +277,7 @@ export default defineConfig({
 Run the sync command. If it works, skip this step. If you see errors about missing `tsconfig.json`, continue:
 
 ```bash
-nx sync my-app
+nx run my-app:sync
 # If this fails with "Missing root tsconfig.json", fix needed
 ```
 
@@ -333,7 +333,7 @@ Use this checklist to ensure a smooth migration:
 - [ ] Optionally added metadata to sync targets for clarity
 - [ ] Ran `nx build` successfully
 - [ ] Ran `nx preview` successfully
-- [ ] Ran `nx sync` successfully
+- [ ] Ran `nx run <project>:sync` successfully
 - [ ] All CI/CD pipelines passing
 
 ---

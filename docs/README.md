@@ -26,11 +26,10 @@ Documentation for developers using the `@geekvetica/nx-astro` plugin in their pr
   - Real-world examples
 
 - [Generators](./generators.md) - Code generation tools for Astro projects
+  - Init generator
   - Application generator
-  - Library generator
   - Component generator
-  - Configuration generator
-  - Preset generator
+  - Import generator
 
 - [Executors](./executors.md) - Task execution tools for Astro projects
   - Build executor
@@ -48,11 +47,10 @@ Documentation for developers using the `@geekvetica/nx-astro` plugin in their pr
 
 ### Testing
 
-- [E2E Testing Guide](./e2e-testing-guide.md) - End-to-end testing with Playwright and Cypress
-  - Setting up E2E tests
+- [E2E Testing Guide](./e2e-testing-guide.md) - The plugin's own end-to-end test suite (for contributors)
+  - Test suite structure
+  - Running the tests
   - Writing tests
-  - Running tests
-  - Best practices
 
 ### Deployment & CI/CD
 
@@ -81,10 +79,10 @@ Documentation for developers using the `@geekvetica/nx-astro` plugin in their pr
   - Runtime issues
   - Development environment issues
 
-- [Migration Guide](./migration-guide.md) - Migrating between versions
-  - Breaking changes
-  - Upgrade instructions
-  - Deprecation notices
+- [Migration Guide](./migration-guide.md) - Migrating existing Astro projects into an Nx workspace
+  - Migration scenarios
+  - Step-by-step instructions
+  - Post-migration checklist
 
 ## Reference Documentation
 
@@ -245,8 +243,6 @@ This documentation is part of the `@geekvetica/nx-astro` project and is licensed
 
 ---
 
-**Last Updated**: 2025-10-12
-
-**Plugin Version**: 1.0.0
+**Plugin Version**: 3.1.1
 
 **Maintained by**: Geekvetica Paweł Wojciechowski

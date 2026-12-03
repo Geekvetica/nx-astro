@@ -107,7 +107,6 @@ npx nx g @geekvetica/nx-astro:application marketing \
 # Create blog
 npx nx g @geekvetica/nx-astro:application blog \
   --directory=apps/blog \
-  --template=blog \
   --tags="frontend,public,content"
 
 # Create docs
@@ -477,6 +476,23 @@ Configure imports in `tsconfig.base.json`:
 }
 ```
 
+Generated apps have their own `paths` in `tsconfig.json`, which replaces the workspace's `paths`. The application generator copies the workspace's aliases into the app when it generates the app, so an alias for a library you create later must be added to the app's `tsconfig.json` by hand:
+
+```json
+// apps/marketing/tsconfig.json
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "@my-org/shared-ui": ["../../libs/shared-ui/src/index.ts"],
+      "@my-org/shared-ui/*": ["../../libs/shared-ui/src/*"]
+    }
+  }
+}
+```
+
+The plugin finds imports in `.astro` files (frontmatter and processed scripts, not `is:inline`), so apps that import the library appear as its dependents in the Nx graph and `nx affected` works. No `implicitDependencies` entry is needed.
+
 ### Usage in Apps
 
 ```astro
@@ -538,14 +554,16 @@ Building a blog with content collections and type-safe content.
 ### Setup
 
 ```bash
-# Create blog application
-npx nx g @geekvetica/nx-astro:application blog --template=blog
+# Create blog application (the minimal template; add the collection yourself)
+npx nx g @geekvetica/nx-astro:application blog
 
 # Generate types for content
-npx nx sync blog
+npx nx run blog:sync
 ```
 
 ### Content Structure
+
+The generated app contains none of this. This is an example layout you create yourself:
 
 ```
 apps/blog/
@@ -829,7 +847,7 @@ export async function GET(context) {
 # Create src/content/blog/new-post.md
 
 # Generate types
-npx nx sync blog
+npx nx run blog:sync
 
 # Start dev server
 npx nx dev blog

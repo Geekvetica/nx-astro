@@ -133,8 +133,8 @@ cd my-monorepo
 npm install --save-dev @geekvetica/nx-astro
 # or
 yarn add --dev @geekvetica/nx-astro
-# or
-pnpm add -D @geekvetica/nx-astro
+# or (at a pnpm workspace root, -w is required)
+pnpm add -Dw @geekvetica/nx-astro
 
 # Initialize the plugin
 npx nx g @geekvetica/nx-astro:init
@@ -447,7 +447,7 @@ After migration, verify everything works:
 - [ ] Preview server works: `nx preview my-app`
 - [ ] Type checking passes: `nx check my-app`
 - [ ] Tests run: `nx test my-app`
-- [ ] Content collections work (if applicable): `nx sync my-app`
+- [ ] Content collections work (if applicable): `nx run my-app:sync`
 
 ### Configuration Verification
 
@@ -544,7 +544,7 @@ export default defineConfig({
 
 ```bash
 # Generate types
-nx sync my-app
+nx run my-app:sync
 
 # Check .astro directory was created
 ls -la apps/my-app/.astro/
@@ -739,17 +739,16 @@ For projects with 1000+ files:
 ### Example: Marketing Site Migration
 
 **Before**: 3 separate repos, manual deployments
-**After**: 1 monorepo, automated CI/CD, 50% faster builds
+**After**: 1 monorepo, automated CI/CD, cached builds
 
 ```bash
-# Old workflow
-cd marketing && npm run build  # 45s
-cd blog && npm run build       # 38s
-cd docs && npm run build       # 52s
-# Total: 135s
+# Old workflow: build each repo separately
+cd marketing && npm run build
+cd blog && npm run build
+cd docs && npm run build
 
 # New workflow (with caching)
-nx run-many --target=build --all  # 47s first run, 2s cached
+nx run-many --target=build --all
 ```
 
 ### Example: Content Platform Migration

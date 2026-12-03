@@ -499,14 +499,15 @@ nx check my-app --verbose
 
 ### Options
 
-| Option           | Type       | Default              | Description                               |
-| ---------------- | ---------- | -------------------- | ----------------------------------------- |
-| `watch`          | `boolean`  | `false`              | Run in watch mode for continuous checking |
-| `tsconfig`       | `string`   | `"tsconfig.json"`    | Path to TypeScript config file            |
-| `root`           | `string`   | project root         | Project root path (provided by Nx)        |
-| `config`         | `string`   | `"astro.config.mjs"` | Path to Astro config file                 |
-| `verbose`        | `boolean`  | `false`              | Enable verbose output                     |
-| `additionalArgs` | `string[]` | -                    | Additional CLI arguments to pass to Astro |
+| Option           | Type       | Default              | Description                                             |
+| ---------------- | ---------- | -------------------- | ------------------------------------------------------- |
+| `watch`          | `boolean`  | `false`              | Run in watch mode for continuous checking               |
+| `tsconfig`       | `string`   | -                    | Path to TypeScript config file                          |
+| `root`           | `string`   | project root         | Project root path (provided by Nx)                      |
+| `config`         | `string`   | `"astro.config.mjs"` | Path to Astro config file                               |
+| `verbose`        | `boolean`  | `false`              | Enable verbose output                                   |
+| `additionalArgs` | `string[]` | -                    | Additional CLI arguments to pass to Astro               |
+| `autoInstall`    | `boolean`  | `false`              | Install `@astrojs/check` automatically if it is missing |
 
 ### Examples
 
@@ -636,18 +637,18 @@ nx test my-app --coverage
 
 ### Options
 
-| Option            | Type       | Default               | Description                                                    |
-| ----------------- | ---------- | --------------------- | -------------------------------------------------------------- |
-| `testPathPattern` | `string`   | -                     | Test file pattern to match (regex)                             |
-| `watch`           | `boolean`  | `false`               | Watch mode for continuous testing                              |
-| `coverage`        | `boolean`  | `false`               | Generate coverage reports                                      |
-| `ci`              | `boolean`  | `false`               | CI mode (non-interactive, fails on error)                      |
-| `root`            | `string`   | project root          | Project root path (provided by Nx)                             |
-| `config`          | `string`   | `"vitest.config.mjs"` | Path to Vitest config file                                     |
-| `reporter`        | `string`   | `"default"`           | Reporter to use (`'default'`, `'verbose'`, `'json'`, `'html'`) |
-| `run`             | `boolean`  | -                     | Run tests once and exit                                        |
-| `verbose`         | `boolean`  | `false`               | Verbose output                                                 |
-| `additionalArgs`  | `string[]` | -                     | Additional CLI arguments to pass to Vitest                     |
+| Option            | Type       | Default      | Description                                                      |
+| ----------------- | ---------- | ------------ | ---------------------------------------------------------------- |
+| `testPathPattern` | `string`   | -            | Test file pattern to match (regex)                               |
+| `watch`           | `boolean`  | `false`      | Watch mode for continuous testing                                |
+| `coverage`        | `boolean`  | `false`      | Generate coverage reports                                        |
+| `ci`              | `boolean`  | `false`      | CI mode (non-interactive, fails on error)                        |
+| `root`            | `string`   | project root | Project root path (provided by Nx)                               |
+| `config`          | `string`   | -            | Path to Vitest config file                                       |
+| `reporter`        | `string`   | -            | Reporter to use (for example `'default'`, `'verbose'`, `'json'`) |
+| `run`             | `boolean`  | -            | Run tests once and exit                                          |
+| `verbose`         | `boolean`  | `false`      | Verbose output                                                   |
+| `additionalArgs`  | `string[]` | -            | Additional CLI arguments to pass to Vitest                       |
 
 ### Examples
 
@@ -828,10 +829,10 @@ Use the sync executor to:
 
 ```bash
 # Generate types
-nx sync my-app
+nx run my-app:sync
 
 # With verbose output
-nx sync my-app --verbose
+nx run my-app:sync --verbose
 ```
 
 ### Options
@@ -863,7 +864,7 @@ apps/my-app/
 
 ```bash
 # Generate types for content collections
-nx sync my-app
+nx run my-app:sync
 ```
 
 Output:
@@ -880,7 +881,7 @@ Generating types...
 # Edit src/content/config.ts
 
 # 2. Regenerate types
-nx sync my-app
+nx run my-app:sync
 
 # 3. TypeScript now has updated types
 ```
@@ -889,7 +890,7 @@ nx sync my-app
 
 ```bash
 # See detailed sync information
-nx sync my-app --verbose
+nx run my-app:sync --verbose
 ```
 
 ### When to Run Sync
@@ -899,22 +900,23 @@ Run the sync executor when:
 1. **Creating a new blog or content site**
 
    ```bash
-   nx g @geekvetica/nx-astro:application my-blog --template=blog
-   nx sync my-blog
+   nx g @geekvetica/nx-astro:application my-blog
+   # define your content collections, then:
+   nx run my-blog:sync
    ```
 
 2. **Adding content collections**
 
    ```bash
    # After creating src/content/config.ts
-   nx sync my-app
+   nx run my-app:sync
    ```
 
 3. **Changing content schema**
 
    ```bash
    # After modifying content collection schema
-   nx sync my-app
+   nx run my-app:sync
    ```
 
 4. **After upgrading Astro**
@@ -924,7 +926,7 @@ Run the sync executor when:
    npm install astro@latest
 
    # Regenerate types
-   nx sync my-app
+   nx run my-app:sync
    ```
 
 ### Content Collections Example
@@ -947,7 +949,7 @@ const blog = defineCollection({
 export const collections = { blog };
 ```
 
-After running `nx sync my-app`, you get type-safe queries:
+After running `nx run my-app:sync`, you get type-safe queries:
 
 ```typescript
 // src/pages/blog/[...slug].astro
@@ -1009,11 +1011,11 @@ The sync executor leverages Nx caching based on content files:
 
 ```bash
 # First run - generates types
-nx sync my-app
+nx run my-app:sync
 # Completed in 1.2s
 
 # Second run (no content changes) - cached
-nx sync my-app
+nx run my-app:sync
 # Nx read the output from the cache
 # Completed in 0.1s
 ```
@@ -1066,7 +1068,7 @@ nx test my-app --watch
 
 ```bash
 # 1. Generate content types
-nx sync my-app
+nx run my-app:sync
 
 # 2. Run type checking
 nx check my-app
@@ -1137,12 +1139,10 @@ All executors except `dev` and `preview` benefit from Nx caching:
 ```bash
 # First build (cold)
 nx build my-app
-# Completed in 15.3s
 
 # Second build (cached)
 nx build my-app
 # Nx read the output from the cache
-# Completed in 0.2s (76x faster!)
 ```
 
 ### Cache Management

@@ -13,7 +13,7 @@
 - **Nx Caching** - Lightning-fast builds with intelligent caching
 - **Content Collections** - First-class support for Astro content collections
 - **SSR Support** - Build static sites or server-rendered applications
-- **Testing Integration** - Built-in Vitest support for unit and integration tests
+- **Testing Integration** - A `test` target is added automatically when Vitest is installed
 
 ## Quick Start
 
@@ -23,7 +23,7 @@
 # Create a new Nx workspace
 npx create-nx-workspace@latest my-workspace
 
-# Install nx-astro
+# Install nx-astro (at a pnpm workspace root use: pnpm add -Dw @geekvetica/nx-astro)
 cd my-workspace
 npm install --save-dev @geekvetica/nx-astro
 
@@ -79,8 +79,10 @@ nx test my-app             # Run tests
 nx test my-app --coverage  # With coverage
 
 # Content Collections
-nx sync my-app             # Generate content types
+nx run my-app:sync         # Generate content types
 ```
+
+Use `nx run my-app:sync` for the sync target. `nx sync` is a built-in Nx command that runs Nx's own sync generators ("There are no sync generators to run"), not the Astro sync target.
 
 ## Monorepo Workflows
 
@@ -102,16 +104,9 @@ nx graph
 
 ## Templates
 
-Choose from starter templates when creating applications:
+The application generator has one template, **minimal** (the default), a basic starter with essential files. `--astroVersion` on `application` is deprecated and has no effect; use it on `init`.
 
-- **minimal** - Basic starter with essential files
-- **blog** - Blog template with content collections
-- **portfolio** - Portfolio template for showcasing projects
-
-```bash
-nx g @geekvetica/nx-astro:application my-blog --template=blog
-nx g @geekvetica/nx-astro:application my-portfolio --template=portfolio
-```
+To add content collections, a blog or a portfolio, build them in the generated app with Astro's own features.
 
 ## Importing Existing Projects
 
@@ -201,24 +196,36 @@ The plugin automatically infers tasks from `astro.config.mjs`. To customize, cre
 
 ## Shared Libraries
 
-Create shared component libraries for use across multiple Astro apps:
+Create shared component libraries for use across multiple Astro apps. The plugin has no library generator, so use an Nx one such as `@nx/js:library`:
 
 ```bash
 # Create shared library
 nx g @nx/js:library shared-ui --directory=libs/shared-ui
+```
 
-# Configure path aliases in tsconfig.base.json
+Add a path alias for it in the app's `tsconfig.json` (the alias below is an example):
+
+```json
 {
   "compilerOptions": {
     "paths": {
-      "@my-org/shared-ui/*": ["libs/shared-ui/src/*"]
+      "@/*": ["./src/*"],
+      "@my-org/shared-ui/*": ["../../libs/shared-ui/src/*"]
     }
   }
 }
-
-# Use in any Astro app
-import Button from '@my-org/shared-ui/components/Button.astro';
 ```
+
+```astro
+---
+import Button from '@my-org/shared-ui/components/Button.astro';
+---
+```
+
+Two things to know:
+
+- The plugin detects imports in `.astro` files (frontmatter and processed scripts, not `is:inline`), so a library imported only from `.astro` files is in the Nx graph and `nx affected` works. No `implicitDependencies` workaround is needed.
+- The application generator copies the workspace's path aliases into the app's `tsconfig.json` when it generates the app. The app's `paths` replaces the workspace's `paths`, so an alias for a library created later must be added to the app's `tsconfig.json` by hand, as above.
 
 ## Content Collections
 
@@ -242,7 +249,7 @@ export const collections = { blog };
 
 ```bash
 # Generate types
-nx sync my-app
+nx run my-app:sync
 
 # Types are now available
 import { getCollection } from 'astro:content';
@@ -271,7 +278,7 @@ node dist/apps/my-app/server/entry.mjs
 
 ## Testing
 
-The plugin includes Vitest configuration for testing:
+The plugin adds a `test` target to projects when `vitest` is installed in the project or the workspace root. It does not install or configure Vitest. For example:
 
 ```typescript
 // src/components/Button.test.ts
@@ -295,17 +302,7 @@ nx test my-app --watch
 
 ## Performance
 
-Nx caching dramatically improves build times:
-
-```bash
-# First build (cold)
-nx build my-app
-# ✓ Built in 15.3s
-
-# Second build (cached)
-nx build my-app
-# ✓ Nx read the output from the cache (0.2s)
-```
+Nx caches the `build`, `check`, `sync` and (when present) `test` targets. A rebuild with unchanged inputs is restored from the cache instead of running Astro again.
 
 ## CI/CD Integration
 
@@ -377,13 +374,13 @@ When initializing the plugin, you can specify which major Astro version to insta
 nx g @geekvetica/nx-astro:init
 
 # Install with Astro 7.x explicitly
-nx g @geekvetica/nx-astro:init --astro-version=7
+nx g @geekvetica/nx-astro:init --astroVersion=7
 
 # Install with Astro 6.x
-nx g @geekvetica/nx-astro:init --astro-version=6
+nx g @geekvetica/nx-astro:init --astroVersion=6
 
 # Install with Astro 5.x
-nx g @geekvetica/nx-astro:init --astro-version=5
+nx g @geekvetica/nx-astro:init --astroVersion=5
 ```
 
 The plugin will automatically detect an existing Astro installation and use that version range.
@@ -494,14 +491,12 @@ nx dev docs       # port 4323
 ### Blog with Content Collections
 
 ```bash
-# Create blog
-nx g @geekvetica/nx-astro:application my-blog --template=blog
+# Create the application
+nx g @geekvetica/nx-astro:application my-blog
 
-# Generate types for content
-nx sync my-blog
-
-# Add posts to src/content/blog/
-# Types are automatically updated
+# Define a collection and add posts under src/content/blog/ (see above),
+# then generate types for content
+nx run my-blog:sync
 ```
 
 ### Shared Component Library
@@ -514,7 +509,8 @@ nx g @nx/js:library shared-ui
 # libs/shared-ui/src/components/Button.astro
 # libs/shared-ui/src/components/Card.astro
 
-# Use in apps
+# Export them from libs/shared-ui/src/index.ts, then import them in an app
+# (add the alias to the app's tsconfig.json if the app was generated earlier)
 import { Button, Card } from '@my-org/shared-ui';
 ```
 

@@ -429,7 +429,7 @@ export const collections = { blog };
 After defining collections, run:
 
 ```bash
-nx sync my-app
+nx run my-app:sync
 ```
 
 ---
@@ -583,7 +583,7 @@ nx run-many --target=test --projects=tag:public-facing
 
 ### Implicit Dependencies
 
-Declare dependencies that aren't detected automatically:
+Imports in `.astro` files (frontmatter and processed scripts, not `is:inline` scripts) are detected automatically. Declare dependencies that are not imports, or are otherwise not detected:
 
 ```json
 {

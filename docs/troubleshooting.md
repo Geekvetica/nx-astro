@@ -51,7 +51,7 @@ nx build my-app
 
 ```bash
 # Generate content collection types
-nx sync my-app
+nx run my-app:sync
 
 # Verify .astro directory was created
 ls -la apps/my-app/.astro/
@@ -63,7 +63,7 @@ cat apps/my-app/.astro/types.d.ts
 # VS Code: Cmd+Shift+P → "TypeScript: Restart TS Server"
 ```
 
-**Prevention**: Run `nx sync` after creating or modifying content collections.
+**Prevention**: Run `nx run <project>:sync` after creating or modifying content collections.
 
 ---
 
@@ -340,7 +340,7 @@ sudo sysctl -p
 }
 
 # Generate Astro type definitions
-nx sync my-app
+nx run my-app:sync
 
 # Update @astrojs/check
 npm install --save-dev @astrojs/check@latest
