@@ -7,8 +7,7 @@
   "properties": {
     "port": {
       "type": "number",
-      "description": "Preview server port",
-      "default": 4321
+      "description": "Preview server port (default: server.port from astro.config, else 4321)"
     },
     "host": {
       "oneOf": [
@@ -27,8 +26,7 @@
     },
     "config": {
       "type": "string",
-      "description": "Path to Astro config file",
-      "default": "astro.config.mjs"
+      "description": "Path to Astro config file (default: Astro finds astro.config.* itself)"
     },
     "outputPath": {
       "type": "string",

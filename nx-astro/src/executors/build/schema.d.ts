@@ -21,8 +21,7 @@ export interface BuildExecutorSchema {
   root?: string;
 
   /**
-   * Path to Astro config file
-   * @default "astro.config.mjs"
+   * Path to Astro config file. When omitted, Astro finds astro.config.* itself.
    */
   config?: string;
 

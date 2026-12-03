@@ -1,7 +1,6 @@
 export interface DevExecutorSchema {
   /**
-   * Development server port
-   * @default 4321
+   * Development server port. When omitted, Astro uses server.port from astro.config, else 4321.
    */
   port?: number;
 
@@ -23,8 +22,7 @@ export interface DevExecutorSchema {
   root?: string;
 
   /**
-   * Path to Astro config file
-   * @default "astro.config.mjs"
+   * Path to Astro config file. When omitted, Astro finds astro.config.* itself.
    */
   config?: string;
 

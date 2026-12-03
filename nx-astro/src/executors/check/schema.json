@@ -20,8 +20,7 @@
     },
     "config": {
       "type": "string",
-      "description": "Path to Astro config file",
-      "default": "astro.config.mjs"
+      "description": "Path to Astro config file (default: Astro finds astro.config.* itself)"
     },
     "verbose": {
       "type": "boolean",
