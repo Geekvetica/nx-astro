@@ -118,10 +118,12 @@ See the [Migration Guide](./migration-guide.md) for detailed instructions.
 
 ### What versions are supported?
 
-- **Nx**: 21.6.4+
+- **Nx**: 22.x, 23.x, 24.x
 - **Astro**: 5.x, 6.x, 7.x
-- **Node.js**: 22.12.0+
-- **TypeScript**: 5.9.0+
+- **Node.js**: 22.12.0+ (22.23.4+ for Astro 7.4.7 and newer)
+- **TypeScript**: 5.9.x or 6.x
+
+On Nx 22 or 23, declare `@nx/devkit` and `@nx/js` in your workspace at the same version as `nx`. Otherwise a fresh pnpm install may resolve them to Nx 24, next to your older `nx`.
 
 ---
 

@@ -45,8 +45,8 @@ setup (install dependencies)
     ├─── lint (run ESLint)
     ├─── test (run unit tests + coverage)
     ├─── build (build the plugin)
-    └─── e2e (run end-to-end tests)
-         └── ci-success (aggregate status check)
+    │    └─── e2e (run end-to-end tests on Nx 22, 23 and 24)
+    └─── ci-success (aggregate status check)
 ```
 
 ### Jobs Breakdown
@@ -58,8 +58,8 @@ setup (install dependencies)
 **Actions:**
 
 - Checkout repository with full git history
-- Setup pnpm (version 9)
-- Setup Node.js (v20.x)
+- Setup pnpm (the version pinned in `package.json`)
+- Setup Node.js (22.x)
 - Cache pnpm store and node_modules
 - Install dependencies with `--frozen-lockfile`
 
@@ -138,7 +138,7 @@ npx nx run-many -t test --all --parallel=3 --configuration=ci
 **Actions:**
 
 - Restore build artifacts from build job
-- Run end-to-end tests using Jest
+- Run end-to-end tests using Jest, once per supported Nx major (22, 23 and 24)
 - Test generator and executor functionality
 
 **Dependencies:** Requires both `setup` and `build` jobs to complete first.
@@ -176,7 +176,7 @@ npx nx run-many -t test --all --parallel=3 --configuration=ci
 3. **Nx Cache**
    - Key: `${{ runner.os }}-nx-cache-{job}-${{ github.sha }}`
    - Stores Nx computation cache
-   - Separate cache per job type (lint, test, build, e2e)
+   - Separate cache per job type (lint, test, build, e2e), and per Nx major for e2e
 
 4. **Build Artifacts Cache**
    - Key: `${{ runner.os }}-build-${{ github.sha }}`
@@ -608,7 +608,7 @@ To test on multiple Node.js versions, add to CI workflow:
 ```yaml
 strategy:
   matrix:
-    node-version: [18.x, 20.x, 22.x]
+    node-version: [22.x, 24.x]
     os: [ubuntu-latest, windows-latest, macos-latest]
 ```
 

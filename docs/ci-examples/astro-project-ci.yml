@@ -57,8 +57,8 @@ permissions:
   pull-requests: write # For commenting on PRs with preview URLs
 
 env:
-  NODE_VERSION: '20.x'
-  PNPM_VERSION: '9'
+  NODE_VERSION: '22.x'
+  PNPM_VERSION: '10'
   # Disable Astro telemetry in CI
   ASTRO_TELEMETRY_DISABLED: '1'
   # Nx Cloud token (optional - for remote caching)

@@ -83,11 +83,11 @@ jobs:
 
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -247,12 +247,12 @@ Cache dependencies to speed up installation:
 - name: Setup pnpm
   uses: pnpm/action-setup@v4
   with:
-    version: 9
+    version: 10
 
 - name: Setup Node.js
   uses: actions/setup-node@v4
   with:
-    node-version: '20'
+    node-version: '22'
     cache: 'pnpm' # Automatic caching
 
 - name: Install dependencies
@@ -265,7 +265,7 @@ Cache dependencies to speed up installation:
 - name: Setup Node.js
   uses: actions/setup-node@v4
   with:
-    node-version: '20'
+    node-version: '22'
     cache: 'npm'
 
 - name: Install dependencies
@@ -278,7 +278,7 @@ Cache dependencies to speed up installation:
 - name: Setup Node.js
   uses: actions/setup-node@v4
   with:
-    node-version: '20'
+    node-version: '22'
     cache: 'yarn'
 
 - name: Install dependencies
@@ -523,7 +523,7 @@ pool:
 steps:
   - task: NodeTool@0
     inputs:
-      versionSpec: '20.x'
+      versionSpec: '22.x'
 
   - script: npm install -g pnpm
     displayName: 'Install pnpm'
@@ -660,7 +660,7 @@ Test across different Node versions:
 ```yaml
 strategy:
   matrix:
-    node-version: [18.x, 20.x]
+    node-version: [22.x, 24.x]
     os: [ubuntu-latest, windows-latest]
 
 steps:

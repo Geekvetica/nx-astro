@@ -23,13 +23,13 @@ This workspace uses pnpm as the package manager.
 
 - **nx-astro/** - The main plugin library
 
-  - Currently empty (`src/index.ts` has no content)
+  - `src/index.ts` exports the Nx plugin (`createNodesV2`), types and utilities
   - Configured as a buildable library with TypeScript compilation
-  - Contains placeholder configuration for generators and executors
+  - Generators and executors live in `src/generators` and `src/executors`
 
 - **nx-astro-e2e/** - End-to-end tests for the plugin
   - Tests plugin installation in a freshly created Nx workspace
-  - Uses a local npm registry (verdaccio) for testing published packages
+  - Installs a tarball of the built plugin
 
 ### Build System
 
@@ -64,7 +64,7 @@ Run unit tests:
 npx nx test nx-astro
 ```
 
-Run e2e tests (requires building and publishing to local registry first):
+Run e2e tests (builds the plugin first; `NX_E2E_MAJOR` selects Nx 22, 23 or 24, default 24):
 
 ```sh
 npx nx e2e nx-astro-e2e
@@ -126,11 +126,11 @@ The goal is to make Astro projects first-class citizens in Nx monorepos with pro
 The e2e tests:
 
 1. Create a temporary Nx workspace using `create-nx-workspace`
-2. Install the `nx-astro` plugin from a local registry (tagged as `@e2e`)
+2. Install the `nx-astro` plugin from a tarball of `dist/nx-astro`
 3. Verify installation and functionality
 4. Clean up the temporary workspace
 
-This requires the plugin to be built and published to a local registry (verdaccio) in the jest global setup.
+The `e2e` target builds the plugin first; the jest global setup packs the tarball (`tools/scripts/start-local-registry.ts`).
 
 ### Package Manager
 

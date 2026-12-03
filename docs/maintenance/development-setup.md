@@ -6,8 +6,8 @@ This guide covers the development environment setup for maintainers and core con
 
 Before you begin, ensure you have the following installed:
 
-- **Node.js** 18.0.0 or higher (20.x recommended)
-- **pnpm** package manager (version 9 or higher)
+- **Node.js** 22.23.4 or higher
+- **pnpm** package manager (the version pinned in the root `package.json`)
 - **Git** for version control
 - A **GitHub account** with appropriate repository access
 
@@ -47,6 +47,7 @@ pnpm install
 ```
 
 This will install dependencies for:
+
 - The `nx-astro` plugin package
 - The `nx-astro-e2e` test package
 - Workspace-level tooling
@@ -141,7 +142,7 @@ git checkout -b fix/bug-description
    npx nx test nx-astro
 
    # Run specific test file
-   npx nx test nx-astro --testFile=my-feature.spec.ts
+   npx nx test nx-astro --testPathPatterns=my-feature.spec.ts
    ```
 
 ### Testing Changes Locally
@@ -234,6 +235,7 @@ nx-astro/
 ### Adding a New Generator
 
 1. Create generator directory:
+
    ```bash
    mkdir -p nx-astro/src/generators/my-generator
    ```
@@ -246,6 +248,7 @@ nx-astro/
    - `files/` - Template files (if needed)
 
 3. Register in `nx-astro/generators.json`:
+
    ```json
    {
      "generators": {
@@ -267,6 +270,7 @@ nx-astro/
 ### Adding a New Executor
 
 1. Create executor directory:
+
    ```bash
    mkdir -p nx-astro/src/executors/my-executor
    ```
@@ -278,6 +282,7 @@ nx-astro/
    - `schema.d.ts` - TypeScript types
 
 3. Register in `nx-astro/executors.json`:
+
    ```json
    {
      "executors": {
@@ -399,6 +404,7 @@ See [CI/CD Setup](./ci-cd-setup.md) for detailed CI/CD information.
 ### Common Issues
 
 **Issue: pnpm install fails**
+
 ```bash
 # Clear pnpm cache
 pnpm store prune
@@ -409,6 +415,7 @@ pnpm install
 ```
 
 **Issue: Build fails with TypeScript errors**
+
 ```bash
 # Check TypeScript version
 npx tsc --version
@@ -419,6 +426,7 @@ npx nx build nx-astro
 ```
 
 **Issue: Tests fail with module resolution errors**
+
 ```bash
 # Ensure plugin is built first
 npx nx build nx-astro
@@ -428,6 +436,7 @@ npx jest --clearCache
 ```
 
 **Issue: E2E tests fail**
+
 ```bash
 # Ensure plugin is built
 npx nx build nx-astro

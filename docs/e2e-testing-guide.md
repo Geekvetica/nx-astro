@@ -435,6 +435,9 @@ pnpx nx e2e nx-astro-e2e
 # Run with verbose output
 pnpx nx e2e nx-astro-e2e --verbose
 
+# Run against another supported Nx major (default: 24; CI runs 22, 23 and 24)
+NX_E2E_MAJOR=22 pnpx nx e2e nx-astro-e2e
+
 # Run with specific reporter
 pnpx nx e2e nx-astro-e2e --reporters=verbose
 ```
@@ -666,11 +669,11 @@ jobs:
 
       - uses: pnpm/action-setup@v2
         with:
-          version: 8
+          version: 10
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'pnpm'
 
       - name: Install dependencies

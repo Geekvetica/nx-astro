@@ -588,7 +588,7 @@ nx build legacy-app
 ## Version Information
 
 - **Introduced in**: v1.0.8 (unreleased)
-- **Requires**: Nx 21.0.0+, Astro 5.0.0+
+- **Requires**: Nx 22.x, 23.x, or 24.x; Astro 5.x, 6.x, or 7.x
 - **Breaking Changes**: None
 - **Migration Required**: Manual for projects imported before v1.0.8
 
