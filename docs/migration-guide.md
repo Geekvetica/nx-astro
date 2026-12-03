@@ -498,8 +498,6 @@ ls -la apps/my-app/.astro/
 # need collections defined with loaders there)
 cat apps/my-app/src/content.config.ts
 
-# If .astro/ is missing after a cache hit, force a run
-nx run my-app:sync --skip-nx-cache
 ```
 
 ### Issue: Dependency Resolution

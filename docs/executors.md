@@ -17,6 +17,12 @@ All executors are automatically configured through task inference when the plugi
 
 ---
 
+## Shell Quoting and `additionalArgs`
+
+Paths and option values the executors add themselves (for example a project path with spaces) are quoted for the shell, so paths with spaces work. The `build`, `check`, `sync` and `test` executors in run mode append `additionalArgs` to the command verbatim, so the shell splits them: `"additionalArgs": ["--site https://example.com"]` becomes two arguments. Quote values yourself if they contain spaces or shell characters. The `dev` and `preview` executors, and watch mode, pass each entry to the child process as a separate argument.
+
+---
+
 ## Dev Executor
 
 The dev executor runs the Astro development server with Hot Module Replacement (HMR) for rapid development.
@@ -45,28 +51,28 @@ nx dev my-app --verbose
 
 ### Options
 
-| Option           | Type                | Default              | Description                                                                                   |
-| ---------------- | ------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
-| `port`           | `number`            | `4321`               | Development server port                                                                       |
-| `host`           | `string \| boolean` | `"localhost"`        | Host address to bind the server to. Use `true` to expose to network, or specify an IP address |
-| `open`           | `string \| boolean` | `false`              | Open browser on server start. Use `true` to open default browser, or specify a path           |
-| `root`           | `string`            | project root         | Project root path (usually provided by Nx automatically)                                      |
-| `config`         | `string`            | `"astro.config.mjs"` | Path to Astro config file                                                                     |
-| `site`           | `string`            | -                    | Site URL for absolute URLs in development                                                     |
-| `base`           | `string`            | -                    | Base path for deployment (useful for testing subdirectory deployments)                        |
-| `verbose`        | `boolean`           | `false`              | Enable verbose output for debugging                                                           |
-| `additionalArgs` | `string[]`          | -                    | Additional CLI arguments to pass directly to Astro                                            |
+| Option           | Type                | Default       | Description                                                                                               |
+| ---------------- | ------------------- | ------------- | --------------------------------------------------------------------------------------------------------- |
+| `port`           | `number`            | -             | Development server port. When omitted, Astro uses `server.port` from `astro.config.*`, else 4321          |
+| `host`           | `string \| boolean` | `"localhost"` | Host address to bind the server to. Use `true` to expose to network, or specify an IP address             |
+| `open`           | `string \| boolean` | `false`       | Open browser on server start. Use `true` to open default browser, or specify a path                       |
+| `root`           | `string`            | project root  | Project root path (usually provided by Nx automatically)                                                  |
+| `config`         | `string`            | -             | Path to Astro config file. When omitted, Astro finds `astro.config.*` itself and `--config` is not passed |
+| `site`           | `string`            | -             | Site URL for absolute URLs in development                                                                 |
+| `base`           | `string`            | -             | Base path for deployment (useful for testing subdirectory deployments)                                    |
+| `verbose`        | `boolean`           | `false`       | Enable verbose output for debugging                                                                       |
+| `additionalArgs` | `string[]`          | -             | Additional CLI arguments to pass directly to Astro                                                        |
 
 ### Examples
 
 #### Basic Development Server
 
 ```bash
-# Start dev server on default port (4321)
+# Start the dev server (port from server.port in astro.config.*, else 4321)
 nx dev my-app
 ```
 
-Access your site at `http://localhost:4321`
+Access your site at `http://localhost:4321` unless `server.port` is set in `astro.config.*`
 
 #### Custom Port
 
@@ -180,22 +186,22 @@ nx build my-app --verbose
 
 ### Options
 
-| Option                                | Type       | Default              | Description                                                                                                                                                                                                                                                 |
-| ------------------------------------- | ---------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `outputPath`                          | `string`   | from config          | Passed to Astro as `--outDir` together with `--root` set to the project, so a relative path is relative to the project folder, not the workspace root. By default the `outDir` in `astro.config.*` applies (the generators set `../../dist/<project root>`) |
-| `mode`                                | `string`   | -                    | Passed to Astro as `--mode` (the Vite mode). It does not switch between static and server output; set `output` in `astro.config.*` for that. The schema accepts `static` and `server`                                                                       |
-| `root`                                | `string`   | project root         | Project root path (provided by Nx automatically)                                                                                                                                                                                                            |
-| `config`                              | `string`   | `"astro.config.mjs"` | Path to Astro config file                                                                                                                                                                                                                                   |
-| `site`                                | `string`   | -                    | Site URL for absolute URLs in production                                                                                                                                                                                                                    |
-| `base`                                | `string`   | -                    | Base path for deployment (e.g., `/blog` for subdirectory deployments)                                                                                                                                                                                       |
-| `sourcemap`                           | `boolean`  | `false`              | Accepted by the schema but ignored: the executor does not pass it to Astro. Set `vite.build.sourcemap` in `astro.config.*` instead                                                                                                                          |
-| `clean`                               | `boolean`  | `true`               | Accepted by the schema but ignored by the executor                                                                                                                                                                                                          |
-| `verbose`                             | `boolean`  | `false`              | Enable verbose output for debugging                                                                                                                                                                                                                         |
-| `additionalArgs`                      | `string[]` | -                    | Additional CLI arguments to pass to Astro                                                                                                                                                                                                                   |
-| `generatePackageJson`                 | `boolean`  | `false`              | Generate `package.json` and lockfile artifacts in the build output directory                                                                                                                                                                                |
-| `includeDevDependenciesInPackageJson` | `boolean`  | `false`              | Include `devDependencies` in the generated `package.json`                                                                                                                                                                                                   |
-| `skipOverrides`                       | `boolean`  | `false`              | Omit `overrides` from the generated `package.json`                                                                                                                                                                                                          |
-| `skipPackageManager`                  | `boolean`  | `false`              | Omit `packageManager` from the generated `package.json`                                                                                                                                                                                                     |
+| Option                                | Type       | Default      | Description                                                                                                                                                                                                                                                                   |
+| ------------------------------------- | ---------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `outputPath`                          | `string`   | from config  | Passed to Astro as `--outDir` together with `--root` set to the project, so a relative path is relative to the project folder, not the workspace root. By default the `outDir` in `astro.config.*` applies (the generators set `../../dist/<project root>`)                   |
+| `mode`                                | `string`   | -            | Astro environment mode passed as `--mode` (for example `production` or `staging`; it selects `.env.[mode]` files and `import.meta.env.MODE`). It does not choose static or server output; set `output` in `astro.config.*` for that. `static` and `server` are still accepted |
+| `root`                                | `string`   | project root | Project root path (provided by Nx automatically)                                                                                                                                                                                                                              |
+| `config`                              | `string`   | -            | Path to Astro config file. When omitted, Astro finds `astro.config.*` itself and `--config` is not passed                                                                                                                                                                     |
+| `site`                                | `string`   | -            | Site URL for absolute URLs in production                                                                                                                                                                                                                                      |
+| `base`                                | `string`   | -            | Base path for deployment (e.g., `/blog` for subdirectory deployments)                                                                                                                                                                                                         |
+| `sourcemap`                           | `boolean`  | -            | Deprecated: has no effect and is not passed to Astro. Set `vite.build.sourcemap` in `astro.config.*` instead                                                                                                                                                                  |
+| `clean`                               | `boolean`  | -            | Deprecated: has no effect and is not passed to Astro, which always empties `outDir` before building                                                                                                                                                                           |
+| `verbose`                             | `boolean`  | `false`      | Enable verbose output for debugging                                                                                                                                                                                                                                           |
+| `additionalArgs`                      | `string[]` | -            | Additional CLI arguments to pass to Astro                                                                                                                                                                                                                                     |
+| `generatePackageJson`                 | `boolean`  | `false`      | Generate `package.json` and lockfile artifacts in the build output directory                                                                                                                                                                                                  |
+| `includeDevDependenciesInPackageJson` | `boolean`  | `false`      | Include `devDependencies` in the generated `package.json`                                                                                                                                                                                                                     |
+| `skipOverrides`                       | `boolean`  | `false`      | Omit `overrides` from the generated `package.json`                                                                                                                                                                                                                            |
+| `skipPackageManager`                  | `boolean`  | `false`      | Omit `packageManager` from the generated `package.json`                                                                                                                                                                                                                       |
 
 ### Build Output
 
@@ -267,7 +273,7 @@ nx build my-app --site=https://example.com
 
 #### Source Maps
 
-The `sourcemap` and `clean` options of the build executor are ignored. To get source maps, set them in `astro.config.*`:
+The `sourcemap` and `clean` options of the build executor are deprecated and have no effect. To get source maps, set them in `astro.config.*`:
 
 ```javascript
 export default defineConfig({
@@ -366,18 +372,18 @@ nx build my-app && nx preview my-app
 
 ### Options
 
-| Option           | Type                | Default              | Description                               |
-| ---------------- | ------------------- | -------------------- | ----------------------------------------- |
-| `port`           | `number`            | `4321`               | Preview server port                       |
-| `host`           | `string \| boolean` | `"localhost"`        | Host address to bind the server to        |
-| `root`           | `string`            | project root         | Project root path (provided by Nx)        |
-| `config`         | `string`            | `"astro.config.mjs"` | Path to Astro config file                 |
-| `outputPath`     | `string`            | from config          | Output directory to serve                 |
-| `site`           | `string`            | -                    | Site URL for absolute URLs                |
-| `base`           | `string`            | -                    | Base path for deployment                  |
-| `open`           | `string \| boolean` | `false`              | Open browser on server start              |
-| `verbose`        | `boolean`           | `false`              | Enable verbose output                     |
-| `additionalArgs` | `string[]`          | -                    | Additional CLI arguments to pass to Astro |
+| Option           | Type                | Default       | Description                                                                                               |
+| ---------------- | ------------------- | ------------- | --------------------------------------------------------------------------------------------------------- |
+| `port`           | `number`            | -             | Preview server port. When omitted, Astro uses `server.port` from `astro.config.*`, else 4321              |
+| `host`           | `string \| boolean` | `"localhost"` | Host address to bind the server to                                                                        |
+| `root`           | `string`            | project root  | Project root path (provided by Nx)                                                                        |
+| `config`         | `string`            | -             | Path to Astro config file. When omitted, Astro finds `astro.config.*` itself and `--config` is not passed |
+| `outputPath`     | `string`            | from config   | Output directory to serve                                                                                 |
+| `site`           | `string`            | -             | Site URL for absolute URLs                                                                                |
+| `base`           | `string`            | -             | Base path for deployment                                                                                  |
+| `open`           | `string \| boolean` | `false`       | Open browser on server start                                                                              |
+| `verbose`        | `boolean`           | `false`       | Enable verbose output                                                                                     |
+| `additionalArgs` | `string[]`          | -             | Additional CLI arguments to pass to Astro                                                                 |
 
 ### Examples
 
@@ -485,15 +491,15 @@ nx check my-app --verbose
 
 ### Options
 
-| Option           | Type       | Default              | Description                                             |
-| ---------------- | ---------- | -------------------- | ------------------------------------------------------- |
-| `watch`          | `boolean`  | `false`              | Run in watch mode for continuous checking               |
-| `tsconfig`       | `string`   | -                    | Path to TypeScript config file                          |
-| `root`           | `string`   | project root         | Project root path (provided by Nx)                      |
-| `config`         | `string`   | `"astro.config.mjs"` | Path to Astro config file                               |
-| `verbose`        | `boolean`  | `false`              | Enable verbose output                                   |
-| `additionalArgs` | `string[]` | -                    | Additional CLI arguments to pass to Astro               |
-| `autoInstall`    | `boolean`  | `false`              | Install `@astrojs/check` automatically if it is missing |
+| Option           | Type       | Default      | Description                                                                                               |
+| ---------------- | ---------- | ------------ | --------------------------------------------------------------------------------------------------------- |
+| `watch`          | `boolean`  | `false`      | Run in watch mode for continuous checking                                                                 |
+| `tsconfig`       | `string`   | -            | Path to TypeScript config file                                                                            |
+| `root`           | `string`   | project root | Project root path (provided by Nx)                                                                        |
+| `config`         | `string`   | -            | Path to Astro config file. When omitted, Astro finds `astro.config.*` itself and `--config` is not passed |
+| `verbose`        | `boolean`  | `false`      | Enable verbose output                                                                                     |
+| `additionalArgs` | `string[]` | -            | Additional CLI arguments to pass to Astro                                                                 |
+| `autoInstall`    | `boolean`  | `false`      | Install `@astrojs/check` automatically if it is missing                                                   |
 
 ### Examples
 
@@ -677,7 +683,8 @@ The coverage report is Vitest's own. It needs a coverage provider package such a
 #### CI Mode
 
 ```bash
-# Run in CI mode (non-interactive)
+# Run once without watching (nothing extra is passed to Vitest,
+# which has no --ci flag; it detects CI from the CI environment variable)
 nx test my-app --ci
 
 # Exits with error code if tests fail
@@ -700,7 +707,7 @@ nx test my-app --reporter=html
 
 ```bash
 # The executor already runs `vitest run` unless --watch is set,
-# so the `run` option is not read by it
+# so the deprecated `run` option has no effect
 ```
 
 ### Test File Structure
@@ -766,7 +773,7 @@ nx affected --target=test
 ```yaml
 # GitHub Actions example
 - name: Run tests with coverage
-  run: nx affected --target=test --coverage --ci
+  run: nx affected --target=test --coverage
 
 - name: Upload coverage reports
   uses: codecov/codecov-action@v3
@@ -801,12 +808,12 @@ nx run my-app:sync --verbose
 
 ### Options
 
-| Option           | Type       | Default              | Description                               |
-| ---------------- | ---------- | -------------------- | ----------------------------------------- |
-| `root`           | `string`   | project root         | Project root path (provided by Nx)        |
-| `config`         | `string`   | `"astro.config.mjs"` | Path to Astro config file                 |
-| `verbose`        | `boolean`  | `false`              | Enable verbose output                     |
-| `additionalArgs` | `string[]` | -                    | Additional CLI arguments to pass to Astro |
+| Option           | Type       | Default      | Description                                                                                               |
+| ---------------- | ---------- | ------------ | --------------------------------------------------------------------------------------------------------- |
+| `root`           | `string`   | project root | Project root path (provided by Nx)                                                                        |
+| `config`         | `string`   | -            | Path to Astro config file. When omitted, Astro finds `astro.config.*` itself and `--config` is not passed |
+| `verbose`        | `boolean`  | `false`      | Enable verbose output                                                                                     |
+| `additionalArgs` | `string[]` | -            | Additional CLI arguments to pass to Astro                                                                 |
 
 ### Generated Files
 
@@ -971,17 +978,9 @@ Include sync in your CI pipeline to ensure types are current:
 
 ### Caching
 
-The sync target is cached on the files in `src/content/` and the `astro` version. It declares no outputs, so on a cache hit Nx runs nothing and restores nothing:
+The sync target is not cached: it only writes `.astro/`, so it runs every time and always regenerates the types.
 
-```bash
-# First run - generates types
-nx run my-app:sync
-
-# Second run (no content changes) - cache hit, .astro/ is not recreated
-nx run my-app:sync
-```
-
-If `.astro/` is missing (a fresh clone or CI checkout, or after deleting it) and the cache hits, the types are not regenerated. Run `nx run my-app:sync --skip-nx-cache` to force it. The inputs do not include `src/content.config.ts`, so changing only that file does not invalidate the cache either; use `--skip-nx-cache` after such a change.
+If your `project.json` already sets `cache: true` on the sync target (copied from an older plugin version), that setting keeps the old problem: a cache hit restores nothing, so `.astro/` stays missing. Remove `cache`, `inputs` and `outputs` from that target.
 
 ---
 
@@ -1083,17 +1082,17 @@ nx run-many --target=check --all --parallel
 
 ## Performance and Caching
 
-All executors except `dev` and `preview` benefit from Nx caching:
+The `build`, `check` and `test` executors benefit from Nx caching:
 
 ### Cached Executors
 
 - **build** - Caches output files
 - **check** - Caches type checking results
 - **test** - Caches test results
-- **sync** - Cached, but declares no outputs (a cache hit does not restore `.astro/`; see above)
 
 ### Uncached Executors
 
+- **sync** - Runs every time; it only writes `.astro/`
 - **dev** - Long-running server (not cacheable)
 - **preview** - Long-running server (not cacheable)
 

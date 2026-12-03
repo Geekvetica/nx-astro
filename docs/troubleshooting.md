@@ -53,9 +53,8 @@ nx build my-app
 # Generate content collection types
 nx run my-app:sync
 
-# If it reports a cache hit but .astro/ is still missing, force a run
-# (the sync target declares no outputs, so a cache hit restores nothing)
-nx run my-app:sync --skip-nx-cache
+# If a project.json sets cache: true on the sync target (older plugin
+# versions generated that), remove it: a cache hit restores nothing
 
 # Verify .astro directory was created
 ls -la apps/my-app/.astro/
@@ -91,6 +90,8 @@ cat nx.json | grep @geekvetica/nx-astro
 nx reset
 nx show projects
 ```
+
+A project directory that has neither `package.json` nor `project.json` is named after its lowercased directory name (for example `apps/My-App` becomes `my-app`).
 
 **Manual Fix**: Create `apps/my-app/project.json`:
 

@@ -210,7 +210,7 @@ The generator excludes:
 
 - Dependencies (`node_modules/`)
 - Build outputs (`dist/`, `build/`, `.astro/`)
-- Lock files (`package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`)
+- Lock files (`package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `bun.lock`, `bun.lockb`)
 - Version control (`.git/`)
 - IDE directories (`.vscode/`, `.idea/`)
 - OS files (`.DS_Store`, `Thumbs.db`)
@@ -284,9 +284,7 @@ Generate content collection types.
 {
   "executor": "@geekvetica/nx-astro:sync",
   "options": {},
-  "inputs": ["{projectRoot}/src/content/**/*", { "externalDependencies": ["astro"] }],
-  "outputs": [],
-  "cache": true,
+  "cache": false,
   "metadata": { "technologies": ["astro"] }
 }
 ```

@@ -505,7 +505,7 @@ pnpm exec nx g @nx/js:library libs/shared-ui --bundler=none
 
 Export your `.astro` components from the library's `src/index.ts` (for example `export { default as Button } from './lib/Button.astro';`) and import them through the path alias that the library generator adds to `tsconfig.base.json`.
 
-- The plugin finds imports in `.astro` files (frontmatter and processed scripts, not `is:inline`), so a library imported only from `.astro` files is in the Nx graph and `nx affected` works. No `implicitDependencies` entry is needed for that. Imports in `.mdx` files and `<script src>` files are not followed. After changing the aliases in a project's own `tsconfig.json`, run `nx reset`.
+- The plugin finds imports in `.astro` files (frontmatter and processed scripts, including `import('literal')` in markup, but not `is:inline`), so a library imported only from `.astro` files is in the Nx graph and `nx affected` works. No `implicitDependencies` entry is needed for that. Imports in `.mdx` files and `<script src>` files are not followed. After changing the aliases in a project's own `tsconfig.json`, run `nx reset`.
 - The application generator copies the workspace's path aliases into the app's `tsconfig.json` when it generates the app. The app's `paths` replaces the workspace's `paths`, so an alias for a library created later must be added to the app's `tsconfig.json` by hand:
 
 ```json

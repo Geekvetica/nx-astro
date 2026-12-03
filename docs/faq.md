@@ -403,12 +403,12 @@ These executors benefit from caching:
 - **build** - Caches output files
 - **check** - Caches type checking results
 - **test** - Caches test results
-- **sync** - Cached, but with no declared outputs: on a cache hit `.astro/` is not restored. Use `--skip-nx-cache` to force a run
 
-These are not cached (long-running servers):
+These are not cached:
 
 - **dev** - Development server
 - **preview** - Preview server
+- **sync** - Writes `.astro/` only, so it runs every time
 
 ### Can I clear the cache?
 

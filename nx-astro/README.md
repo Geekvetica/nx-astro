@@ -275,7 +275,7 @@ const { Content } = await render(posts[0]); // Entries have an `id`, not a `slug
 <Content />
 ```
 
-Astro 6 and 7 need the loader-based `src/content.config.ts`; the older `src/content/config.ts` with `type: 'content'` no longer works. `nx run my-app:sync` is cached on the files in `src/content/`, so a change to `src/content.config.ts` alone does not invalidate it; pass `--skip-nx-cache` to force a run.
+Astro 6 and 7 need the loader-based `src/content.config.ts`; the older `src/content/config.ts` with `type: 'content'` no longer works. `nx run my-app:sync` is not cached and runs every time.
 
 ## SSR Support
 
@@ -325,7 +325,7 @@ nx test my-app --watch
 
 ## Performance
 
-Nx caches the `build`, `check`, `sync` and (when present) `test` targets. A rebuild with unchanged inputs is restored from the cache instead of running Astro again.
+Nx caches the `build`, `check` and (when present) `test` targets. A rebuild with unchanged inputs is restored from the cache instead of running Astro again.
 
 ## CI/CD Integration
 
@@ -505,10 +505,11 @@ my-workspace/
 # Build all sites
 nx run-many --target=build --all
 
-# Run dev servers with different ports
-nx dev marketing  # port 4321
-nx dev blog       # port 4322
-nx dev docs       # port 4323
+# Run dev servers with different ports (set server.port in each astro.config.*,
+# or pass --port)
+nx dev marketing --port=4321
+nx dev blog --port=4322
+nx dev docs --port=4323
 ```
 
 ### Blog with Content Collections

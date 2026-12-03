@@ -93,7 +93,7 @@ If your organization uses different naming conventions:
 }
 ```
 
-The `dependsOn` entries of the inferred targets use the default names (`^build`, `build` and `sync`) whatever names you choose here. If you rename `buildTargetName` or `syncTargetName`, `preview` and `check` still depend on targets called `build` and `sync`, so rename those dependencies yourself in `project.json`.
+The `dependsOn` entries follow the names you configure: `preview` depends on the configured build target, `check` on the configured sync target, and `build` on `^build` plus `^<build target name>`.
 
 Now you can run:
 
@@ -189,13 +189,11 @@ Only inferred when `vitest` is listed in the project or workspace root `package.
 {
   "executor": "@geekvetica/nx-astro:sync",
   "options": {},
-  "inputs": ["{projectRoot}/src/content/**/*", { "externalDependencies": ["astro"] }],
-  "outputs": [],
-  "cache": true
+  "cache": false
 }
 ```
 
-Because `outputs` is empty, a cache hit restores nothing: if `.astro/` is missing (for example on a fresh CI checkout with a warm remote cache), the target reports success without generating the types. Run `nx run my-app:sync --skip-nx-cache` to force it. The inputs cover `src/content/` only, so a change to `src/content.config.ts` alone does not invalidate the cache.
+The sync target is not cached: it only writes `.astro/`, so it runs every time. If your `project.json` sets `cache: true` on it (from an older plugin version), that keeps the old problem of a cache hit that restores nothing; remove `cache`, `inputs` and `outputs` from that target.
 
 The plugin also sets the project root, `sourceRoot` (from `srcDir` in the Astro config, default `src`), `projectType: 'application'` and the tag `astro`.
 
@@ -847,7 +845,7 @@ Control parallel execution:
     "default": {
       "options": {
         "parallel": 3,
-        "cacheableOperations": ["build", "check", "test", "sync"]
+        "cacheableOperations": ["build", "check", "test"]
       }
     }
   }

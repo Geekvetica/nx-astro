@@ -2,7 +2,7 @@
 
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
 
-[![All Contributors](https://img.shields.io/badge/all_contributors-1-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-1-orange.svg?style=flat-square)](#contributors)
 
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
@@ -149,8 +149,8 @@ nx dev my-app
 
 Options:
 
-- `--port`: Port number (default: 4321)
-- `--host`: Host address (default: localhost)
+- `--port`: Port number (default: `server.port` from `astro.config.*`, else 4321)
+- `--host`: Host address
 - `--open`: Open browser on startup
 
 ### Build for Production
@@ -171,7 +171,7 @@ nx preview my-app
 
 Options:
 
-- `--port`: Port number (default: 4321)
+- `--port`: Port number (default: `server.port` from `astro.config.*`, else 4321)
 - `--host`: Host address
 
 ### Sync Astro Dependencies
@@ -181,6 +181,8 @@ Generate TypeScript definitions for content collections and integrations:
 ```bash
 nx run my-app:sync
 ```
+
+The sync target is not cached, so it runs every time and always regenerates `.astro/`. (A `project.json` that sets `cache: true` on its sync target, as older plugin versions generated, keeps the old problem of a cache hit that restores nothing until you remove that setting.)
 
 Use `nx run my-app:sync`, not `nx sync my-app`. `nx sync` is a built-in Nx command that runs Nx's own sync generators, so it does not run the project's `sync` target.
 
@@ -196,7 +198,7 @@ nx check my-app
 
 - The `@astrojs/check` package must be installed as a devDependency
 - If missing, the executor will display an error with installation instructions
-- The install command shown will match your package manager (bun, pnpm, yarn, or npm)
+- The install command shown will match your package manager (bun, pnpm, yarn, or npm); at a pnpm workspace root it includes `-w`
 
 **Manual installation**:
 
@@ -731,7 +733,8 @@ The executors detect your package manager by checking (in order):
    - `pnpm-lock.yaml` → pnpm
    - `yarn.lock` → Yarn
 2. **`packageManager` field** in `package.json`
-3. **npm**, if neither is found (`package-lock.json` is not checked)
+3. **`bun.lock`** (Bun's text lockfile) → Bun; it is checked last, so a repository that resolved to another package manager before is not affected
+4. **npm**, if none of these is found (`package-lock.json` is not checked)
 
 ### Command Execution
 
@@ -851,7 +854,7 @@ import { Button } from '@my-workspace/shared-components';
 
 Two things to know:
 
-- **Nx graph and `nx affected`**: the plugin finds imports in `.astro` files (the frontmatter and scripts Astro processes, but not `is:inline` scripts). A library imported only from `.astro` files is therefore in the graph, and `nx affected` includes the apps that use it. You do not need `implicitDependencies` for this. Limits: imports in `.mdx` files are not followed, and `<script src="...">` files are not read. After you change the aliases in a project's own `tsconfig.json`, run `nx reset` so the graph is rebuilt.
+- **Nx graph and `nx affected`**: the plugin finds imports in `.astro` files (the frontmatter and scripts Astro processes, including `import('literal')` in markup, but not `is:inline` scripts). A library imported only from `.astro` files is therefore in the graph, and `nx affected` includes the apps that use it. You do not need `implicitDependencies` for this. Limits: imports in `.mdx` files are not followed, and `<script src="...">` files are not read. After you change the aliases in a project's own `tsconfig.json`, run `nx reset` so the graph is rebuilt.
 - **Path aliases**: the application generator copies the workspace's path aliases into the app's `tsconfig.json` when it generates the app. The app's `paths` replaces the workspace's `paths`, so an alias for a library you create later is not available in the app. Add it to the app's `tsconfig.json` by hand:
 
 ```json

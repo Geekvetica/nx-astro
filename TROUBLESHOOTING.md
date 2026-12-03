@@ -169,7 +169,7 @@ This tells Nx to skip the TypeScript sync generator globally, preventing conflic
 }
 ```
 
-**Step 2 (Optional):** Add metadata to your project's sync target in `project.json`:
+**Step 2 (Optional):** Add metadata to your project's sync target in `project.json`. If the target sets `cache: true` (older plugin versions generated that), remove `cache`, `inputs` and `outputs`: a cache hit on this target restores nothing.
 
 ```json
 {
@@ -177,9 +177,7 @@ This tells Nx to skip the TypeScript sync generator globally, preventing conflic
     "sync": {
       "executor": "@geekvetica/nx-astro:sync",
       "options": {},
-      "inputs": ["{projectRoot}/src/content/**/*", { "externalDependencies": ["astro"] }],
-      "outputs": [],
-      "cache": true,
+      "cache": false,
       "metadata": {
         "technologies": ["astro"],
         "description": "Generate TypeScript types for Astro Content Collections and modules (via astro sync)"
@@ -426,7 +424,7 @@ Enable auto-install in your `project.json`:
 }
 ```
 
-Now the plugin will automatically install `@astrojs/check` if missing. The install command it runs for pnpm is `pnpm add -D @astrojs/check`, which fails with ERR_PNPM_ADDING_TO_ROOT when `pnpm-workspace.yaml` lists `packages`; in that case install it yourself with `pnpm add -Dw @astrojs/check`.
+Now the plugin will automatically install `@astrojs/check` if missing. At a pnpm workspace root the install command includes `-w` (`pnpm add -D -w @astrojs/check`).
 
 ---
 

@@ -397,7 +397,7 @@ The project uses GitHub Actions for CI/CD. When developing:
 3. E2E tests verify plugin functionality
 4. Coverage reports are generated
 
-See [CI/CD Setup](./ci-cd-setup.md) for detailed CI/CD information.
+See [CI/CD Setup](../ci-cd-setup.md) for detailed CI/CD information.
 
 ## Troubleshooting
 
