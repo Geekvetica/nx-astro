@@ -114,7 +114,8 @@ jobs:
   # ===========================================================================
   # Purpose:
   #   - Run ESLint on all projects to ensure code quality
-  #   - Fail on any linting errors or warnings
+  #   - Fail on linting errors (warnings do not fail the job)
+  #   - Fail on unformatted files
   #   - Uses Nx affected commands for efficiency in PRs
   # ===========================================================================
   lint:
@@ -156,6 +157,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nx-cache-lint-
             ${{ runner.os }}-nx-cache-
+
+      - name: Check formatting
+        run: pnpm exec nx format:check --all
 
       - name: Run lint on affected projects
         env:

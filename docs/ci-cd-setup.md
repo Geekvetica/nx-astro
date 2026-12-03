@@ -42,7 +42,7 @@ The CI workflow follows a modular design with parallel execution where possible:
 
 ```
 setup (install dependencies)
-    ├─── lint (run ESLint)
+    ├─── lint (check formatting, run ESLint)
     ├─── test (run unit tests + coverage)
     ├─── build (build the plugin)
     │    └─── e2e (run end-to-end tests on Nx 22, 23 and 24)
@@ -74,13 +74,17 @@ setup (install dependencies)
 
 **Actions:**
 
+- Check formatting of the whole workspace with Prettier
 - Run ESLint on all projects
 - Use Nx affected commands in PRs for efficiency
-- Fail on any warnings or errors
+- Fail on unformatted files and on lint errors; lint warnings do not fail the job
 
 **Command:**
 
 ```bash
+# Formatting (always the whole workspace)
+pnpm exec nx format:check --all
+
 # On PRs (only affected projects)
 npx nx affected -t lint --base=origin/<PR base branch> --head=HEAD --parallel=3
 
@@ -515,6 +519,9 @@ Run the same commands locally:
 ```bash
 # Install dependencies
 pnpm install --frozen-lockfile
+
+# Check formatting
+pnpm exec nx format:check --all
 
 # Run lint
 npx nx run-many -t lint --all --parallel=3

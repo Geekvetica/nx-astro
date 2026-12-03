@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "baseBranch": "main",
+  "protectedBranches": ["main"],
+  "tracker": "github",
+  "labels": { "enabled": false },
+  "issueLabels": { "enabled": false },
+  "statusChecks": { "enabled": false },
+  "autoMerge": {
+    "enabled": true,
+    "method": "merge",
+    "maxRisk": "medium",
+    "mediumMode": "live"
+  },
+  "externalReview": {
+    "reviewers": [{ "id": "codex", "runs": "local-cli" }],
+    "waitMinutes": 30
+  },
+  "docs": { "enabled": true },
+  "milestones": { "enabled": false },
+  "cleanup": {
+    "generated": [
+      "node_modules/",
+      "dist/",
+      ".nx/cache/",
+      ".nx/workspace-data/",
+      "coverage/"
+    ]
+  },
+  "validation": {
+    "format": ["pnpm exec nx format:check --all"],
+    "lint": ["pnpm exec nx run-many -t lint --all --parallel=3"],
+    "test": [
+      "pnpm exec nx run-many -t test --all --parallel=3 --configuration=ci"
+    ],
+    "build": ["pnpm exec nx run-many -t build"]
+  }
+}
