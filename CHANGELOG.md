@@ -1,3 +1,21 @@
+## 3.1.0 (2026-12-03)
+
+### 🚀 Features
+
+- **nx-astro:** support Nx 24 hosts ([f0ec82d](https://github.com/Geekvetica/nx-astro/commit/f0ec82d))
+
+### 🩹 Fixes
+
+- **deps:** override vulnerable transitive dependencies ([921cafe](https://github.com/Geekvetica/nx-astro/commit/921cafe))
+
+### 🏡 Chore
+
+- **deps:** update minor and patch dependencies ([afeeba8](https://github.com/Geekvetica/nx-astro/commit/afeeba8))
+
+### ❤️ Thank You
+
+- Pawel Wojciechowski @pwojciechowski
+
 ## 3.0.4 (2026-11-09)
 
 ### 🩹 Fixes
