@@ -112,12 +112,11 @@ describe('createProjectConfig', () => {
     expect(checkTarget.cache).toBe(true);
   });
 
-  it('should configure sync target with caching', () => {
+  it('should configure sync target without caching so deleted .astro is regenerated', () => {
     const config = createProjectConfig(options);
 
     const syncTarget = config.targets!.sync;
-    expect(syncTarget.cache).toBe(true);
-    expect(syncTarget.outputs).toEqual([]);
+    expect(syncTarget.cache).toBe(false);
   });
 
   it('should configure sync target with Astro-specific metadata', () => {
@@ -192,15 +191,6 @@ describe('createProjectConfig', () => {
     });
   });
 
-  describe('sync target outputs for imported projects', () => {
-    it('should have empty outputs array since sync generates internal metadata', () => {
-      const config = createProjectConfig(options);
-
-      expect(config.targets!.sync.outputs).toBeDefined();
-      expect(config.targets!.sync.outputs).toEqual([]);
-    });
-  });
-
   describe('Bun package manager support', () => {
     function createMockTree(files: Record<string, string>): Tree {
       return {
@@ -232,9 +222,6 @@ describe('createProjectConfig', () => {
 
       const checkInputs = config.targets!.check.inputs;
       expect(checkInputs).toContain('{workspaceRoot}/bun.lockb');
-
-      const syncInputs = config.targets!.sync.inputs;
-      expect(syncInputs).toContain('{workspaceRoot}/bun.lockb');
     });
 
     it('should use externalDependencies when packageManager is pnpm', () => {

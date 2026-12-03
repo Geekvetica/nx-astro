@@ -44,11 +44,11 @@ function detectPackageManager(tree: Tree): 'bun' | 'pnpm' | 'yarn' | 'npm' {
  * - **build**: Production build with caching and dependency tracking
  * - **preview**: Preview production build (depends on build)
  * - **check**: TypeScript type checking with caching (depends on sync)
- * - **sync**: Content collection type generation with caching
+ * - **sync**: Content collection type generation (no cache)
  *
  * ## Caching strategy
- * - Cached targets: build, check, sync (for fast rebuilds)
- * - Non-cached targets: dev, preview (interactive commands)
+ * - Cached targets: build, check (for fast rebuilds)
+ * - Non-cached targets: dev, preview (interactive commands), sync (writes .astro/ only)
  *
  * ## Astro Sync vs Nx TypeScript Sync
  * The `sync` target uses Astro's native type generation (`astro sync`) and includes
@@ -220,11 +220,10 @@ export function createProjectConfig(
       sync: {
         executor: '@geekvetica/nx-astro:sync',
         options: {},
-        inputs: createInputs([`{projectRoot}/src/content/**/*`], ['astro']),
-        // outputs is empty because .astro/ directory contains only internal metadata
-        // that Astro regenerates automatically. Including it in cache causes issues on CI.
-        outputs: [],
-        cache: true,
+        // Not cacheable: it only writes .astro/, which is not a cacheable output.
+        // With cache: true and no outputs, deleting .astro/ gave a cache hit that
+        // generated nothing.
+        cache: false,
         metadata: {
           technologies: ['astro'],
           description:

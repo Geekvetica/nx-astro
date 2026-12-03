@@ -115,14 +115,14 @@ describe('task-builder', () => {
       expect(tasks.check.executor).toBe('@geekvetica/nx-astro:check');
     });
 
-    it('should configure sync task with correct outputs', () => {
+    it('should configure sync task as non-cacheable', () => {
       const astroConfig: Partial<AstroConfig> = {};
 
       const tasks = buildAstroTasks(mockProjectRoot, astroConfig, mockOptions);
 
       expect(tasks.sync).toBeDefined();
       expect(tasks.sync.executor).toBe('@geekvetica/nx-astro:sync');
-      expect(tasks.sync.outputs).toEqual([]);
+      expect(tasks.sync.cache).toBe(false);
     });
 
     it('should configure test task when vitest is installed', () => {
@@ -220,7 +220,6 @@ describe('task-builder', () => {
 
       expect(tasks.build.cache).toBe(true);
       expect(tasks.check.cache).toBe(true);
-      expect(tasks.sync.cache).toBe(true);
     });
 
     it('should set cache: false for non-cacheable tasks', () => {
@@ -293,15 +292,6 @@ describe('task-builder', () => {
         expect(tasks.build.outputs).not.toContainEqual(
           expect.stringContaining('.astro'),
         );
-      });
-    });
-
-    describe('sync task outputs', () => {
-      it('should have empty outputs array since sync generates internal metadata', () => {
-        const tasks = buildAstroTasks(mockProjectRoot, {}, mockOptions);
-
-        expect(tasks.sync.outputs).toBeDefined();
-        expect(tasks.sync.outputs).toEqual([]);
       });
     });
   });
