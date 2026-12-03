@@ -1,3 +1,16 @@
+## 3.1.1 (2026-12-03)
+
+### 🩹 Fixes
+
+- **executors:** do not limit command output size ([84def8d](https://github.com/Geekvetica/nx-astro/commit/84def8d))
+- **generators:** create the root tsconfig.base.json that projects extend ([3c5646c](https://github.com/Geekvetica/nx-astro/commit/3c5646c))
+- **generators:** extend an existing root tsconfig.json instead of shadowing it ([41796c4](https://github.com/Geekvetica/nx-astro/commit/41796c4))
+- **init:** install the packages the generator adds ([7fe3bf9](https://github.com/Geekvetica/nx-astro/commit/7fe3bf9))
+
+### ❤️ Thank You
+
+- Pawel Wojciechowski @pwojciechowski
+
 ## 3.1.0 (2026-12-03)
 
 ### 🚀 Features
