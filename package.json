@@ -21,9 +21,9 @@
   },
   "private": true,
   "dependencies": {
-    "@astrojs/node": "^11.1.11",
+    "@astrojs/node": "^11.1.15",
     "@nx/devkit": "23.3.0",
-    "astro": "^7.4.7"
+    "astro": "^7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -39,25 +39,25 @@
     "@swc/core": "1.16.22",
     "@swc/helpers": "0.5.24",
     "@types/jest": "^30.0.0",
-    "@types/node": "26.6.6",
-    "eslint": "^10.14.0",
-    "eslint-config-prettier": "^10.1.8",
+    "@types/node": "26.6.11",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "jest-environment-node": "^30.5.2",
     "jest-util": "^30.5.1",
-    "jsonc-eslint-parser": "^3.3.0",
-    "lint-staged": "^17.6.0",
-    "memfs": "^4.80.0",
+    "jsonc-eslint-parser": "^3.3.2",
+    "lint-staged": "^17.6.3",
+    "memfs": "^4.80.1",
     "nx": "23.3.0",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.2",
     "ts-jest": "^29.4.15",
     "ts-node": "10.9.2",
     "tslib": "^2.9.1",
     "typescript": "6.0.3",
-    "typescript-eslint": "^8.72.1",
-    "verdaccio": "6.10.5"
+    "typescript-eslint": "^8.74.0",
+    "verdaccio": "6.11.1"
   },
   "nx": {
     "includedScripts": []
