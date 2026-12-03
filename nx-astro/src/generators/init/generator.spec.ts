@@ -352,4 +352,25 @@ describe('init generator', () => {
       ).resolves.not.toThrow();
     });
   });
+
+  describe('package installation', () => {
+    it('should return a callback that installs the added dependencies', async () => {
+      expect(await initGenerator(tree, {})).toEqual(expect.any(Function));
+    });
+
+    it('should not return a callback when skipPackageJson is true', async () => {
+      expect(
+        await initGenerator(tree, { skipPackageJson: true }),
+      ).toBeUndefined();
+    });
+
+    it('should not return a callback when no dependency was added', async () => {
+      updateJson(tree, 'package.json', (json) => {
+        json.devDependencies = { astro: '^7.3.6', '@astrojs/node': '^11.1.7' };
+        return json;
+      });
+
+      expect(await initGenerator(tree, {})).toBeUndefined();
+    });
+  });
 });
