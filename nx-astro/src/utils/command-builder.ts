@@ -1,6 +1,30 @@
 import { detectPackageManager } from './dependency-checker';
 
 /**
+ * Quotes one argument for the shell that child_process.exec uses (sh on POSIX,
+ * cmd.exe on Windows) so paths with spaces and shell metacharacters from
+ * options stay a single literal argument. Simple arguments are left untouched.
+ */
+export function quoteShellArg(
+  arg: string,
+  platform: NodeJS.Platform = process.platform,
+): string {
+  const isWindows = platform === 'win32';
+  const safe = isWindows ? /^[\w@+=:,./\\-]+$/ : /^[\w@+=:,./-]+$/;
+  if (safe.test(arg)) {
+    return arg;
+  }
+  if (isWindows) {
+    return `"${arg.replace(/"/g, '""')}"`;
+  }
+  return `'${arg.replace(/'/g, `'\\''`)}'`;
+}
+
+function joinCommand(command: string, args: string[]): string {
+  return [command, ...args.map((arg) => quoteShellArg(arg))].join(' ');
+}
+
+/**
  * Returns the command prefix for running node_modules binaries based on package manager
  * @param packageManager - Package manager type ('bun', 'pnpm', 'yarn', 'npm')
  * @returns Array of command prefix parts
@@ -75,7 +99,7 @@ export function buildAstroCommandString(
     args,
     rootDir,
   );
-  return [command, ...cmdArgs].join(' ');
+  return joinCommand(command, cmdArgs);
 }
 
 /**
@@ -123,5 +147,5 @@ export function buildCommandString(
   rootDir: string,
 ): string {
   const { command, args: cmdArgs } = buildCommand(binary, args, rootDir);
-  return [command, ...cmdArgs].join(' ');
+  return joinCommand(command, cmdArgs);
 }
