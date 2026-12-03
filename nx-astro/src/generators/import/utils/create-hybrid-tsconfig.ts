@@ -78,7 +78,9 @@ export function createHybridTsconfig(tree: Tree, projectRoot: string): void {
   for (const [alias, targets] of Object.entries(ownAliases)) {
     // An alias that points outside the project cannot be right after the
     // import, so it must not replace a workspace alias that can be
-    if (!(alias in workspaceAliases && escapesProject(targets))) {
+    const keepsOther =
+      (alias in workspaceAliases || alias === '@/*') && escapesProject(targets);
+    if (!keepsOther) {
       paths[alias] = targets;
     }
   }

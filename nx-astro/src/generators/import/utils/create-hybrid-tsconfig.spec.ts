@@ -333,5 +333,20 @@ describe('createHybridTsconfig', () => {
         '@/*': ['./src/*'],
       });
     });
+
+    it('should not let an inherited @/* that escapes the project replace the default', () => {
+      tree.write(
+        'apps/my-app/tsconfig.base.json',
+        JSON.stringify({ compilerOptions: { paths: { '@/*': ['../src/*'] } } }),
+      );
+      tree.write(
+        'apps/my-app/tsconfig.json',
+        JSON.stringify({ extends: './tsconfig.base.json' }),
+      );
+
+      createHybridTsconfig(tree, 'apps/my-app');
+
+      expect(pathsOf('apps/my-app')).toEqual({ '@/*': ['./src/*'] });
+    });
   });
 });
