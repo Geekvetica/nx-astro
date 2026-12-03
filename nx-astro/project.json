@@ -61,10 +61,10 @@
       }
     },
     "lint": {
-      "executor": "@nx/eslint:lint"
+      "command": "eslint {projectRoot}"
     },
     "test": {
-      "executor": "@nx/jest:jest",
+      "command": "jest -c {projectRoot}/jest.config.ts --passWithNoTests",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "inputs": [
         "default",
@@ -73,22 +73,14 @@
         "{workspaceRoot}/nx.json",
         "{workspaceRoot}/package.json",
         "{workspaceRoot}/.github/dependabot.yml",
-        "{workspaceRoot}/.github/workflows/release.yml"
+        "{workspaceRoot}/.github/workflows/release.yml",
+        {
+          "externalDependencies": ["jest", "ts-jest"]
+        }
       ],
-      "options": {
-        "jestConfig": "nx-astro/jest.config.ts"
-      },
       "configurations": {
         "ci": {
-          "ci": true,
-          "coverage": true,
-          "coverageReporters": [
-            "json",
-            "lcov",
-            "text",
-            "clover",
-            "json-summary"
-          ]
+          "args": "--ci --coverage --coverageReporters=json --coverageReporters=lcov --coverageReporters=text --coverageReporters=clover --coverageReporters=json-summary"
         }
       }
     }

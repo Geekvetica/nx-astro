@@ -6,16 +6,19 @@
   "implicitDependencies": ["nx-astro"],
   "targets": {
     "e2e": {
-      "executor": "@nx/jest:jest",
+      "command": "jest -c {projectRoot}/jest.config.ts --runInBand",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "nx-astro-e2e/jest.config.ts",
-        "runInBand": true
-      },
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/jest.preset.js",
+        { "externalDependencies": ["jest", "ts-jest"] },
+        { "env": "NX_E2E_MAJOR" }
+      ],
       "dependsOn": ["^build"]
     },
     "lint": {
-      "executor": "@nx/eslint:lint"
+      "command": "eslint {projectRoot}"
     }
   }
 }
