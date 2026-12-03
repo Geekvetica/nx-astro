@@ -97,6 +97,8 @@ export default async function buildExecutor(
     const { stdout, stderr } = await execAsync(commandString, {
       cwd: context.root,
       env: process.env,
+      // The 1 MiB default makes verbose commands fail
+      maxBuffer: Infinity,
     });
 
     if (stdout) {

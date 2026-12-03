@@ -115,6 +115,8 @@ async function runTestMode(
     const { stdout, stderr } = await execAsync(command, {
       cwd: context.root,
       env: process.env,
+      // The 1 MiB default makes verbose commands fail
+      maxBuffer: Infinity,
     });
 
     if (stdout) {

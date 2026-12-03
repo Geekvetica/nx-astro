@@ -514,4 +514,15 @@ describe('Sync Executor', () => {
       expect(result.error).toContain('Project configuration not found');
     });
   });
+
+  it('should not limit the size of the command output', async () => {
+    mockExecAsync.mockResolvedValue({ stdout: '', stderr: '' });
+
+    await syncExecutor({}, context);
+
+    expect(mockExecAsync).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ maxBuffer: Infinity }),
+    );
+  });
 });

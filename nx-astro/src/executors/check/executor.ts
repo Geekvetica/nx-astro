@@ -121,6 +121,8 @@ async function validateCheckDependency(
       await execAsync(installCommand, {
         cwd: context.root,
         env: process.env,
+        // The 1 MiB default makes verbose commands fail
+        maxBuffer: Infinity,
       });
       logger.info('@astrojs/check installed successfully');
       return undefined; // Installation successful, validation passed
@@ -291,6 +293,8 @@ async function runCheckMode(
     const { stdout, stderr } = await execAsync(commandString, {
       cwd: context.root,
       env: process.env,
+      // The 1 MiB default makes verbose commands fail
+      maxBuffer: Infinity,
     });
 
     if (stdout) {
