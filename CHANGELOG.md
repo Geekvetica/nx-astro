@@ -1,3 +1,41 @@
+## 3.2.0 (2026-12-03)
+
+### 🚀 Features
+
+- **graph:** extract module specifiers from .astro files ([262f806](https://github.com/Geekvetica/nx-astro/commit/262f806))
+- **graph:** add createDependencies for imports in .astro files ([47cfee6](https://github.com/Geekvetica/nx-astro/commit/47cfee6))
+
+### 🩹 Fixes
+
+- recognise bun.lock in the import generator and check last in detection ([ad6a3b0](https://github.com/Geekvetica/nx-astro/commit/ad6a3b0))
+- **build:** document mode as Astro's environment mode and deprecate unused options ([547749a](https://github.com/Geekvetica/nx-astro/commit/547749a))
+- **check:** add -w to pnpm installs at a workspace root and detect bun.lock ([4d73a89](https://github.com/Geekvetica/nx-astro/commit/4d73a89))
+- **executors:** stop defaulting config and port so Astro resolves them ([67adfce](https://github.com/Geekvetica/nx-astro/commit/67adfce))
+- **executors:** quote arguments in shell command strings ([347ed90](https://github.com/Geekvetica/nx-astro/commit/347ed90))
+- **executors:** pass additionalArgs to the shell verbatim ([3570228](https://github.com/Geekvetica/nx-astro/commit/3570228))
+- **generators:** copy workspace aliases into the generated app tsconfig ([ee96f6e](https://github.com/Geekvetica/nx-astro/commit/ee96f6e))
+- **generators:** keep workspace and project aliases in the imported app tsconfig ([c53d887](https://github.com/Geekvetica/nx-astro/commit/c53d887))
+- **generators:** stop offering application options that do nothing ([188a772](https://github.com/Geekvetica/nx-astro/commit/188a772))
+- **generators:** keep inherited aliases and leave absolute alias targets alone ([6a83d8a](https://github.com/Geekvetica/nx-astro/commit/6a83d8a))
+- **generators:** keep the default @/* when an inherited one escapes the project ([b1ebff2](https://github.com/Geekvetica/nx-astro/commit/b1ebff2))
+- **graph:** do not lose .astro imports when the scanner meets odd syntax ([39e94ef](https://github.com/Geekvetica/nx-astro/commit/39e94ef))
+- **graph:** resolve tsconfig path targets like TypeScript does ([ad2bbe7](https://github.com/Geekvetica/nx-astro/commit/ad2bbe7))
+- **graph:** never throw from createDependencies and correct its caching note ([0a4e002](https://github.com/Geekvetica/nx-astro/commit/0a4e002))
+- **graph:** make the .astro scanner terminate and cover more layouts ([6c53a7d](https://github.com/Geekvetica/nx-astro/commit/6c53a7d))
+- **graph:** do not let an existing root project target shadow a project one ([382c5b4](https://github.com/Geekvetica/nx-astro/commit/382c5b4))
+- **graph:** skip leading comments without exponential backtracking ([ca960b5](https://github.com/Geekvetica/nx-astro/commit/ca960b5))
+- **plugin:** depend on the configured build and sync target names ([f018f00](https://github.com/Geekvetica/nx-astro/commit/f018f00))
+- **plugin:** name projects that have no package.json or project.json ([dd78cf2](https://github.com/Geekvetica/nx-astro/commit/dd78cf2))
+- **plugin:** keep dependency builds for custom build target names ([0fefd61](https://github.com/Geekvetica/nx-astro/commit/0fefd61))
+- **plugin:** lowercase the inferred project name and correct its comment ([42da1f6](https://github.com/Geekvetica/nx-astro/commit/42da1f6))
+- **sync:** do not cache the sync target ([bbfe8d4](https://github.com/Geekvetica/nx-astro/commit/bbfe8d4))
+- **test:** do not pass --ci to vitest and let run disable watch ([fd23b38](https://github.com/Geekvetica/nx-astro/commit/fd23b38))
+- **test:** let an explicit watch win over run ([0cca37f](https://github.com/Geekvetica/nx-astro/commit/0cca37f))
+
+### ❤️ Thank You
+
+- Pawel Wojciechowski @pwojciechowski
+
 ## 3.1.1 (2026-12-03)
 
 ### 🩹 Fixes
