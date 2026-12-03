@@ -2,6 +2,12 @@ import { CreateDependenciesContext, parseJson } from '@nx/devkit';
 import { existsSync, readFileSync } from 'fs';
 import { builtinModules } from 'module';
 import { dirname, isAbsolute, join, posix, relative, resolve } from 'path';
+import {
+  TsconfigJson,
+  TsconfigPaths,
+  TsconfigReader,
+  readEffectivePaths,
+} from './tsconfig-paths';
 
 /**
  * Resolves import specifiers found in source files to Nx project (or external
@@ -19,15 +25,9 @@ export type SpecifierResolver = (
 ) => string | undefined;
 
 interface PathMappings {
-  paths: Record<string, string[]>;
+  paths: TsconfigPaths;
   /** Absolute directory the mapped paths are relative to. */
   baseDir: string;
-}
-
-interface TsconfigPaths {
-  paths?: Record<string, string[]>;
-  pathsDir?: string;
-  baseUrl?: string;
 }
 
 const NODE_BUILTINS = new Set(builtinModules);
@@ -165,53 +165,20 @@ function readJsonc<T extends object>(file: string): T | undefined {
   }
 }
 
-/**
- * Effective `paths` of a tsconfig, following relative `extends` entries the
- * way TypeScript does: the nearest `paths` replaces inherited ones and
- * resolves against the nearest `baseUrl`, or else against the directory of
- * the config that defines `paths`.
- */
+const diskReader: TsconfigReader = {
+  read: (file) => readJsonc<TsconfigJson>(file),
+  isFile: (file) => existsSync(file),
+  dirname,
+  resolve,
+};
+
 function readPathMappings(tsconfigPath: string): PathMappings | undefined {
-  const { paths, pathsDir, baseUrl } = readTsconfigPaths(tsconfigPath, 0);
+  const { paths, pathsDir, baseUrl } = readEffectivePaths(
+    diskReader,
+    tsconfigPath,
+  );
   if (!paths || !pathsDir) return undefined;
   return { paths, baseDir: baseUrl ?? pathsDir };
-}
-
-const MAX_EXTENDS_DEPTH = 10;
-
-function readTsconfigPaths(file: string, depth: number): TsconfigPaths {
-  const config = readJsonc<{
-    extends?: unknown;
-    compilerOptions?: { paths?: unknown; baseUrl?: unknown };
-  }>(file);
-  if (!config || typeof config !== 'object' || depth > MAX_EXTENDS_DEPTH) {
-    return {};
-  }
-
-  const parents = [config.extends]
-    .flat()
-    .filter((parent): parent is string => typeof parent === 'string')
-    .filter((parent) => parent.startsWith('.'));
-
-  let inherited: TsconfigPaths = {};
-  for (const parent of parents) {
-    let parentPath = resolve(dirname(file), parent);
-    if (!parentPath.endsWith('.json') && !existsSync(parentPath)) {
-      parentPath += '.json';
-    }
-    inherited = { ...inherited, ...readTsconfigPaths(parentPath, depth + 1) };
-  }
-
-  const options = config.compilerOptions;
-  const own: TsconfigPaths = {};
-  if (typeof options?.baseUrl === 'string') {
-    own.baseUrl = resolve(dirname(file), options.baseUrl);
-  }
-  if (options?.paths && typeof options.paths === 'object') {
-    own.paths = options.paths as Record<string, string[]>;
-    own.pathsDir = dirname(file);
-  }
-  return { ...inherited, ...own };
 }
 
 /** Returns the mapped targets of the best `paths` entry for a specifier. */

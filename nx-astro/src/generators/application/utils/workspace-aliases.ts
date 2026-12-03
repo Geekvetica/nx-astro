@@ -1,8 +1,13 @@
 import { Tree, joinPathFragments, readJson } from '@nx/devkit';
 import { posix } from 'path';
+import {
+  TsconfigPaths,
+  TsconfigReader,
+  readEffectivePaths,
+} from '../../../utils/tsconfig-paths';
 import { getRootTsconfigToExtend } from './update-root-tsconfig';
 
-type Paths = Record<string, string[]>;
+type Paths = TsconfigPaths;
 
 interface RootPaths {
   paths: Paths;
@@ -54,61 +59,30 @@ export function rebasePath(
   return rebased.startsWith('.') ? rebased : `./${rebased}`;
 }
 
+const treeReader = (tree: Tree): TsconfigReader => ({
+  read: (file) => {
+    try {
+      return readJson(tree, file);
+    } catch {
+      return undefined;
+    }
+  },
+  isFile: (file) => tree.isFile(file),
+  dirname: (file) => posix.dirname(file),
+  resolve: (directory, relative) => joinPathFragments(directory, relative),
+});
+
 function readRootPaths(tree: Tree): RootPaths | undefined {
   const rootConfig = getRootTsconfigToExtend(tree);
   if (!tree.exists(rootConfig)) return undefined;
 
-  const { paths, pathsDir, baseUrl } = readPaths(tree, rootConfig, 0);
+  const { paths, pathsDir, baseUrl } = readEffectivePaths(
+    treeReader(tree),
+    rootConfig,
+  );
   return paths && pathsDir
     ? { paths, baseDir: baseUrl ?? pathsDir }
     : undefined;
-}
-
-interface InheritedPaths {
-  paths?: Paths;
-  /** Workspace-relative directory of the config that defines `paths`. */
-  pathsDir?: string;
-  /** Workspace-relative `baseUrl`, when one is set. */
-  baseUrl?: string;
-}
-
-const MAX_EXTENDS_DEPTH = 10;
-
-function readPaths(tree: Tree, file: string, depth: number): InheritedPaths {
-  let config: {
-    extends?: unknown;
-    compilerOptions?: { paths?: unknown; baseUrl?: unknown };
-  };
-  try {
-    config = readJson(tree, file);
-  } catch {
-    return {};
-  }
-  if (!config || typeof config !== 'object' || depth > MAX_EXTENDS_DEPTH) {
-    return {};
-  }
-
-  const directory = posix.dirname(file);
-  let result: InheritedPaths = {};
-  for (const parent of [config.extends].flat()) {
-    if (typeof parent !== 'string' || !parent.startsWith('.')) continue;
-    const parentFile = joinPathFragments(directory, parent);
-    const resolved = [parentFile, `${parentFile}.json`].find((candidate) =>
-      tree.isFile(candidate),
-    );
-    if (resolved)
-      result = { ...result, ...readPaths(tree, resolved, depth + 1) };
-  }
-
-  const options = config.compilerOptions;
-  if (typeof options?.baseUrl === 'string') {
-    result.baseUrl = joinPathFragments(directory, options.baseUrl);
-  }
-  if (options?.paths && typeof options.paths === 'object') {
-    result.paths = options.paths as Paths;
-    result.pathsDir = directory;
-  }
-  return result;
 }
 
 const APP_ALIAS: [string, string[]] = ['@/*', ['./src/*']];
