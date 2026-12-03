@@ -28,7 +28,7 @@ import { NormalizedImportOptions } from './normalize-options';
  * // {
  * //   "compilerOptions": {
  * //     "paths": {
- * //       "@myorg/my-app": ["apps/my-app/src/index.ts"]
+ * //       "@myorg/my-app": ["./apps/my-app/src/index.ts"]
  * //     }
  * //   }
  * // }
@@ -76,7 +76,7 @@ import { NormalizedImportOptions } from './normalize-options';
  */
 export function updateTsconfigPaths(
   tree: Tree,
-  options: NormalizedImportOptions
+  options: NormalizedImportOptions,
 ): void {
   const { importPath, projectRoot } = options;
 
@@ -102,7 +102,8 @@ export function updateTsconfigPaths(
     }
 
     // Add or update the path mapping
-    const targetPath = `${projectRoot}/src/index.ts`;
+    // Relative, so that it is valid without baseUrl
+    const targetPath = `./${projectRoot}/src/index.ts`;
     json.compilerOptions.paths[importPath] = [targetPath];
 
     return json;

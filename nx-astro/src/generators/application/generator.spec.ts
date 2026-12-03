@@ -660,4 +660,16 @@ describe('application generator', () => {
       );
     });
   });
+
+  it('should extend the root tsconfig.json when it holds the workspace options', async () => {
+    tree.delete('tsconfig.base.json');
+    tree.write('tsconfig.json', '{ "compilerOptions": { "strict": true } }');
+
+    await applicationGenerator(tree, { name: 'my-app' });
+
+    expect(readJson(tree, 'apps/my-app/tsconfig.base.json').extends).toBe(
+      '../../tsconfig.json',
+    );
+    expect(tree.exists('tsconfig.base.json')).toBe(false);
+  });
 });

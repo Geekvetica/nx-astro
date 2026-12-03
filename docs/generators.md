@@ -35,7 +35,7 @@ nx g @geekvetica/nx-astro:init
 The init generator:
 
 1. Registers the nx-astro plugin in `nx.json` under the `plugins` array
-2. Adds `astro` to your package.json dependencies (unless `skipPackageJson` is true)
+2. Adds `astro` and `@astrojs/node` to your package.json dev dependencies when missing, and installs them (unless `skipPackageJson` is true)
 3. Ensures the plugin is ready to detect Astro projects automatically
 
 ### Example
@@ -169,6 +169,10 @@ apps/my-app/
         ├── ProjectCard.astro     # Project card component
         └── Hero.astro            # Hero component
 ```
+
+### Workspace TypeScript Configuration
+
+The generated project extends the root `tsconfig.base.json`. If the workspace has none, the generator creates it, unless a root `tsconfig.json` already holds the workspace options; then the project extends that file.
 
 ### Project Configuration
 

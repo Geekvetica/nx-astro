@@ -168,4 +168,30 @@ describe('updateRootTsconfig', () => {
       expect(tree.read('tsconfig.base.json', 'utf-8')).toBe(existing);
     });
   });
+
+  describe('root tsconfig.json that holds the workspace options', () => {
+    it('should not create a tsconfig.base.json that would shadow it', () => {
+      tree.delete('tsconfig.base.json');
+      tree.write(
+        'tsconfig.json',
+        '{ "compilerOptions": { "paths": { "@org/ui": ["./libs/ui"] } } }',
+      );
+
+      updateRootTsconfig(tree, 'apps/my-app');
+
+      expect(tree.exists('tsconfig.base.json')).toBe(false);
+    });
+
+    it('should create the base when tsconfig.json extends it, also with comments', () => {
+      tree.delete('tsconfig.base.json');
+      tree.write(
+        'tsconfig.json',
+        '{\n  // solution\n  "extends": "./tsconfig.base.json"\n}',
+      );
+
+      updateRootTsconfig(tree, 'apps/my-app');
+
+      expect(tree.exists('tsconfig.base.json')).toBe(true);
+    });
+  });
 });

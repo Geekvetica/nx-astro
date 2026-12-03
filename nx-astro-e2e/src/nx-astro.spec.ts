@@ -114,6 +114,12 @@ describe('nx-astro e2e', () => {
       runNxCommand('reset', projectDirectory);
     });
 
+    it('should install the Astro packages it adds', () => {
+      expect(
+        fileExists('node_modules/astro/package.json', projectDirectory),
+      ).toBe(true);
+    });
+
     it('should add Astro dependencies to package.json', () => {
       logStep('Verifying Astro dependencies...');
       const packageJson = readJsonFile<{

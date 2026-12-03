@@ -28,7 +28,7 @@ describe('updateTsconfigPaths', () => {
     const tsconfig = JSON.parse(tree.read('tsconfig.base.json', 'utf-8')!);
     expect(tsconfig.compilerOptions.paths).toBeDefined();
     expect(tsconfig.compilerOptions.paths['@myorg/my-astro-app']).toEqual([
-      'apps/my-astro-app/src/index.ts',
+      './apps/my-astro-app/src/index.ts',
     ]);
   });
 
@@ -36,7 +36,7 @@ describe('updateTsconfigPaths', () => {
     options.importPath = undefined;
 
     const originalTsconfig = JSON.parse(
-      tree.read('tsconfig.base.json', 'utf-8')!
+      tree.read('tsconfig.base.json', 'utf-8')!,
     );
 
     updateTsconfigPaths(tree, options);
@@ -54,7 +54,7 @@ describe('updateTsconfigPaths', () => {
 
     const tsconfig = JSON.parse(tree.read('tsconfig.base.json', 'utf-8')!);
     expect(tsconfig.compilerOptions.paths['@myorg/my-astro-app']).toEqual([
-      'apps/my-astro-app/src/index.ts',
+      './apps/my-astro-app/src/index.ts',
     ]);
     // Should still be a single entry, not duplicated
     expect(Object.keys(tsconfig.compilerOptions.paths).length).toBe(1);
@@ -70,7 +70,7 @@ describe('updateTsconfigPaths', () => {
     expect(tsconfig.compilerOptions).toBeDefined();
     expect(tsconfig.compilerOptions.paths).toBeDefined();
     expect(tsconfig.compilerOptions.paths['@myorg/my-astro-app']).toEqual([
-      'apps/my-astro-app/src/index.ts',
+      './apps/my-astro-app/src/index.ts',
     ]);
   });
 
@@ -82,7 +82,7 @@ describe('updateTsconfigPaths', () => {
         compilerOptions: {
           target: 'es2015',
         },
-      })
+      }),
     );
 
     updateTsconfigPaths(tree, options);
@@ -90,7 +90,7 @@ describe('updateTsconfigPaths', () => {
     const tsconfig = JSON.parse(tree.read('tsconfig.base.json', 'utf-8')!);
     expect(tsconfig.compilerOptions.paths).toBeDefined();
     expect(tsconfig.compilerOptions.paths['@myorg/my-astro-app']).toEqual([
-      'apps/my-astro-app/src/index.ts',
+      './apps/my-astro-app/src/index.ts',
     ]);
   });
 
@@ -104,7 +104,7 @@ describe('updateTsconfigPaths', () => {
             '@existing/lib': ['libs/existing/src/index.ts'],
           },
         },
-      })
+      }),
     );
 
     updateTsconfigPaths(tree, options);
@@ -114,7 +114,7 @@ describe('updateTsconfigPaths', () => {
       'libs/existing/src/index.ts',
     ]);
     expect(tsconfig.compilerOptions.paths['@myorg/my-astro-app']).toEqual([
-      'apps/my-astro-app/src/index.ts',
+      './apps/my-astro-app/src/index.ts',
     ]);
   });
 
@@ -126,7 +126,7 @@ describe('updateTsconfigPaths', () => {
 
     const tsconfig = JSON.parse(tree.read('tsconfig.base.json', 'utf-8')!);
     expect(tsconfig.compilerOptions.paths['@scope/my-app']).toEqual([
-      'custom/path/my-app/src/index.ts',
+      './custom/path/my-app/src/index.ts',
     ]);
   });
 
@@ -138,7 +138,7 @@ describe('updateTsconfigPaths', () => {
 
     const tsconfig = JSON.parse(tree.read('tsconfig.base.json', 'utf-8')!);
     expect(tsconfig.compilerOptions.paths['@test/app']).toEqual([
-      'apps/test-app/src/index.ts',
+      './apps/test-app/src/index.ts',
     ]);
   });
 
@@ -152,14 +152,14 @@ describe('updateTsconfigPaths', () => {
             '@myorg/my-astro-app': ['old/path/src/index.ts'],
           },
         },
-      })
+      }),
     );
 
     updateTsconfigPaths(tree, options);
 
     const tsconfig = JSON.parse(tree.read('tsconfig.base.json', 'utf-8')!);
     expect(tsconfig.compilerOptions.paths['@myorg/my-astro-app']).toEqual([
-      'apps/my-astro-app/src/index.ts',
+      './apps/my-astro-app/src/index.ts',
     ]);
   });
 

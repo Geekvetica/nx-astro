@@ -1,4 +1,5 @@
 import { Tree, offsetFromRoot, joinPathFragments } from '@nx/devkit';
+import { getRootTsconfigToExtend } from '../../application/utils/update-root-tsconfig';
 
 /**
  * Creates hybrid TypeScript configuration for imported Astro projects.
@@ -46,7 +47,7 @@ export function createHybridTsconfig(tree: Tree, projectRoot: string): void {
   // Create tsconfig.base.json (extends workspace base, adds JSX settings)
   const baseConfigPath = joinPathFragments(projectRoot, 'tsconfig.base.json');
   const baseConfig = {
-    extends: `${offset}tsconfig.base.json`,
+    extends: `${offset}${getRootTsconfigToExtend(tree)}`,
     compilerOptions: {
       jsx: 'react-jsx',
       jsxImportSource: 'react',

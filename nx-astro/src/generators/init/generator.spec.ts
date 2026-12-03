@@ -1,7 +1,10 @@
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { Tree, readJson, updateJson } from '@nx/devkit';
+import * as devkit from '@nx/devkit';
 import { initGenerator } from './generator';
 import { InitGeneratorSchema } from './schema';
+
+jest.mock('@nx/devkit', () => ({ ...jest.requireActual('@nx/devkit') }));
 
 describe('init generator', () => {
   let tree: Tree;
@@ -354,8 +357,15 @@ describe('init generator', () => {
   });
 
   describe('package installation', () => {
-    it('should return a callback that installs the added dependencies', async () => {
-      expect(await initGenerator(tree, {})).toEqual(expect.any(Function));
+    it('should return the install task for the added dependencies', async () => {
+      const installTask = jest.fn();
+      const addDependencies = jest
+        .spyOn(devkit, 'addDependenciesToPackageJson')
+        .mockReturnValue(installTask);
+
+      expect(await initGenerator(tree, {})).toBe(installTask);
+
+      addDependencies.mockRestore();
     });
 
     it('should not return a callback when skipPackageJson is true', async () => {

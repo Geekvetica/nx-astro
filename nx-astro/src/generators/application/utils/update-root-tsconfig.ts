@@ -1,8 +1,8 @@
-import { Tree, updateJson } from '@nx/devkit';
+import { Tree, readJson, updateJson } from '@nx/devkit';
 
 /**
  * Updates or creates root tsconfig.json and adds project reference. Also
- * creates root tsconfig.base.json when missing.
+ * creates root tsconfig.base.json when project configs need it.
  *
  * This ensures Nx TypeScript sync (@nx/js:typescript-sync) can function
  * properly by maintaining the root solution-style tsconfig.json with
@@ -24,7 +24,7 @@ import { Tree, updateJson } from '@nx/devkit';
  * ```
  */
 export function updateRootTsconfig(tree: Tree, projectRoot: string): void {
-  ensureTsconfigBase(tree);
+  ensureRootTsconfigBase(tree);
 
   // Create root tsconfig.json if it doesn't exist
   if (!tree.exists('tsconfig.json')) {
@@ -64,11 +64,35 @@ export function updateRootTsconfig(tree: Tree, projectRoot: string): void {
 }
 
 /**
- * Creates root tsconfig.base.json when missing. Generated project configs
- * extend it, and some workspaces (such as `--preset apps`) do not have one.
+ * Returns the root config that project configs should extend.
+ *
+ * Nx reads path aliases from tsconfig.base.json when it exists, so creating
+ * one next to a root tsconfig.json that holds the workspace options would
+ * hide them. Such a tsconfig.json is extended directly instead.
  */
-function ensureTsconfigBase(tree: Tree): void {
-  if (!tree.exists('tsconfig.base.json')) {
+export function getRootTsconfigToExtend(
+  tree: Tree,
+): 'tsconfig.base.json' | 'tsconfig.json' {
+  if (tree.exists('tsconfig.base.json') || !tree.exists('tsconfig.json')) {
+    return 'tsconfig.base.json';
+  }
+
+  const { extends: parents } = readJson<{ extends?: string | string[] }>(
+    tree,
+    'tsconfig.json',
+  );
+  const extendsBase = [parents ?? []]
+    .flat()
+    .some((parent) => /^\.\/tsconfig\.base(\.json)?$/.test(parent));
+
+  return extendsBase ? 'tsconfig.base.json' : 'tsconfig.json';
+}
+
+function ensureRootTsconfigBase(tree: Tree): void {
+  if (
+    getRootTsconfigToExtend(tree) === 'tsconfig.base.json' &&
+    !tree.exists('tsconfig.base.json')
+  ) {
     tree.write(
       'tsconfig.base.json',
       JSON.stringify({ compilerOptions: {} }, null, 2) + '\n',
