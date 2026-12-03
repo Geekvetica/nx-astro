@@ -20,8 +20,13 @@ jest.mock('../../utils/command-builder', () => ({
     };
   }),
   buildCommandString: jest.fn(
-    (binary: string, args: string[], rootDir: string) => {
-      return `pnpm exec ${binary} ${args.join(' ')}`.trim();
+    (
+      binary: string,
+      args: string[],
+      rootDir: string,
+      rawArgs: string[] = [],
+    ) => {
+      return `pnpm exec ${binary} ${[...args, ...rawArgs].join(' ')}`.trim();
     },
   ),
 }));
@@ -450,6 +455,30 @@ describe('Test Executor', () => {
       const command = mockExec.mock.calls[0][0];
       expect(command).toContain('--reporter');
       expect(command).toContain('verbose');
+    });
+
+    it('should pass additionalArgs to the command builder as raw args in run mode', async () => {
+      const { buildCommandString } = jest.requireMock(
+        '../../utils/command-builder',
+      );
+      const options: TestExecutorSchema = {
+        testPathPattern: 'src/a b',
+        additionalArgs: ['--bail 1'],
+      };
+
+      mockExec.mockImplementation((cmd: string, opts: any, callback: any) => {
+        callback(null, { stdout: 'Tests passed', stderr: '' });
+        return {} as any;
+      });
+
+      await executor(options, context);
+
+      expect(buildCommandString).toHaveBeenLastCalledWith(
+        'vitest',
+        ['run', '--root', expect.any(String), 'src/a b'],
+        expect.any(String),
+        ['--bail 1'],
+      );
     });
 
     it('should handle additional args', async () => {

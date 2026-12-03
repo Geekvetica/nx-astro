@@ -154,6 +154,7 @@ describe('Build Executor', () => {
         'build',
         ['--root', '/workspace/apps/my-app'],
         '/workspace',
+        [],
       );
 
       // Verify the built command string was passed to execAsync
@@ -239,6 +240,7 @@ describe('Build Executor', () => {
         'build',
         ['--root', '/workspace/apps/my-app', '--outDir', 'dist/custom'],
         '/workspace',
+        [],
       );
     });
   });
@@ -256,6 +258,7 @@ describe('Build Executor', () => {
         'build',
         ['--root', '/workspace/apps/my-app', '--verbose'],
         '/workspace',
+        [],
       );
     });
   });
@@ -273,6 +276,7 @@ describe('Build Executor', () => {
         'build',
         ['--root', '/workspace/apps/my-app', '--mode', 'static'],
         '/workspace',
+        [],
       );
     });
 
@@ -288,6 +292,7 @@ describe('Build Executor', () => {
         'build',
         ['--root', '/workspace/apps/my-app', '--mode', 'server'],
         '/workspace',
+        [],
       );
     });
   });
@@ -356,6 +361,7 @@ describe('Build Executor', () => {
         'build',
         ['--root', '/workspace/apps/my-app', '--site', 'https://example.com'],
         '/workspace',
+        [],
       );
     });
 
@@ -371,6 +377,7 @@ describe('Build Executor', () => {
         'build',
         ['--root', '/workspace/apps/my-app', '--base', '/my-app'],
         '/workspace',
+        [],
       );
     });
 
@@ -384,8 +391,9 @@ describe('Build Executor', () => {
       // Verify buildAstroCommandString was called with additional args
       expect(mockBuildAstroCommandString).toHaveBeenCalledWith(
         'build',
-        ['--root', '/workspace/apps/my-app', '--experimental', '--no-minify'],
+        ['--root', '/workspace/apps/my-app'],
         '/workspace',
+        ['--experimental', '--no-minify'],
       );
     });
   });
@@ -413,6 +421,7 @@ describe('Build Executor', () => {
           '--verbose',
         ],
         '/workspace',
+        [],
       );
     });
   });
@@ -430,6 +439,7 @@ describe('Build Executor', () => {
         'build',
         ['--root', '/custom/root'],
         '/workspace',
+        [],
       );
     });
 
@@ -443,6 +453,7 @@ describe('Build Executor', () => {
         'build',
         ['--root', '/workspace/apps/my-app'],
         '/workspace',
+        [],
       );
     });
   });

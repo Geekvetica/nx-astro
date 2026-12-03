@@ -46,6 +46,20 @@ describe('command-builder', () => {
       expect(quoteShellArg('a\\b', 'linux')).toBe("'a\\b'");
     });
 
+    it('should re-quote a value already wrapped in matching quotes', () => {
+      expect(quoteShellArg('"/my work/app"', 'linux')).toBe("'/my work/app'");
+      expect(quoteShellArg("'/my work/app'", 'linux')).toBe("'/my work/app'");
+      expect(quoteShellArg('"/my work/app"', 'win32')).toBe('"/my work/app"');
+    });
+
+    it('should double trailing backslashes on Windows', () => {
+      expect(quoteShellArg('C:\\my work\\', 'win32')).toBe('"C:\\my work\\\\"');
+    });
+
+    it('should double backslashes before a quote on Windows', () => {
+      expect(quoteShellArg('a b\\"c', 'win32')).toBe('"a b\\\\""c"');
+    });
+
     it('should quote an empty argument', () => {
       expect(quoteShellArg('', 'linux')).toBe("''");
     });
@@ -510,6 +524,38 @@ describe('command-builder', () => {
         command: 'bunx',
         args: ['vitest', 'run'],
       });
+    });
+  });
+
+  describe('raw additional arguments', () => {
+    beforeEach(() => {
+      vol.fromJSON({ '/project/pnpm-lock.yaml': '' });
+    });
+
+    it('should append raw args verbatim after quoted args for astro commands', () => {
+      const result = buildAstroCommandString(
+        'build',
+        ['--root', '/my work/app'],
+        '/project',
+        ['--site https://example.com', '"a b"', "--x='y z'"],
+      );
+
+      expect(result).toBe(
+        "pnpm exec astro build --root '/my work/app' --site https://example.com \"a b\" --x='y z'",
+      );
+    });
+
+    it('should append raw args verbatim after quoted args for other binaries', () => {
+      const result = buildCommandString(
+        'vitest',
+        ['run', '--root', '/my work/app'],
+        '/project',
+        ['--bail 1'],
+      );
+
+      expect(result).toBe(
+        "pnpm exec vitest run --root '/my work/app' --bail 1",
+      );
     });
   });
 

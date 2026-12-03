@@ -1,27 +1,50 @@
 import { detectPackageManager } from './dependency-checker';
 
 /**
- * Quotes one argument for the shell that child_process.exec uses (sh on POSIX,
- * cmd.exe on Windows) so paths with spaces and shell metacharacters from
- * options stay a single literal argument. Simple arguments are left untouched.
+ * Quotes one executor-added argument (a path or typed option value) for the
+ * shell that child_process.exec uses (sh on POSIX, cmd.exe on Windows) so
+ * spaces and shell metacharacters stay one literal argument. Simple arguments
+ * are left untouched. A value already wrapped in matching quotes (the old
+ * workaround for spaces) is unwrapped and quoted again.
+ *
+ * Windows quoting is best effort: backslashes before a quote or at the end are
+ * doubled and `"` becomes `""`, but cmd.exe still expands `%VAR%` inside
+ * double quotes.
  */
 export function quoteShellArg(
   arg: string,
   platform: NodeJS.Platform = process.platform,
 ): string {
   const isWindows = platform === 'win32';
+  const wrapped = /^(["'])([\s\S]*)\1$/.exec(arg);
+  if (wrapped && !wrapped[2].includes(wrapped[1])) {
+    arg = wrapped[2];
+  }
   const safe = isWindows ? /^[\w@+=:,./\\-]+$/ : /^[\w@+=:,./-]+$/;
   if (safe.test(arg)) {
     return arg;
   }
   if (isWindows) {
-    return `"${arg.replace(/"/g, '""')}"`;
+    const escaped = arg.replace(/(\\*)"/g, '$1$1""').replace(/(\\+)$/, '$1$1');
+    return `"${escaped}"`;
   }
   return `'${arg.replace(/'/g, `'\\''`)}'`;
 }
 
-function joinCommand(command: string, args: string[]): string {
-  return [command, ...args.map((arg) => quoteShellArg(arg))].join(' ');
+/**
+ * Joins the command, the quoted executor-added args and the raw args.
+ * rawArgs (additionalArgs) are trusted workspace config and are appended
+ * verbatim so existing entries such as '--site https://x' keep being split by
+ * the shell.
+ */
+function joinCommand(
+  command: string,
+  args: string[],
+  rawArgs: string[] = [],
+): string {
+  return [command, ...args.map((arg) => quoteShellArg(arg)), ...rawArgs].join(
+    ' ',
+  );
 }
 
 /**
@@ -82,6 +105,7 @@ export function buildAstroCommand(
  * @param subcommand - Astro subcommand (e.g., 'check', 'build', 'dev', 'sync')
  * @param args - Additional arguments for the command
  * @param rootDir - Root directory of the workspace (for package manager detection)
+ * @param rawArgs - Arguments appended verbatim (additionalArgs), not quoted
  * @returns Complete command string ready for execution
  *
  * @example
@@ -93,13 +117,14 @@ export function buildAstroCommandString(
   subcommand: string,
   args: string[],
   rootDir: string,
+  rawArgs: string[] = [],
 ): string {
   const { command, args: cmdArgs } = buildAstroCommand(
     subcommand,
     args,
     rootDir,
   );
-  return joinCommand(command, cmdArgs);
+  return joinCommand(command, cmdArgs, rawArgs);
 }
 
 /**
@@ -134,6 +159,7 @@ export function buildCommand(
  * @param binary - Binary to execute (e.g., 'vitest', 'eslint', 'prettier')
  * @param args - Arguments for the command
  * @param rootDir - Root directory of the workspace (for package manager detection)
+ * @param rawArgs - Arguments appended verbatim (additionalArgs), not quoted
  * @returns Complete command string ready for execution
  *
  * @example
@@ -145,7 +171,8 @@ export function buildCommandString(
   binary: string,
   args: string[],
   rootDir: string,
+  rawArgs: string[] = [],
 ): string {
   const { command, args: cmdArgs } = buildCommand(binary, args, rootDir);
-  return joinCommand(command, cmdArgs);
+  return joinCommand(command, cmdArgs, rawArgs);
 }

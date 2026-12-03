@@ -136,8 +136,13 @@ describe('Check Executor', () => {
 
     // Default command-builder mock implementations
     mockBuildAstroCommandString.mockImplementation(
-      (subcommand: string, args: string[], rootDir: string) => {
-        return `bunx astro ${subcommand} ${args.join(' ')}`;
+      (
+        subcommand: string,
+        args: string[],
+        rootDir: string,
+        rawArgs: string[] = [],
+      ) => {
+        return `bunx astro ${subcommand} ${[...args, ...rawArgs].join(' ')}`;
       },
     );
 
@@ -383,6 +388,26 @@ describe('Check Executor', () => {
       const command = execCall[0];
       expect(command).toContain('--config');
       expect(command).toContain('custom.config.mjs');
+    });
+
+    it('should pass additionalArgs to the command builder as raw args after the root', async () => {
+      const options: CheckExecutorSchema = {
+        additionalArgs: ['--site https://example.com'],
+      };
+
+      mockExec.mockImplementation((cmd: string, opts: any, callback: any) => {
+        callback(null, { stdout: '', stderr: '' });
+        return {} as any;
+      });
+
+      await checkExecutor(options, context);
+
+      expect(mockBuildAstroCommandString).toHaveBeenCalledWith(
+        'check',
+        ['--root', '/workspace/apps/my-app'],
+        '/workspace',
+        ['--site https://example.com'],
+      );
     });
 
     it('should handle additional args', async () => {

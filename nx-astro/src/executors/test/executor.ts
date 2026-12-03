@@ -74,17 +74,16 @@ export default async function testExecutor(
       args.push(options.testPathPattern);
     }
 
-    // Add additional arguments
-    if (options.additionalArgs && options.additionalArgs.length > 0) {
-      args.push(...options.additionalArgs);
-    }
+    // additionalArgs are trusted config: spawn gets them as separate entries,
+    // exec gets them appended verbatim so the shell splits them as before
+    const additionalArgs = options.additionalArgs ?? [];
 
     // Watch mode: use spawn (keep running)
     // Run mode: use exec (exit after completion)
     if (useWatchMode) {
-      return await runWatchMode(args, context);
+      return await runWatchMode([...args, ...additionalArgs], context);
     } else {
-      return await runTestMode(args, context);
+      return await runTestMode(args, additionalArgs, context);
     }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
@@ -102,9 +101,15 @@ export default async function testExecutor(
  */
 async function runTestMode(
   args: string[],
+  additionalArgs: string[],
   context: ExecutorContext,
 ): Promise<TestExecutorOutput> {
-  const command = buildCommandString('vitest', args, context.root);
+  const command = buildCommandString(
+    'vitest',
+    args,
+    context.root,
+    additionalArgs,
+  );
 
   logger.info(`Executing: ${command}`);
 

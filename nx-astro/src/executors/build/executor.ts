@@ -80,16 +80,12 @@ export default async function buildExecutor(
       commandArgs.push('--config', options.config);
     }
 
-    // Add additional arguments
-    if (options.additionalArgs && options.additionalArgs.length > 0) {
-      commandArgs.push(...options.additionalArgs);
-    }
-
     // Build command string with package manager prefix
     const commandString = buildAstroCommandString(
       'build',
       commandArgs,
       context.root,
+      options.additionalArgs ?? [],
     );
     logger.info(`Executing: ${commandString}`);
 
