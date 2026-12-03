@@ -1,5 +1,5 @@
 import { CreateDependenciesContext, parseJson } from '@nx/devkit';
-import { existsSync, readFileSync } from 'fs';
+import { existsSync, readFileSync, statSync } from 'fs';
 import { builtinModules } from 'module';
 import { dirname, isAbsolute, join, posix, relative, resolve } from 'path';
 import {
@@ -82,35 +82,70 @@ export function createSpecifierResolver(
     return byName;
   });
 
+  const existsCache = new Map<string, boolean>();
+  const exists = (absolutePath: string): boolean => {
+    if (!existsCache.has(absolutePath)) {
+      existsCache.set(absolutePath, moduleExists(absolutePath));
+    }
+    return existsCache.get(absolutePath) as boolean;
+  };
+
+  /**
+   * Picks the project a mapped specifier resolves to. Like TypeScript, targets
+   * are tried in order until one exists. When none does, a target in another
+   * project (never the source or the root project) is still a good guess.
+   */
   const resolveWithMappings = (
     specifier: string,
     mappings: PathMappings,
+    sourceProject: string,
   ): string | undefined => {
-    for (const target of matchPaths(mappings.paths, specifier)) {
-      const workspacePath = toWorkspacePath(resolve(mappings.baseDir, target));
-      const project = workspacePath && findProjectOfPath(workspacePath);
-      if (project) return project;
-    }
-    return undefined;
+    const candidates = matchPaths(mappings.paths, specifier)
+      .map((target) => resolve(mappings.baseDir, target))
+      .map((absolute) => ({
+        absolute,
+        project: findProjectOfWorkspacePath(absolute),
+      }));
+
+    const existing = candidates.find(
+      ({ project, absolute }) => project && exists(absolute),
+    );
+    if (existing) return existing.project;
+
+    return candidates.find(
+      ({ project }) =>
+        project && project !== sourceProject && !isRootProject(project),
+    )?.project;
   };
 
-  return (specifier, sourceFile, sourceProject) => {
-    if (isIgnoredSpecifier(specifier)) return undefined;
+  const findProjectOfWorkspacePath = (absolute: string) => {
+    const workspacePath = toWorkspacePath(absolute);
+    return workspacePath ? findProjectOfPath(workspacePath) : undefined;
+  };
 
+  const isRootProject = (name: string) =>
+    rootsLongestFirst.some((p) => p.name === name && p.root === '.');
+
+  return (specifier, sourceFile, sourceProject) => {
     if (specifier.startsWith('.')) {
       const path = posix.join(posix.dirname(sourceFile), stripQuery(specifier));
       return path.startsWith('..') ? undefined : findProjectOfPath(path);
     }
 
+    // Mappings come first: aliases such as "#ui/*" or "~/x" look like
+    // specifiers that would otherwise be ignored
     const sourceRoot = projects[sourceProject]?.root;
     const ownConfig =
       sourceRoot && normalizeRoot(sourceRoot) !== '.'
         ? mappingsOf(join(workspaceRoot, sourceRoot, 'tsconfig.json'))
         : undefined;
     for (const mappings of [ownConfig, ...rootMappings()]) {
-      const project = mappings && resolveWithMappings(specifier, mappings);
+      const project =
+        mappings && resolveWithMappings(specifier, mappings, sourceProject);
       if (project) return project;
     }
+
+    if (isIgnoredSpecifier(specifier)) return undefined;
 
     const packageName = toPackageName(specifier);
     return (
@@ -118,6 +153,40 @@ export function createSpecifierResolver(
       (externalNodes?.[`npm:${packageName}`] ? `npm:${packageName}` : undefined)
     );
   };
+}
+
+const MODULE_EXTENSIONS = [
+  '.astro',
+  '.ts',
+  '.tsx',
+  '.mts',
+  '.cts',
+  '.js',
+  '.jsx',
+  '.mjs',
+  '.cjs',
+  '.vue',
+  '.svelte',
+  '.css',
+  '.json',
+];
+
+/** Whether a module file exists at the path, with or without an extension. */
+function moduleExists(absolutePath: string): boolean {
+  const isFile = (file: string) => {
+    try {
+      return statSync(file).isFile();
+    } catch {
+      return false;
+    }
+  };
+  return [
+    absolutePath,
+    ...MODULE_EXTENSIONS.map((extension) => absolutePath + extension),
+    ...MODULE_EXTENSIONS.map((extension) =>
+      join(absolutePath, `index${extension}`),
+    ),
+  ].some(isFile);
 }
 
 function normalizeRoot(root: string): string {
@@ -212,5 +281,13 @@ function matchPaths(
   }
   return (best?.targets ?? [])
     .filter((target) => typeof target === 'string')
-    .map((target) => target.replace('*', best?.match ?? ''));
+    .map((target) => substituteWildcard(target, best?.match ?? ''));
+}
+
+/** TypeScript allows a single `*`; the match is inserted literally. */
+function substituteWildcard(target: string, match: string): string {
+  const star = target.indexOf('*');
+  return star === -1
+    ? target
+    : target.slice(0, star) + match + target.slice(star + 1);
 }
