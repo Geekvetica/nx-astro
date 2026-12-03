@@ -342,4 +342,28 @@ describe('createDependencies', () => {
     expect(deps).toHaveLength(1);
     expect(deps[0]).toMatchObject({ target: 'ui' });
   });
+
+  it('should not throw when analysing a file fails unexpectedly', async () => {
+    const extract = jest
+      .spyOn(require('./utils/astro-imports'), 'extractAstroImports')
+      .mockImplementationOnce(() => {
+        throw new Error('boom');
+      });
+    const context = buildContext({
+      projects: { app: 'apps/app', ui: 'libs/ui' },
+      files: {
+        'apps/app/src/pages/a.astro': page(`import '@my/a';`),
+        'apps/app/src/pages/b.astro': page(
+          `import '../../../../libs/ui/src/a.ts';`,
+        ),
+      },
+    });
+
+    const deps = await createDependencies({}, context);
+
+    expect(deps.map((d) => 'sourceFile' in d && d.sourceFile)).toEqual([
+      'apps/app/src/pages/b.astro',
+    ]);
+    extract.mockRestore();
+  });
 });
