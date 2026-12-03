@@ -12,6 +12,8 @@ import {
   writeFile,
 } from './helpers/test-utils';
 
+const nxMajor = process.env.NX_E2E_MAJOR || '24';
+
 describe('nx-astro e2e', () => {
   let projectDirectory: string;
   const testAppName = 'test-app';
@@ -76,7 +78,7 @@ describe('nx-astro e2e', () => {
       expect(`pnpm@${version}`).toBe(pinned);
     });
 
-    it('[169-S03] resolves a single @nx/devkit version in an Nx 23 host', () => {
+    it('[169-S03] resolves a single @nx/devkit version matching the Nx host major', () => {
       logStep('Verifying a single @nx/devkit version is installed...');
       const output = execSync('pnpm ls @nx/devkit --depth Infinity --json', {
         cwd: projectDirectory,
@@ -86,7 +88,7 @@ describe('nx-astro e2e', () => {
       const versions = collectPackageVersions(JSON.parse(output), '@nx/devkit');
 
       expect(versions.size).toBe(1);
-      expect([...versions][0]).toMatch(/^23\./);
+      expect([...versions][0]).toMatch(new RegExp(`^${nxMajor}\\.`));
     });
   });
 
@@ -672,10 +674,14 @@ function createTestProject() {
  * Creates the workspace in projectDirectory and adds tsconfig.base.json
  */
 function setUpTestProject(projectName: string, projectDirectory: string) {
-  // Pinned to the newest Nx major in the plugin's peer range (nx-astro/package.json):
+  // nxMajor defaults to the newest Nx major in the plugin's peer range (nx-astro/package.json):
   // @latest moves to majors the plugin does not support yet. Raise it with that range.
+  // CI sets NX_E2E_MAJOR to cover the older majors too.
+  if (!/^\d+$/.test(nxMajor)) {
+    throw new Error(`NX_E2E_MAJOR must be a major version (got "${nxMajor}")`);
+  }
   execSync(
-    `npx create-nx-workspace@23 ${projectName} --preset apps --nxCloud=skip --no-interactive --skipGit --pm pnpm`,
+    `npx create-nx-workspace@${nxMajor} ${projectName} --preset apps --nxCloud=skip --no-interactive --skipGit --pm pnpm`,
     {
       cwd: dirname(projectDirectory),
       stdio: 'inherit',
