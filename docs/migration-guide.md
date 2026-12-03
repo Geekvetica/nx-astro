@@ -46,7 +46,7 @@ Before migrating, ensure you have:
 
 ### System Requirements
 
-- Node.js 18+ installed
+- Node.js 22.12.0+ installed (22.23.4+ for Astro 7.4.7 and newer)
 - npm, yarn, or pnpm package manager
 - Git (for version control)
 

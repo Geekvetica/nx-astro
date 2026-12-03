@@ -97,10 +97,10 @@
 
 - **Language**: TypeScript
 - **Build**: @nx/js:tsc
-- **Testing**: Jest + @nx/jest
+- **Testing**: Jest (run directly, with the `@nx/jest` preset)
 - **Package Manager**: pnpm
-- **Target Node**: 18.x+
-- **Nx Version**: 21.6.4
+- **Target Node**: 22.x+
+- **Nx Version**: 24.1.0 (supports 22.x, 23.x and 24.x hosts)
 
 ## Key Files to Create
 

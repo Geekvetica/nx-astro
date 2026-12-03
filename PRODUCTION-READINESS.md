@@ -151,9 +151,9 @@ Before publishing to npm, complete these final steps:
 
 Document any known limitations or edge cases:
 
-1. **E2E Tests** - Require local npm registry setup (verdaccio)
-2. **Astro Versions** - Currently targets Astro 5.0.3+
-3. **Node.js Versions** - Requires Node.js 18.17.0 or higher
+1. **E2E Tests** - Install a tarball of the built plugin into a generated Nx workspace
+2. **Astro Versions** - Supports Astro 5.x, 6.x and 7.x
+3. **Node.js Versions** - Requires Node.js 22.12.0 or higher
 4. **Package Managers** - Tested with pnpm, npm, and yarn
 
 ## Production Status

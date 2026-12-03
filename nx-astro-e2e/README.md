@@ -105,6 +105,16 @@ The test suite includes helper utilities in `src/helpers/test-utils.ts`:
 pnpx nx e2e nx-astro-e2e
 ```
 
+### Run against another Nx major
+
+The generated workspace uses Nx 24 by default. CI runs Nx 22, 23 and 24.
+
+```bash
+NX_E2E_MAJOR=22 pnpx nx e2e nx-astro-e2e
+```
+
+`create-nx-workspace` may behave differently when it detects an AI agent: it has set up the latest Nx instead of the requested major. Clear variables such as `CLAUDECODE` and `AI_AGENT` if the single `@nx/devkit` test fails there.
+
 ### Run with verbose output
 
 ```bash

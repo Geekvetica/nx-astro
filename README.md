@@ -35,10 +35,17 @@ An Nx plugin for [Astro](https://astro.build) that provides generators and execu
 
 ### New Workspace
 
-Create a new Nx workspace with Astro:
+Create a new Nx workspace, then add the plugin to it:
 
 ```bash
-npx create-nx-workspace@latest my-workspace --preset=@geekvetica/nx-astro
+npx create-nx-workspace@latest my-workspace --preset=apps --pm=pnpm
+cd my-workspace
+pnpm add -Dw @geekvetica/nx-astro
+pnpm exec nx g @geekvetica/nx-astro:init
+pnpm install # installs the Astro packages init added
+
+# Generated apps extend this file, which the apps preset does not create
+echo '{ "compilerOptions": {} }' > tsconfig.base.json
 ```
 
 ### Existing Workspace
@@ -653,7 +660,7 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
       - run: pnpm nx affected -t lint test build --base=origin/main
@@ -754,10 +761,12 @@ Releases are created locally with Nx Release and published by GitHub Actions. Se
 
 ## Requirements
 
-- Node.js 22.12.0 or later
+- Node.js 22.12.0 or later (22.23.4 or later for Astro 7.4.7 and newer)
 - Nx 22.x, 23.x, or 24.x
 - Astro 5.x, 6.x, or 7.x
 - Package manager: bun, pnpm, yarn, or npm
+
+On Nx 22 or 23, declare `@nx/devkit` and `@nx/js` in your workspace at the same version as `nx`. Otherwise a fresh pnpm install may resolve them to Nx 24, next to your older `nx`.
 
 ## Package Manager Support
 

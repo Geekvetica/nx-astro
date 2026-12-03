@@ -107,8 +107,8 @@ Never contributed to open source before? We'd love to have you! Here's how to ge
 
 Before contributing, ensure you have:
 
-- **Node.js** 18.0.0 or higher
-- **npm**, **yarn**, or **pnpm** package manager
+- **Node.js** 22.23.4 or higher
+- **pnpm** package manager
 - **Git** for version control
 - A **GitHub account**
 
@@ -339,7 +339,7 @@ describe('@geekvetica/nx-astro e2e', () => {
 nx test nx-astro
 
 # Run specific test file
-nx test nx-astro --testFile=application.spec.ts
+nx test nx-astro --testPathPatterns=add-export.spec.ts
 
 # Run with coverage
 nx test nx-astro --coverage
@@ -574,9 +574,9 @@ Create a bug report with:
 5. **Actual behavior**: What actually happens
 6. **Environment**:
    - OS: macOS 14.0
-   - Node: 18.17.0
-   - Nx: 21.6.4
-   - @geekvetica/nx-astro: 1.0.0
+   - Node: 22.23.4
+   - Nx: 24.1.0
+   - @geekvetica/nx-astro: 3.1.0
 7. **Additional context**: Screenshots, logs, etc.
 
 ### Feature Requests

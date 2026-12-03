@@ -346,10 +346,12 @@ Optimize your CI pipeline with affected detection:
 
 - **Nx**: 22.x, 23.x, or 24.x
 - **Astro**: 5.x, 6.x, or 7.x
-- **Node.js**: 22.12.0 or higher (project-wide minimum for all supported Astro versions)
+- **Node.js**: 22.12.0 or higher (22.23.4 or higher for Astro 7.4.7 and newer)
 - **TypeScript**: 5.9.x or 6.x (`astro check` does not support TypeScript 7 yet)
 
-Astro 5.x and 6.x are still supported by this plugin, but they use the same Node.js 22.12.0+ baseline as Astro 7.x.
+Astro 5.x and 6.x are still supported, with the same Node.js 22.12.0 minimum. Recent Astro 7 releases need a newer Node.js 22: Astro 7.4.7 and later require 22.23.4.
+
+On Nx 22 or 23, declare `@nx/devkit` and `@nx/js` in your workspace at the same version as `nx`. Otherwise a fresh pnpm install may resolve them to Nx 24, next to your older `nx`.
 
 ## Version Support
 
@@ -360,6 +362,11 @@ Astro 5.x and 6.x are still supported by this plugin, but they use the same Node
 | 2.x      | 5.x   | >=22.12.0 | Active |
 | 2.x      | 6.x   | >=22.12.0 | Active |
 | 2.x      | 7.x   | >=22.12.0 | Active |
+| 3.x      | 5.x   | >=22.12.0 | Active |
+| 3.x      | 6.x   | >=22.12.0 | Active |
+| 3.x      | 7.x   | >=22.12.0 | Active |
+
+Nx 22 and 23 are supported since 3.0.0, and Nx 24 since 3.1.0.
 
 ### Astro Version Selection
 
@@ -381,7 +388,7 @@ nx g @geekvetica/nx-astro:init --astro-version=5
 
 The plugin will automatically detect an existing Astro installation and use that version range.
 
-Note: regardless of Astro major version selection, this plugin requires Node.js 22.12.0 or higher.
+Note: regardless of Astro major version selection, this plugin requires Node.js 22.12.0 or higher. Your Astro version may require a newer one.
 
 ### Migrating from Astro 6 to Astro 7
 

@@ -195,14 +195,22 @@ Located in `nx-astro/src/utils/`:
 
 ```
 utils/
-├── astro-config.ts                # Astro config utilities
-├── astro-config.spec.ts           # Tests
-├── file-utils.ts                  # File operations
-├── file-utils.spec.ts             # Tests
-├── package-json.ts                # package.json utilities
-├── package-json.spec.ts           # Tests
-├── versions.ts                    # Dependency versions
-└── index.ts                       # Utility exports
+├── astro-config-parser.spec.ts
+├── astro-config-parser.ts
+├── command-builder.spec.ts
+├── command-builder.ts
+├── dependency-checker.spec.ts
+├── dependency-checker.ts
+├── path-utils.spec.ts
+├── path-utils.ts
+├── sync-astrojs-deps.spec.ts
+├── sync-astrojs-deps.ts
+├── task-builder.spec.ts
+├── task-builder.ts
+├── version-compatibility.spec.ts
+├── version-compatibility.ts
+├── version-detector.spec.ts
+└── version-detector.ts
 ```
 
 **Purpose:**
@@ -585,8 +593,8 @@ Located in root `package.json`:
     "@nx/jest": "24.1.0",
     "@nx/js": "24.1.0",
     "typescript": "6.0.3",
-    "jest": "^30.4.2",
-    "@types/node": "25.6.2"
+    "jest": "^30.5.2",
+    "@types/node": "26.6.11"
   }
 }
 ```
@@ -612,7 +620,8 @@ Located in `nx-astro/package.json`:
 
 Dependency versions are managed in:
 
-- `nx-astro/src/utils/versions.ts` - Runtime version constraints
+- `nx-astro/src/utils/version-compatibility.ts` and `version-detector.ts` - Astro version handling
+- `nx-astro/package.json` - Nx and Astro ranges for consumers
 - `package.json` files - Build-time dependencies
 
 ## Documentation Structure
