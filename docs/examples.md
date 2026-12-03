@@ -615,17 +615,16 @@ export const collections = { blog };
 
 ### Blog Posts
 
+`src/content/blog/first-post.md`:
+
 ```markdown
-<!-- src/content/blog/first-post.md -->
-
 ---
-
-title: "Getting Started with Astro and Nx"
-description: "Learn how to build fast websites with Astro in an Nx monorepo"
+title: 'Getting Started with Astro and Nx'
+description: 'Learn how to build fast websites with Astro in an Nx monorepo'
 pubDate: 2025-01-15
-author: "John Doe"
-tags: ["astro", "nx", "tutorial"]
-image: "/images/blog/first-post.jpg"
+author: 'John Doe'
+tags: ['astro', 'nx', 'tutorial']
+image: '/images/blog/first-post.jpg'
 ---
 
 # Getting Started
