@@ -29,7 +29,10 @@ export function detectPackageManager(
   rootDir: string,
 ): 'bun' | 'pnpm' | 'yarn' | 'npm' {
   // First check lock files (most reliable indicator of actual package manager used)
-  if (existsSync(join(rootDir, 'bun.lockb'))) {
+  if (
+    existsSync(join(rootDir, 'bun.lockb')) ||
+    existsSync(join(rootDir, 'bun.lock'))
+  ) {
     return 'bun';
   }
   if (existsSync(join(rootDir, 'pnpm-lock.yaml'))) {
@@ -70,18 +73,20 @@ export function detectPackageManager(
  * @param packageName - Name of the npm package to install
  * @param packageManager - Package manager to use
  * @param dev - Whether to install as devDependency (default: true)
+ * @param rootDir - Workspace root; pnpm needs -w to add to a workspace root
  * @returns Installation command string (e.g., 'bun add -d @astrojs/check')
  */
 export function getInstallCommand(
   packageName: string,
   packageManager: string,
   dev = true,
+  rootDir?: string,
 ): string {
   switch (packageManager) {
     case 'bun':
       return dev ? `bun add -d ${packageName}` : `bun add ${packageName}`;
     case 'pnpm':
-      return dev ? `pnpm add -D ${packageName}` : `pnpm add ${packageName}`;
+      return pnpmAddCommand(packageName, dev, rootDir);
     case 'yarn':
       return dev ? `yarn add -D ${packageName}` : `yarn add ${packageName}`;
     case 'npm':
@@ -94,4 +99,15 @@ export function getInstallCommand(
         ? `npm install --save-dev ${packageName}`
         : `npm install ${packageName}`;
   }
+}
+
+function pnpmAddCommand(
+  packageName: string,
+  dev: boolean,
+  rootDir?: string,
+): string {
+  // pnpm refuses to add to a workspace root without -w
+  const workspaceFlag =
+    rootDir && existsSync(join(rootDir, 'pnpm-workspace.yaml')) ? ' -w' : '';
+  return `pnpm add${dev ? ' -D' : ''}${workspaceFlag} ${packageName}`;
 }

@@ -84,6 +84,14 @@ describe('dependency-checker', () => {
       expect(result).toBe('bun');
     });
 
+    it('should detect bun from the text lockfile bun.lock', () => {
+      vol.fromJSON({
+        '/project/bun.lock': '',
+      });
+
+      expect(detectPackageManager('/project')).toBe('bun');
+    });
+
     it('should detect pnpm from pnpm-lock.yaml', () => {
       // Arrange
       vol.fromJSON({
@@ -301,6 +309,46 @@ describe('dependency-checker', () => {
 
       // Assert
       expect(result).toBe('bun add -d @astrojs/check');
+    });
+
+    it('should add -w for pnpm at a workspace root', () => {
+      vol.fromJSON({
+        '/project/pnpm-workspace.yaml': 'packages: []',
+      });
+
+      const result = getInstallCommand('astro', 'pnpm', true, '/project');
+
+      expect(result).toBe('pnpm add -D -w astro');
+    });
+
+    it('should add -w to a pnpm production install at a workspace root', () => {
+      vol.fromJSON({
+        '/project/pnpm-workspace.yaml': 'packages: []',
+      });
+
+      const result = getInstallCommand('astro', 'pnpm', false, '/project');
+
+      expect(result).toBe('pnpm add -w astro');
+    });
+
+    it('should not add -w for pnpm without pnpm-workspace.yaml', () => {
+      vol.fromJSON({
+        '/project/package.json': '{}',
+      });
+
+      const result = getInstallCommand('astro', 'pnpm', true, '/project');
+
+      expect(result).toBe('pnpm add -D astro');
+    });
+
+    it('should not add -w for other package managers in a pnpm workspace dir', () => {
+      vol.fromJSON({
+        '/project/pnpm-workspace.yaml': 'packages: []',
+      });
+
+      expect(getInstallCommand('astro', 'npm', true, '/project')).toBe(
+        'npm install --save-dev astro',
+      );
     });
 
     it('should handle unknown package manager by defaulting to npm dev', () => {

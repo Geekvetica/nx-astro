@@ -48,7 +48,12 @@ function validateAstroDependency(
 
   // Package is not installed
   const packageManager = detectPackageManager(context.root);
-  const installCommand = getInstallCommand('astro', packageManager, true);
+  const installCommand = getInstallCommand(
+    'astro',
+    packageManager,
+    true,
+    context.root,
+  );
 
   // Show installation instructions
   const errorMessage = [
@@ -112,6 +117,7 @@ async function validateCheckDependency(
     '@astrojs/check',
     packageManager,
     true,
+    context.root,
   );
 
   // Auto-install if enabled

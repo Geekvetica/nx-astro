@@ -724,6 +724,21 @@ describe('Check Executor', () => {
       expect(result.error).toContain('pnpm add -D @astrojs/check');
     });
 
+    it('should suggest pnpm add -w at a pnpm workspace root', async () => {
+      mockExistsSync.mockImplementation((path: string) => {
+        if (path.includes('node_modules/astro')) return true;
+        if (path.includes('node_modules/@astrojs/check')) return false;
+        if (path.includes('pnpm-lock.yaml')) return true;
+        if (path.includes('pnpm-workspace.yaml')) return true;
+        return false;
+      });
+
+      const result = await checkExecutor({}, context);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('pnpm add -D -w @astrojs/check');
+    });
+
     it('should detect yarn package manager from yarn.lock', async () => {
       const options: CheckExecutorSchema = {};
 
