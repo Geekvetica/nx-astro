@@ -110,10 +110,10 @@ The pipeline enforces a minimum code coverage of 80%. This can be adjusted in th
 
 ```bash
 # On PRs (only affected projects)
-npx nx affected -t test --base=origin/<PR base branch> --head=HEAD --parallel=3 --configuration=ci
+pnpm exec nx affected -t test --base=origin/<PR base branch> --head=HEAD --parallel=3 --configuration=ci
 
 # On main branch (all projects)
-npx nx run-many -t test --all --parallel=3 --configuration=ci
+pnpm exec nx run-many -t test --all --parallel=3 --configuration=ci
 ```
 
 #### 4. Build
@@ -374,38 +374,16 @@ The packed contents carry the _current_ version from `nx-astro/package.json`, no
 
 ## Branch Protection
 
-### Recommended Settings
+### Ruleset for `main`
 
-Configure branch protection for `main` branch:
+`main` is protected by the `general` ruleset (**Settings → Rules → Rulesets**):
 
-**GitHub Settings → Branches → Branch protection rules:**
+- **Restrict deletions** and **Block force pushes**: on
+- **Require a pull request**: 0 approvals, all conversations resolved, merge commits allowed
+- **Require status checks**: `CI Success` from GitHub Actions; branches do not have to be up to date
+- **Bypass list**: organization admins, always
 
-1. **Require pull request reviews**
-   - Required approvals: 1
-   - Dismiss stale reviews on new commits: ✓
-
-2. **Require status checks to pass**
-   - Require branches to be up to date: ✓
-   - Required status checks:
-     - `CI Success` (this aggregates all CI jobs)
-
-3. **Require conversation resolution**
-   - All conversations must be resolved: ✓
-
-4. **Require linear history** (optional)
-   - Prevents merge commits: ✓
-
-5. **Include administrators**
-   - Apply rules to admins: ✓
-
-6. **Restrict who can push**
-   - Allow only maintainers to push directly
-
-7. **Allow force pushes**
-   - Disable force pushes: ✗
-
-8. **Allow deletions**
-   - Prevent branch deletion: ✗
+The bypass exists for the release push: `git push --follow-tags` sends the version commit straight to `main`. Do not use it to merge a pull request with failing CI. The `release-tags` ruleset protects `v*` tags separately.
 
 ### Why Only Require "CI Success"?
 
@@ -527,13 +505,13 @@ pnpm exec nx format:check --all
 pnpm exec nx run-many -t lint --all --parallel=3
 
 # Run tests with coverage
-npx nx run-many -t test --all --parallel=3 --configuration=ci
+pnpm exec nx run-many -t test --all --parallel=3 --configuration=ci
 
 # Build plugin
-npx nx build nx-astro
+pnpm exec nx build nx-astro
 
 # Run E2E tests
-npx nx e2e nx-astro-e2e
+pnpm exec nx e2e nx-astro-e2e
 ```
 
 #### Check Workflow Syntax
@@ -555,7 +533,7 @@ act -l
 1. **Always run tests locally before pushing**
 
    ```bash
-   npx nx run-many -t lint test build --all
+   pnpm exec nx run-many -t lint test build --all
    ```
 
 2. **Use conventional commits**

@@ -25,5 +25,5 @@ Without a config, the workflow defaults let agents merge low-risk pull requests 
 ## Consequences
 
 - Fewer stops during multi-issue work; a wrong verdict can reach `main`, so reverts must stay easy.
-- `main` has no required checks on GitHub. Revisit when protection is turned on, or after a bad agent merge.
+- The `general` ruleset requires a pull request and `CI Success` on `main` (since 2026-12-03). Agents use an account that can bypass it, and the workflow forbids them to. Revisit after a bad agent merge.
 - Browser QA is not configured; browser-visible pull requests wait for it (#255).
