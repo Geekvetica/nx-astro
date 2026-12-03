@@ -8,7 +8,7 @@
 #
 # Triggers:
 #   - Push to main branch
-#   - Pull requests to main branch
+#   - Pull requests to main and feat/** branches
 #   - Manual workflow dispatch
 #
 # Architecture:
@@ -35,6 +35,7 @@ on:
   pull_request:
     branches:
       - main
+      - 'feat/**'
   workflow_dispatch:
 
 # Cancel in-progress runs for the same workflow and branch

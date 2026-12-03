@@ -33,7 +33,7 @@ Additionally, we use:
 The CI pipeline ensures code quality and catches issues before they reach production. It runs automatically on:
 
 - Every push to the `main` branch
-- Every pull request targeting `main`
+- Every pull request targeting `main` or a `feat/**` branch
 - Manual triggers via workflow_dispatch
 
 ### Pipeline Architecture
@@ -322,7 +322,7 @@ It never pushes commits or tags.
 **Automatic Triggers:**
 
 - Push to `main` branch
-- Pull request to `main` branch
+- Pull request to `main` or a `feat/**` branch
 
 **Manual Trigger:**
 
