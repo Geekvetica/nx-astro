@@ -6,7 +6,25 @@ export const THEMES: Theme[] = ['dark', 'light'];
 export const WIDTHS = [390, 768, 1440];
 
 /** Every test leaves a screenshot, and on failure the page's errors. */
-export const test = base.extend<{ evidence: void }>({
+export const test = base.extend<{ evidence: void; idleCallbacks: void }>({
+  /**
+   * Starlight mounts its search input, and Expressive Code makes scrolling
+   * code blocks focusable, in idle callbacks. Headless Chromium under load can
+   * starve those for over a minute, so tests run them as short timeouts.
+   */
+  idleCallbacks: [
+    async ({ page }, use) => {
+      await page.addInitScript(() => {
+        window.requestIdleCallback = (callback) =>
+          window.setTimeout(() =>
+            callback({ didTimeout: false, timeRemaining: () => 50 }),
+          );
+        window.cancelIdleCallback = (handle) => window.clearTimeout(handle);
+      });
+      await use();
+    },
+    { auto: true },
+  ],
   evidence: [
     async ({ page }, use, testInfo) => {
       const problems: string[] = [];
