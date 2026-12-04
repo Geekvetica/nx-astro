@@ -55,6 +55,8 @@ export const textOf = (html) =>
 export function tags(html, name) {
   const source = html
     .replace(/<!--[\s\S]*?-->/g, '')
+    // The source a code block's copy button copies, which may hold tags
+    .replace(/\sdata-code="[^"]*"/g, '')
     .replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/g, '$1</script>');
   return [...source.matchAll(new RegExp(`<${name}\\b([^>]*)>`, 'g'))].map(
     ([, attributes]) =>

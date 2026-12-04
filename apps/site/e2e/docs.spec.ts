@@ -12,6 +12,12 @@ const PAGES = [
   '/docs/guides/getting-started/',
   '/docs/reference/generators/application/',
 ];
+const CONTENT_PAGES = [
+  '/docs/guides/import/',
+  '/docs/guides/sharing-code/',
+  '/docs/reference/generators/import/',
+  '/docs/reference/executors/build/',
+];
 const SURFACE = { dark: 'rgb(11, 19, 38)', light: 'rgb(226, 229, 240)' };
 
 for (const path of PAGES) {
@@ -107,3 +113,48 @@ for (const path of PAGES) {
     ).toEqual([]);
   });
 }
+
+test('[257-S05] finds the import pages through the search', async ({
+  page,
+}) => {
+  await page.goto(PAGES[0]);
+  await page.getByRole('button', { name: 'Search' }).click();
+  await page.getByPlaceholder('Search').fill('import');
+  await page
+    .locator('#starlight__search a[href^="/docs/reference/generators/import/"]')
+    .first()
+    .click();
+
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'import' }),
+  ).toBeVisible();
+});
+
+for (const path of CONTENT_PAGES) {
+  for (const theme of THEMES) {
+    for (const width of [390, 1440]) {
+      test(`[257-S05] ${path} is accessible at ${width} px in ${theme}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await openDocs(page, path, theme);
+
+        await expectNoHorizontalScroll(page);
+        await expectAccessible(page);
+      });
+    }
+  }
+}
+
+test('[257-S05] scrolls a wide table inside its own box', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/docs/reference/executors/build/');
+  const box = page.getByRole('region', { name: /table/i }).first();
+
+  const [content, visible] = await box.evaluate((element) => [
+    element.scrollWidth,
+    element.clientWidth,
+  ]);
+  expect(content).toBeGreaterThan(visible);
+  await expectNoHorizontalScroll(page);
+});

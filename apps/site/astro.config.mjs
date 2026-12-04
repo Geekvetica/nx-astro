@@ -46,6 +46,10 @@ export default defineConfig({
           borderColor: 'var(--gv-outline)',
           codeFontSize: '0.82rem',
           codeLineHeight: '1.7',
+          textMarkers: {
+            markBackground: 'rgba(183, 109, 255, 0.16)',
+            markBorderColor: 'rgba(183, 109, 255, 0.6)',
+          },
           frames: {
             frameBoxShadowCssValue: 'var(--gv-edge)',
             editorTabBarBackground: 'var(--gv-glass-subtle)',
@@ -67,7 +71,20 @@ export default defineConfig({
         },
         {
           label: 'Reference',
-          items: [{ autogenerate: { directory: 'docs/reference' } }],
+          items: [
+            {
+              label: 'Generators',
+              items: [
+                { autogenerate: { directory: 'docs/reference/generators' } },
+              ],
+            },
+            {
+              label: 'Executors',
+              items: [
+                { autogenerate: { directory: 'docs/reference/executors' } },
+              ],
+            },
+          ],
         },
       ],
     }),
