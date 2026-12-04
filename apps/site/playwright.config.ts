@@ -17,8 +17,10 @@ async function sitePort(): Promise<string> {
   return process.env['SITE_E2E_PORT'];
 }
 
-const port = await sitePort();
-const baseURL = `http://127.0.0.1:${port}`;
+/** Set by site:qa-test to test a server that qa-server.mjs already started. */
+const external = process.env['SITE_E2E_BASE_URL'];
+const port = external ? '' : await sitePort();
+const baseURL = external ?? `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: './e2e',
@@ -28,9 +30,11 @@ export default defineConfig({
   workers: process.env['CI'] ? 2 : undefined,
   reporter: 'list',
   use: { ...devices['Desktop Chrome'], baseURL },
-  webServer: {
-    command: `node tools/serve.mjs --port ${port}`,
-    url: baseURL,
-    timeout: 30_000,
-  },
+  webServer: external
+    ? undefined
+    : {
+        command: `node tools/serve.mjs --port ${port}`,
+        url: baseURL,
+        timeout: 30_000,
+      },
 });

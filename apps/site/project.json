@@ -84,6 +84,17 @@
         "command": "node apps/site/tools/qa-server.mjs stop"
       },
       "cache": false
+    },
+    "qa-test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "playwright test",
+        "cwd": "apps/site",
+        "env": {
+          "SITE_E2E_BASE_URL": "http://127.0.0.1:4329"
+        }
+      },
+      "cache": false
     }
   },
   "implicitDependencies": ["nx-astro"]

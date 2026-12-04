@@ -1,5 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test as base } from '@playwright/test';
+import {
+  expect,
+  type Page,
+  type Response,
+  test as base,
+} from '@playwright/test';
 
 export type Theme = 'dark' | 'light';
 export const THEMES: Theme[] = ['dark', 'light'];
@@ -62,13 +67,14 @@ export async function openDocs(
   page: Page,
   path: string,
   theme: Theme,
-): Promise<void> {
+): Promise<Response | null> {
   await page.addInitScript((value) => {
     if (!localStorage.getItem('starlight-theme'))
       localStorage.setItem('starlight-theme', value);
   }, theme);
-  await page.goto(path);
+  const response = await page.goto(path);
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+  return response;
 }
 
 export async function expectNoHorizontalScroll(page: Page): Promise<void> {

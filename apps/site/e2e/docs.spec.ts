@@ -158,3 +158,16 @@ test('[257-S05] scrolls a wide table inside its own box', async ({ page }) => {
   expect(content).toBeGreaterThan(visible);
   await expectNoHorizontalScroll(page);
 });
+
+for (const theme of THEMES) {
+  test(`shows the 404 page for a missing URL in ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const response = await openDocs(page, '/no-such-page/', theme);
+
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('404');
+    await expect(page.getByText('Page not found.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Search' })).toBeVisible();
+    await expectAccessible(page);
+  });
+}

@@ -362,6 +362,7 @@ describe('nx-astro e2e', () => {
 | `pnpm exec nx run site:browser-test` | Builds the site and tests it in Chromium (`pnpm exec playwright install chromium` once); screenshots are in `apps/site/test-results/`              |
 | `pnpm exec nx run site:qa-start`     | Serves the built site on `127.0.0.1:4329` and returns. `SITE_QA_PORT` and `SITE_QA_STATE_DIR` change the port and where the process record is kept |
 | `pnpm exec nx run site:qa-stop`      | Stops that server, and only that one                                                                                                               |
+| `pnpm exec nx run site:qa-test`      | Runs the browser tests against the server that `site:qa-start` started on port 4329, instead of starting their own                                 |
 
 Astro caches rendered content in `apps/site/node_modules/.astro`. After a change of the code block settings in `astro.config.mjs`, remove that directory: cached pages still point at the old stylesheet, which `site:verify` reports.
 
