@@ -36,6 +36,14 @@ cd acme
 ```
 
 </TabItem>
+<TabItem label="bun">
+
+```sh
+bunx create-nx-workspace@latest acme --preset=ts --pm=bun
+cd acme
+```
+
+</TabItem>
 </Tabs>
 
 ## Install the plugin
@@ -67,6 +75,14 @@ yarn nx g @geekvetica/nx-astro:init
 ```
 
 Yarn Classic needs `yarn add -D -W` in a workspace root.
+
+</TabItem>
+<TabItem label="bun">
+
+```sh
+bun add -d @geekvetica/nx-astro
+bunx nx g @geekvetica/nx-astro:init
+```
 
 </TabItem>
 </Tabs>
@@ -134,6 +150,13 @@ npm install --save-dev @astrojs/check
 
 ```sh
 yarn add -D @astrojs/check
+```
+
+</TabItem>
+<TabItem label="bun">
+
+```sh
+bun add -d @astrojs/check
 ```
 
 </TabItem>

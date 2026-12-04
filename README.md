@@ -59,7 +59,10 @@ pnpm add -Dw @geekvetica/nx-astro
 # yarn
 yarn add -D @geekvetica/nx-astro
 
-# then, with your package manager's runner (for example pnpm exec)
+# bun
+bun add -d @geekvetica/nx-astro
+
+# then, with your package manager's runner (for example pnpm exec, or bunx)
 pnpm exec nx g @geekvetica/nx-astro:init
 ```
 

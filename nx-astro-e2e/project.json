@@ -6,7 +6,19 @@
   "implicitDependencies": ["nx-astro"],
   "targets": {
     "e2e": {
-      "command": "jest -c {projectRoot}/jest.config.ts --runInBand",
+      "command": "jest -c {projectRoot}/jest.config.ts --runInBand --testPathIgnorePatterns bun.spec",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/jest.preset.js",
+        { "externalDependencies": ["jest", "ts-jest"] },
+        { "env": "NX_E2E_MAJOR" }
+      ],
+      "dependsOn": ["^build"]
+    },
+    "e2e-bun": {
+      "command": "jest -c {projectRoot}/jest.config.ts --runInBand --testPathPatterns bun.spec",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "inputs": [
         "default",

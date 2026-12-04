@@ -47,7 +47,8 @@ setup (install dependencies)
     ├─── lint (check formatting, run ESLint)
     ├─── test (run unit tests + coverage)
     ├─── build (build the plugin)
-    │    └─── e2e (run end-to-end tests on Nx 22, 23 and 24)
+    │    ├─── e2e (run end-to-end tests with pnpm on Nx 22, 23 and 24)
+    │    └─── e2e-bun (run the Bun end-to-end suite on Nx 24)
     ├─── site (check, build and test the documentation site)
     └─── ci-success (aggregate status check)
 ```
@@ -150,6 +151,19 @@ pnpm exec nx run-many -t test --all --parallel=3 --configuration=ci
 
 **Dependencies:** Requires both `setup` and `build` jobs to complete first.
 
+The `e2e` target skips `bun.spec`, so these runs need no Bun.
+
+#### 5b. Bun E2E Tests
+
+**Purpose:** Prove the Bun path: a workspace created with `--pm bun`, the packed plugin installed with `bun add -d`, and `init`, `application`, `sync`, `check` and `build` run through `bunx`
+
+**Actions:**
+
+- Install Bun with `oven-sh/setup-bun`, pinned to a commit SHA, and Bun `1.4.5` exactly
+- Run `pnpm exec nx e2e-bun nx-astro-e2e` with `NX_E2E_MAJOR: '24'`, the newest Nx major only
+
+**Dependencies:** Requires both `setup` and `build` jobs. `ci-success` requires this job too.
+
 #### 6. Site
 
 **Purpose:** Check the documentation site (`apps/site`)
@@ -204,7 +218,7 @@ pnpm exec nx run site:browser-test
 3. **Nx Cache**
    - Key: `${{ runner.os }}-nx-cache-{job}-${{ github.sha }}`
    - Stores Nx computation cache
-   - Separate cache per job type (lint, test, build, e2e), and per Nx major for e2e
+   - Separate cache per job type (lint, test, build, e2e, e2e-bun), and per Nx major for e2e
 
 4. **Build Artifacts Cache**
    - Key: `${{ runner.os }}-build-${{ github.sha }}`
@@ -459,7 +473,7 @@ The bypass exists for the release push: `git push --follow-tags` sends the versi
 
 ### Why Only Require "CI Success"?
 
-Instead of requiring individual jobs (lint, test, build, e2e, site), we require only the aggregate "CI Success" job. This provides:
+Instead of requiring individual jobs (lint, test, build, e2e, e2e-bun, site), we require only the aggregate "CI Success" job. This provides:
 
 - **Simplicity**: One rule to maintain
 - **Flexibility**: Add new jobs without updating branch protection
@@ -582,8 +596,11 @@ pnpm exec nx run-many -t test --all --parallel=3 --configuration=ci
 # Build plugin
 pnpm exec nx build nx-astro
 
-# Run E2E tests
+# Run E2E tests (pnpm suite)
 pnpm exec nx e2e nx-astro-e2e
+
+# Run the Bun E2E suite (needs bun on PATH)
+pnpm exec nx e2e-bun nx-astro-e2e
 ```
 
 #### Check Workflow Syntax

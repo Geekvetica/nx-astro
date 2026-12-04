@@ -52,6 +52,32 @@ test('[256-S05] says so when copying is blocked', async ({ page }) => {
   );
 });
 
+test.describe('with clipboard access for bun', () => {
+  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+
+  test('[274-S06] offers pnpm, npm, yarn and bun, and copies the bun command', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const options = page.locator('.hero [data-package-manager]');
+    await expect(options).toHaveText(['pnpm', 'npm', 'yarn', 'bun']);
+
+    await page.getByRole('button', { name: 'bun', exact: true }).click();
+    await expect(page.locator('.hero [data-install-command]')).toHaveText(
+      'bun add -d @geekvetica/nx-astro',
+    );
+    await page
+      .getByRole('button', { name: 'Copy install command' })
+      .first()
+      .click();
+
+    await expect(page.getByRole('status')).toHaveText('Copied to clipboard');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      'bun add -d @geekvetica/nx-astro',
+    );
+  });
+});
+
 const CHOICES = [
   {
     choice: 'nothing',
@@ -116,7 +142,7 @@ for (const width of [360, 390, 768, 1440]) {
 test('[256-S08] shows the focus through the hero', async ({ page }) => {
   await page.goto('/');
   const visited: string[] = [];
-  for (let i = 0; i < 12; i += 1) {
+  for (let i = 0; i < 13; i += 1) {
     await page.keyboard.press('Tab');
     const focused = page.locator(':focus');
     await expect(focused).toHaveCSS('outline-style', 'solid');
@@ -131,6 +157,7 @@ test('[256-S08] shows the focus through the hero', async ({ page }) => {
     'pnpm',
     'npm',
     'yarn',
+    'bun',
     'Copy install command',
     'Get started',
     'Browse the reference',

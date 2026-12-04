@@ -120,3 +120,22 @@ test('[258-S04] has one Geekvetica link in the help text and one in the footer',
     assert.equal(rel, 'noopener noreferrer');
   }
 });
+
+test('[274-S07] gives every package-manager tab group a bun tab', () => {
+  const html = read('docs/guides/getting-started/index.html');
+  const synced = html
+    .split('<starlight-tabs data-sync-key="package-manager"')
+    .slice(1)
+    .map((group) => group.slice(0, group.indexOf('</starlight-tabs>')));
+  assert.equal(synced.length, 3);
+  for (const group of synced) {
+    assert.match(group, />\s*bun\s*</);
+  }
+  for (const command of [
+    '--pm=bun',
+    'bun add -d @geekvetica/nx-astro',
+    'bun add -d @astrojs/check',
+  ]) {
+    assert.ok(textOf(html).includes(command), `missing ${command}`);
+  }
+});

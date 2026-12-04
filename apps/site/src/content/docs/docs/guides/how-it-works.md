@@ -35,4 +35,4 @@ The root is the place to update Astro. A project without a `package.json` is lef
 
 The executors run the Astro and Vitest command lines with your package manager: `pnpm exec`, `npx`, `yarn` or `bunx`, from the workspace root and with the project as `--root`. They pass only the options that are set, so everything else comes from the Astro config.
 
-The executors recognise the package manager by `bun.lockb`, `pnpm-lock.yaml` or `yarn.lock`, then by `packageManager` in the root `package.json`, then by `bun.lock`. Otherwise they use npm. The generators look at `packageManager` first.
+The executors recognise the package manager by `bun.lockb` (Bun's binary lockfile), `pnpm-lock.yaml` or `yarn.lock`, then by `packageManager` in the root `package.json`, then by `bun.lock` (the text lockfile of Bun 1.2 and later). Otherwise they use npm. The generators look at `packageManager` first.

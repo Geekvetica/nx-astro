@@ -426,6 +426,71 @@ jobs:
         run: pnpm exec nx e2e nx-astro-e2e
 
   # ===========================================================================
+  # Job 5b: Bun E2E Tests
+  # ===========================================================================
+  # Purpose:
+  #   - Run the Bun end-to-end suite (nx-astro-e2e/src/bun.spec.ts)
+  #   - Newest Nx major only; the e2e job above covers pnpm on Nx 22-24
+  #   - Bun is pinned exactly so runs are reproducible
+  # ===========================================================================
+  e2e-bun:
+    name: E2E Tests (Bun, Nx 24)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [setup, build]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.5'
+
+      - name: Restore node_modules cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            node_modules
+            nx-astro/node_modules
+            nx-astro-e2e/node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('**/pnpm-lock.yaml') }}
+          fail-on-cache-miss: true
+
+      - name: Restore build artifacts
+        uses: actions/cache@v6
+        with:
+          path: dist/
+          key: ${{ runner.os }}-build-${{ github.sha }}
+          fail-on-cache-miss: true
+
+      - name: Restore Nx cache
+        uses: actions/cache@v6
+        with:
+          path: .nx/cache
+          key: ${{ runner.os }}-nx-cache-e2e-bun-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-nx-cache-e2e-bun-
+            ${{ runner.os }}-nx-cache-
+
+      - name: Run Bun E2E tests
+        env:
+          NX_E2E_MAJOR: '24'
+        run: pnpm exec nx e2e-bun nx-astro-e2e
+
+  # ===========================================================================
   # Job 6: Site
   # ===========================================================================
   # Purpose:
@@ -507,7 +572,7 @@ jobs:
     name: CI Success
     runs-on: ubuntu-latest
     if: always()
-    needs: [lint, test, build, e2e, site]
+    needs: [lint, test, build, e2e, e2e-bun, site]
 
     steps:
       - name: Check job results
@@ -516,6 +581,7 @@ jobs:
                 "${{ needs.test.result }}" != "success" || \
                 "${{ needs.build.result }}" != "success" || \
                 "${{ needs.e2e.result }}" != "success" || \
+                "${{ needs.e2e-bun.result }}" != "success" || \
                 "${{ needs.site.result }}" != "success" ]]; then
             echo "One or more CI jobs failed"
             exit 1

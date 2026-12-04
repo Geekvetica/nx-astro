@@ -115,6 +115,16 @@ NX_E2E_MAJOR=22 pnpx nx e2e nx-astro-e2e
 
 `create-nx-workspace` may behave differently when it detects an AI agent: it has set up the latest Nx instead of the requested major. Clear variables such as `CLAUDECODE` and `AI_AGENT` if the single `@nx/devkit` test fails there.
 
+### Bun suite
+
+`src/bun.spec.ts` runs the same journey with Bun: it creates a workspace with `--pm bun` on Nx 24 (or `NX_E2E_MAJOR`), installs the packed plugin with `bun add -d`, then runs `init`, `application`, `sync`, `check` and `build` through `bunx`. It needs `bun` (1.2 or later; CI pins 1.4.5) on `PATH`, and it clears `CLAUDECODE` and `CLAUDE_CODE_ENTRYPOINT` for `create-nx-workspace`.
+
+```bash
+pnpm exec nx e2e-bun nx-astro-e2e
+```
+
+`nx e2e nx-astro-e2e` ignores `bun.spec`, so it still needs no Bun.
+
 ### Run with verbose output
 
 ```bash
