@@ -32,6 +32,8 @@ Environment variables are not inputs. When a build reads one, [add it](https://n
 
 ## Build what changed
 
+`check` needs [`@astrojs/check`](/docs/guides/getting-started/#check-the-types) in the workspace root.
+
 ```sh
 nx affected -t check test build --base=origin/main
 ```

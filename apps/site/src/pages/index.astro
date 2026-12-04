@@ -91,7 +91,7 @@ const tsconfig = `{
 }`;
 
 const steps = [
-  { title: 'Install', text: 'Add the plugin as a dev dependency.', command: INSTALL_COMMANDS.pnpm, name: 'install command', install: true },
+  { title: 'Install', text: 'Add the plugin as a dev dependency. Yarn Classic needs <code>-W</code> too.', command: INSTALL_COMMANDS.pnpm, name: 'install command', install: true },
   { title: 'Initialise', text: 'Registers the plugin in <code>nx.json</code> and adds <code>astro</code> if it is missing.', command: 'nx g @geekvetica/nx-astro:init', name: 'init command' },
   { title: 'Generate', text: 'Creates <code>apps/my-app</code> from the minimal template.', command: 'nx g @geekvetica/nx-astro:application my-app', name: 'generate command' },
   { title: 'Run', text: 'Starts the Astro dev server on port 4321.', command: 'nx dev my-app', name: 'dev command' },
@@ -230,7 +230,7 @@ const steps = [
               </li>
               <li>
                 Sets <code>outDir</code> in <code>astro.config.mjs</code> to
-                <code>dist/&lt;project root&gt;</code>, unless the config already has one.
+                <code>dist/&lt;project root&gt;</code>, unless the config already has one or is written in an unusual form.
               </li>
               <li>Merges the project’s dependencies into the root <code>package.json</code>.</li>
               <li>Writes <code>project.json</code> with dev, build, preview, check and sync.</li>

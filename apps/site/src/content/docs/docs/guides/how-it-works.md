@@ -27,7 +27,7 @@ Only changed files are read again. [Limits](/docs/guides/sharing-code/#limits) l
 
 ## Dependency sync
 
-In a monorepo the packages are usually installed in the workspace root, while Astro looks for its integrations in the `package.json` of the project. So before each build the plugin copies `astro` and all `@astrojs/*` versions from the root `package.json` to the one of the project, and removes those that the root does not have. Other dependencies of the project stay.
+In a monorepo the packages are usually installed in the workspace root, while Astro looks for its integrations in the `package.json` of the project. So before each build the plugin copies `astro` and all `@astrojs/*` versions from the root `package.json` to the one of the project, and removes those from its `dependencies` that the root does not have. Everything else in that file stays.
 
 The root is the place to update Astro. A project without a `package.json` is left alone, with a warning.
 
@@ -35,4 +35,4 @@ The root is the place to update Astro. A project without a `package.json` is lef
 
 The executors run the Astro and Vitest command lines with your package manager: `pnpm exec`, `npx`, `yarn` or `bunx`, from the workspace root and with the project as `--root`. They pass only the options that are set, so everything else comes from the Astro config.
 
-The package manager is found by its lock file, otherwise by `packageManager` in the root `package.json`.
+The executors recognise the package manager by `bun.lockb`, `pnpm-lock.yaml` or `yarn.lock`, then by `packageManager` in the root `package.json`, then by `bun.lock`. Otherwise they use npm. The generators look at `packageManager` first.

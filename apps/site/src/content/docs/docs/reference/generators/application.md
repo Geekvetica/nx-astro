@@ -22,7 +22,7 @@ The generator has the alias `@geekvetica/nx-astro:app`. It creates a minimal Ast
 
 It also adds the project to the references of the root `tsconfig.json`, and creates a root `tsconfig.base.json` when the workspace has no TypeScript config to extend.
 
-The name has to start with a letter and contain only letters, numbers and hyphens.
+The name has to start with a letter and contain only letters, numbers and hyphens. It is written in kebab case: `MyApp` becomes `my-app`.
 
 ## Options
 

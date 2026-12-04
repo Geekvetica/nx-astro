@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import {
   expect,
   expectAccessible,
@@ -9,13 +9,15 @@ import {
 } from './fixtures';
 
 /** Presses Tab until the link has focus, then follows it. */
-async function followByKeyboard(page: Page, href: string): Promise<void> {
+async function followByKeyboard(link: Locator): Promise<void> {
+  const page = link.page();
   const focused = () =>
-    page.evaluate(() => document.activeElement?.getAttribute('href'));
-  for (let presses = 0; (await focused()) !== href; presses += 1) {
-    expect(presses, `${href} was not reached by Tab`).toBeLessThan(80);
+    link.evaluate((element) => element === document.activeElement);
+  for (let presses = 0; !(await focused()); presses += 1) {
+    expect(presses, 'the link was not reached by Tab').toBeLessThan(80);
     await page.keyboard.press('Tab');
   }
+  const href = await link.getAttribute('href');
   await page.keyboard.press('Enter');
   await page.waitForURL(`**${href}`);
 }
@@ -26,8 +28,12 @@ test('[258-S05] goes from the landing page to help by keyboard', async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
 
-  await followByKeyboard(page, '/docs/guides/getting-started/');
-  await followByKeyboard(page, '/docs/help/');
+  await followByKeyboard(
+    page.locator('.hero').getByRole('link', { name: 'Get started' }),
+  );
+  await followByKeyboard(
+    page.locator('#starlight__sidebar').getByRole('link', { name: 'Help' }),
+  );
 
   await expect(
     page.getByRole('heading', { level: 1, name: 'Help' }),

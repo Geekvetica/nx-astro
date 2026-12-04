@@ -35,8 +35,11 @@ If the target reports a cache hit, remove `"cache": true` from it in `project.js
 
 ### The build never comes from the cache
 
-- The first build changes `package.json` of the app, so the second one runs as well. [Commit that change](/docs/guides/ci-and-caching/#commit-the-synced-packagejson).
-- Check that the build writes to [the cached output path](/docs/guides/configuration/#output-paths).
+The first build changes `package.json` of the app, so the second one runs as well. [Commit that change](/docs/guides/ci-and-caching/#commit-the-synced-packagejson).
+
+### The build comes from the cache, but the output is missing
+
+The site is built outside [the cached output path](/docs/guides/configuration/#output-paths), so Nx has nothing to restore. Point `outDir` there.
 
 ### test fails because there are no test files
 

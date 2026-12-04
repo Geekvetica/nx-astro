@@ -96,7 +96,7 @@ test('[255-S08] opens and closes the mobile menu by keyboard', async ({
   await expect(entry).toBeHidden();
 });
 
-for (const path of PAGES) {
+for (const path of ['/', ...PAGES]) {
   test(`[255-S09] ${path} requests nothing from another site`, async ({
     page,
     baseURL,

@@ -5,7 +5,7 @@ sidebar:
   order: 6
 ---
 
-Each example starts in a workspace where the plugin is [initialised](/docs/guides/getting-started/).
+Each example starts in a workspace where the plugin is [initialised](/docs/guides/getting-started/) and [`@astrojs/check`](/docs/guides/getting-started/#check-the-types) is installed.
 
 ## Content collections
 

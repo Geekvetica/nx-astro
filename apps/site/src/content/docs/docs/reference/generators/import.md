@@ -15,8 +15,8 @@ The generator has the alias `@geekvetica/nx-astro:imp`. The source needs an Astr
 
 | Option              | Type    | Default | Description                                                                                                                           |
 | ------------------- | ------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `source` (required) | string  | none    | Path of the Astro project to import, absolute or relative to the current directory.                                                   |
-| `name`              | string  | none    | Project name in the workspace. Without it the directory name of the source.                                                           |
+| `source` (required) | string  | none    | Path of the Astro project to import, the first positional argument: absolute or relative to the current directory.                    |
+| `name`              | string  | none    | Project name in the workspace. Without it the directory name of the source. Written in kebab case.                                    |
 | `directory`         | string  | none    | Target directory, relative to the workspace root. Without it `apps/<name>`.                                                           |
 | `tags`              | string  | none    | Comma-separated tags for the project.                                                                                                 |
 | `skipFormat`        | boolean | `false` | Does not format the generated files.                                                                                                  |

@@ -25,12 +25,12 @@ All files of the source, except:
 
 ## What is changed
 
-| File                                  | Change                                                                                             |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `astro.config.mjs`                    | `outDir` is set to `dist/<project root>` in the workspace, unless the file already has an `outDir` |
-| `package.json`                        | Replaced by a minimal one with `astro` and the `@astrojs/*` packages                               |
-| `tsconfig.json`, `tsconfig.base.json` | Replaced. The aliases of the project are kept, and the aliases of the workspace are added          |
-| `project.json`                        | Created, with the targets `dev`, `build`, `preview`, `check` and `sync`                            |
+| File                                  | Change                                                                                                                                                                        |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `astro.config.mjs`                    | `outDir` is set to `dist/<project root>` in the workspace, if the config is written as `defineConfig({ … })` or `export default { … }` and the file does not mention `outDir` |
+| `package.json`                        | Replaced by a minimal one with `astro` and the `@astrojs/*` packages                                                                                                          |
+| `tsconfig.json`, `tsconfig.base.json` | Replaced. The aliases of the project are kept, and the aliases of the workspace are added                                                                                     |
+| `project.json`                        | Created, with the targets `dev`, `build`, `preview`, `check` and `sync`                                                                                                       |
 
 In the workspace root:
 
@@ -40,7 +40,7 @@ In the workspace root:
 
 ## What to do by hand
 
-1. **Other Astro config names.** `outDir` is set only in `astro.config.mjs`. In `astro.config.ts` or `astro.config.js`, add it yourself, so that the output lands where Nx caches it:
+1. **Output directory.** Check that `outDir` is in the Astro config. It is not added to `astro.config.ts` or `astro.config.js`, nor to a config in another form, such as `export default config`. Add it there yourself, so that the output lands where Nx caches it:
 
    ```js title="apps/blog/astro.config.ts"
    import { defineConfig } from 'astro/config';
