@@ -330,14 +330,14 @@ const steps = [
 
           <Feature number="06" label="Compatibility" title="Supported versions" wide>
             <p>
-              The ranges come from the peer dependencies of the published package. The end-to-end suite runs in
-              CI against every supported Nx major.
+              The Nx range is that of the <code>@nx/devkit</code> dependency, and the Astro range is a peer
+              dependency of the published package. The end-to-end suite runs in CI against every supported Nx major.
             </p>
             <dl slot="figure" class="matrix glass">
               <div>
                 <dt>Nx</dt>
                 <dd class="majors">{nx.majors.map((major) => <span>{major}</span>)}</dd>
-                <dd>Peer range <code>{nx.range}</code></dd>
+                <dd>Range of <code>@nx/devkit</code> <code>{nx.range}</code></dd>
               </div>
               <div>
                 <dt>Astro</dt>

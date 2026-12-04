@@ -41,8 +41,8 @@ test('[258-S01] links the help page from the landing page', () => {
   assert.ok(links.includes('/docs/help/'));
 });
 
-test('[258-S02] states the peer ranges of the package', () => {
-  const { peerDependencies } = JSON.parse(
+test('[258-S02] states the Nx and Astro ranges of the package', () => {
+  const { dependencies, peerDependencies } = JSON.parse(
     readFileSync(join(workspaceRoot, 'nx-astro/package.json'), 'utf-8'),
   );
   const rows = tableAfter(
@@ -51,7 +51,7 @@ test('[258-S02] states the peer ranges of the package', () => {
   ).map((row) => row.map(textOf));
   assert.deepEqual(
     Object.fromEntries(rows.map(([name, range]) => [name, range])),
-    { Nx: peerDependencies.nx, Astro: peerDependencies.astro },
+    { Nx: dependencies['@nx/devkit'], Astro: peerDependencies.astro },
   );
 });
 

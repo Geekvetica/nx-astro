@@ -48,7 +48,6 @@
     "tslib": "^2.3.0"
   },
   "peerDependencies": {
-    "nx": ">=22.0.0 <25.0.0",
     "astro": ">=5.0.0 <8.0.0"
   },
   "peerDependenciesMeta": {
