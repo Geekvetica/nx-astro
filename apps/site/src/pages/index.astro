@@ -136,7 +136,14 @@ const steps = [
         <nav aria-label="Main">
           <a href={DOCS}>Docs</a>
           <a href={REFERENCE}>Reference</a>
-          <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" aria-label="nx-astro on GitHub">
+          <a
+            href={REPOSITORY}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="nx-astro on GitHub"
+            data-umami-event="repo-click"
+            data-umami-event-placement="header"
+          >
             <Icon name="github" /><span class="github-text">GitHub</span>
           </a>
         </nav>
@@ -392,7 +399,14 @@ const steps = [
             </div>
             <div class="closing-actions">
               <a class="button primary" href={DOCS}>Get started <Icon name="arrow" /></a>
-              <a class="button ghost" href={REPOSITORY} target="_blank" rel="noopener noreferrer">
+              <a
+                class="button ghost"
+                href={REPOSITORY}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-umami-event="repo-click"
+                data-umami-event-placement="closing"
+              >
                 <Icon name="github" /> Source on GitHub
               </a>
             </div>
@@ -423,8 +437,20 @@ const steps = [
             <a href={REFERENCE}>Reference</a>
             <a href="/docs/help/">Help</a>
             <a href="/docs/privacy/">Privacy</a>
-            <a href={REPOSITORY} target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href={PACKAGE} target="_blank" rel="noopener noreferrer">npm</a>
+            <a
+              href={REPOSITORY}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="repo-click"
+              data-umami-event-placement="landing-footer">GitHub</a
+            >
+            <a
+              href={PACKAGE}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="npm-click"
+              data-umami-event-placement="landing-footer">npm</a
+            >
           </nav>
         </div>
         <p class="credit">Developed by <GeekveticaLink height="1.1rem" placement="landing-footer" /></p>

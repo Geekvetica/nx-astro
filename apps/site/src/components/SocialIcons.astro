@@ -1,0 +1,35 @@
+---
+/**
+ * Replaces Starlight's SocialIcons. The only social link is the repository, and
+ * this renders it from the same values as the `social` entry in
+ * `astro.config.mjs`, which Starlight still needs to show the icons at all. The
+ * link is counted as a `repo-click` (placement `docs-header`) and opens in a new
+ * tab like the landing page's GitHub links: Umami holds a same-tab link until
+ * the event is sent, so a new tab keeps a slow stats host from delaying it.
+ */
+import { Icon } from '@astrojs/starlight/components';
+import { REPOSITORY, REPOSITORY_LABEL } from '../links.mjs';
+---
+
+<a
+  href={REPOSITORY}
+  rel="me noopener noreferrer"
+  target="_blank"
+  class="sl-flex"
+  data-umami-event="repo-click"
+  data-umami-event-placement="docs-header"
+>
+  <span class="sr-only">{REPOSITORY_LABEL}</span>
+  <Icon name="github" />
+</a>
+
+<style>
+  a {
+    color: var(--sl-color-text-accent);
+    padding: 0.5em;
+    margin: -0.5em;
+  }
+  a:hover {
+    color: var(--sl-color-white);
+  }
+</style>

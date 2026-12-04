@@ -109,6 +109,21 @@ test('[273-S03] marks every credit link as a credit-click with its placement', (
   }
 });
 
+test('[278-S02] counts clicks on the docs header GitHub link', () => {
+  for (const page of docsPages) {
+    const links = tags(read(page), 'a').filter(
+      ({ href }) => href === 'https://github.com/Geekvetica/nx-astro',
+    );
+    assert.ok(links.length >= 1, `${page} has no GitHub link`);
+    for (const link of links) {
+      assert.equal(link['data-umami-event'], 'repo-click', page);
+      assert.equal(link['data-umami-event-placement'], 'docs-header', page);
+      assert.equal(link.target, '_blank', page);
+      assert.match(link.rel ?? '', /\bnoopener\b/, page);
+    }
+  }
+});
+
 test('[273-S05] explains what is counted on a Privacy page that every footer links to', () => {
   assert.ok(exists('docs/privacy/index.html'), 'docs/privacy is missing');
   const text = textOf(read('docs/privacy/index.html')).toLowerCase();
@@ -128,6 +143,13 @@ test('[273-S05] explains what is counted on a Privacy page that every footer lin
       ({ href }) => href === '/docs/privacy/',
     );
     assert.ok(links.length >= 1, `${page} does not link to the Privacy page`);
+  }
+});
+
+test('[278-S03] names the GitHub and npm click events on the Privacy page', () => {
+  const text = textOf(read('docs/privacy/index.html'));
+  for (const event of ['repo-click', 'npm-click']) {
+    assert.ok(text.includes(event), `the Privacy page lacks ${event}`);
   }
 });
 
