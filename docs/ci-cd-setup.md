@@ -348,7 +348,7 @@ Invariants, checked by `nx-astro/src/workspace-ci-config.spec.ts` (269-S03 to 26
 
 - Only the publish job can write packages, and it runs no package manager; the Dockerfile only copies files.
 - No `pull_request_target` or `workflow_run` trigger, so pull requests from forks never get a write token.
-- Every action is pinned to a commit SHA. Dependabot updates the actions and the digest-pinned nginx base image.
+- Every action is pinned to a commit SHA and the nginx base image to a digest. Dependabot updates both.
 
 ### Image
 

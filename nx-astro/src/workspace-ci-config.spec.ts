@@ -179,4 +179,19 @@ describe('site image workflow', () => {
       expect(action).toMatch(/^[\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d/);
     }
   });
+
+  it('[269-S06] pins the site base image to a digest', () => {
+    const dockerfile = readFileSync(
+      join(__dirname, '..', '..', 'apps', 'site', 'container', 'Dockerfile'),
+      'utf-8',
+    );
+    const bases = [...dockerfile.matchAll(/^FROM (.+)$/gm)].map(([, base]) =>
+      base.trim(),
+    );
+
+    expect(bases.length).toBeGreaterThan(0);
+    for (const base of bases) {
+      expect(base).toMatch(/^[\w./-]+:[\w.-]+@sha256:[0-9a-f]{64}$/);
+    }
+  });
 });
