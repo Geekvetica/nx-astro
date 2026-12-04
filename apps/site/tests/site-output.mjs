@@ -46,18 +46,45 @@ export const decode = (text) =>
   text.replace(/&(#?\w+);/g, (entity, name) => ENTITIES[name] ?? entity);
 
 /** The visible text of an HTML fragment, with collapsed whitespace. */
-export const textOf = (html) =>
-  decode(html.replace(/<[^>]+>/g, ''))
-    .replace(/\s+/g, ' ')
-    .trim();
+export function textOf(html) {
+  let text = '';
+  let inTag = false;
+  for (const char of html) {
+    if (char === '<') inTag = true;
+    else if (char === '>') inTag = false;
+    else if (!inTag) text += char;
+  }
+  return decode(text).replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Drops what lies between each `open` and the next `close`, matched without
+ * regard to case. `keep` keeps the opening tag itself, up to its `>`.
+ */
+function cut(html, open, close, keep = false) {
+  const lower = html.toLowerCase();
+  let result = '';
+  let from = 0;
+  for (;;) {
+    const start = lower.indexOf(open, from);
+    if (start < 0) return result + html.slice(from);
+    const tagEnd = keep ? lower.indexOf('>', start) + 1 : start;
+    const end = lower.indexOf(close, Math.max(tagEnd, start + open.length));
+    result += html.slice(from, keep ? tagEnd : start);
+    if (end < 0) return result;
+    from = keep ? end : end + close.length;
+  }
+}
 
 /** The attributes of every `<name …>` tag. */
 export function tags(html, name) {
-  const source = html
-    .replace(/<!--[\s\S]*?-->/g, '')
+  const source = cut(
     // The source a code block's copy button copies, which may hold tags
-    .replace(/\sdata-code="[^"]*"/g, '')
-    .replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/g, '$1</script>');
+    cut(html, '<!--', '-->').replace(/\sdata-code="[^"]*"/g, ''),
+    '<script',
+    '</script',
+    true,
+  );
   return [...source.matchAll(new RegExp(`<${name}\\b([^>]*)>`, 'g'))].map(
     ([, attributes]) =>
       Object.fromEntries(
