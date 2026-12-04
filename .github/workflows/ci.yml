@@ -23,6 +23,7 @@
 #   3. test: Run unit tests with coverage
 #   4. build: Build the plugin
 #   5. e2e: Run end-to-end tests
+#   5b. e2e-bun: Run the Bun end-to-end suite on the newest Nx major
 #   6. site: Check, build and test the documentation site
 #
 # =============================================================================

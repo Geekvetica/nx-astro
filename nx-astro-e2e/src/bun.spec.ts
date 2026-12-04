@@ -118,6 +118,7 @@ function workspaceEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
   delete env.CLAUDECODE;
   delete env.CLAUDE_CODE_ENTRYPOINT;
+  delete env.AI_AGENT;
   return env;
 }
 
