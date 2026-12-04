@@ -31,29 +31,6 @@ test.describe('with clipboard access', () => {
       'npm install --save-dev @geekvetica/nx-astro',
     );
   });
-});
-
-test('[256-S05] says so when copying is blocked', async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText: () => Promise.reject(new Error('blocked')) },
-    });
-  });
-  await page.goto('/');
-
-  await page
-    .getByRole('button', { name: 'Copy install command' })
-    .first()
-    .click();
-
-  await expect(page.getByRole('status')).toContainText('Copying is blocked');
-  expect(await page.evaluate(() => getSelection()?.toString())).toBe(
-    'pnpm add -Dw @geekvetica/nx-astro',
-  );
-});
-
-test.describe('with clipboard access for bun', () => {
-  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
   test('[274-S06] offers pnpm, npm, yarn and bun, and copies the bun command', async ({
     page,
@@ -76,6 +53,25 @@ test.describe('with clipboard access for bun', () => {
       'bun add -d @geekvetica/nx-astro',
     );
   });
+});
+
+test('[256-S05] says so when copying is blocked', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new Error('blocked')) },
+    });
+  });
+  await page.goto('/');
+
+  await page
+    .getByRole('button', { name: 'Copy install command' })
+    .first()
+    .click();
+
+  await expect(page.getByRole('status')).toContainText('Copying is blocked');
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe(
+    'pnpm add -Dw @geekvetica/nx-astro',
+  );
 });
 
 const CHOICES = [
