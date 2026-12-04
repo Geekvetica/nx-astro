@@ -32,7 +32,26 @@ fi
 
 expect_status / 200
 expect_status /docs/ 200
-expect_status /docs/guides/getting-started/ 200
+
+# Every page the sitemaps list (the landing page, all guides and reference
+# pages), as paths on this server.
+pages=()
+sitemap_index=$(curl -s "$base_url/sitemap-index.xml" || true)
+for sitemap in $(grep -oE '<loc>[^<]+</loc>' <<<"$sitemap_index" | sed -E 's#</?loc>##g; s#^https?://[^/]+##' || true); do
+  sitemap_xml=$(curl -s "$base_url$sitemap" || true)
+  while IFS= read -r page; do
+    pages+=("$page")
+  done < <(grep -oE '<loc>[^<]+</loc>' <<<"$sitemap_xml" | sed -E 's#</?loc>##g; s#^https?://[^/]+##' || true)
+done
+if ((${#pages[@]} == 0)); then
+  fail "the sitemaps list no pages"
+fi
+for page in "${pages[@]}"; do
+  expect_status "$page" 200
+done
+grep -qx '/docs/guides/getting-started/' < <(printf '%s\n' "${pages[@]}") ||
+  fail "the sitemaps do not list the getting started guide"
+
 expect_status /does-not-exist/ 404
 not_found_page=$(curl -s "$base_url/does-not-exist/" || true)
 grep -q '<title>404 | nx-astro</title>' <<<"$not_found_page" ||
