@@ -173,6 +173,8 @@ test('[278-S01] counts clicks on the GitHub and npm links with their placement',
       .filter((link) => link.href === href)
       .map((link) => {
         assert.equal(link['data-umami-event'], event, href);
+        assert.equal(link.target, '_blank', href);
+        assert.match(link.rel ?? '', /\bnoopener\b/, href);
         return link['data-umami-event-placement'];
       })
       .sort();
