@@ -565,7 +565,7 @@ Located in `.github/workflows/`:
 **ci.yml** - Continuous Integration:
 
 - Triggers: Push to main, pull requests
-- Jobs: Setup, Lint, Test, Build, E2E
+- Jobs: Setup, Lint, Test, Build, E2E (Nx 22, 23 and 24), E2E (Bun, Nx 24), Site and CI Success; see `docs/ci-cd-setup.md`
 - Duration: ~20 minutes
 
 **release.yml** - Automated Release:
