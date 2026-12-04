@@ -29,6 +29,7 @@ on:
       - 'apps/site/**'
       - 'nx-astro/**'
       - 'package.json'
+      - '.npmrc'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
       - 'nx.json'
