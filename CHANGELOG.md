@@ -1,3 +1,47 @@
+## 3.2.1 (2026-12-04)
+
+### 🚀 Features
+
+- add the site app with themed Starlight docs and a test harness ([#255](https://github.com/Geekvetica/nx-astro/issues/255))
+- build the landing page ([#256](https://github.com/Geekvetica/nx-astro/issues/256))
+- document getting started, import, sharing code and the reference ([#257](https://github.com/Geekvetica/nx-astro/issues/257))
+- document configuration, CI, examples, migration and help ([#258](https://github.com/Geekvetica/nx-astro/issues/258))
+- test the QA server's site and the 404 page in the browser ([46a417e](https://github.com/Geekvetica/nx-astro/commit/46a417e))
+- serve the site from an nginx container image ([9332a7c](https://github.com/Geekvetica/nx-astro/commit/9332a7c))
+- test the Bun setup end to end and document it on the site ([#274](https://github.com/Geekvetica/nx-astro/issues/274))
+- count clicks on the GitHub and npm links of the site ([#278](https://github.com/Geekvetica/nx-astro/issues/278))
+- **site:** count visits, copies and credit clicks with Umami ([#273](https://github.com/Geekvetica/nx-astro/issues/273))
+
+### 🩹 Fixes
+
+- rerun the workflow config guard when the config changes ([74a8608](https://github.com/Geekvetica/nx-astro/commit/74a8608))
+- correct documented limits and tighten the journey test ([2f8e0f1](https://github.com/Geekvetica/nx-astro/commit/2f8e0f1))
+- parse test HTML without regex tag stripping ([b4203fc](https://github.com/Geekvetica/nx-astro/commit/b4203fc))
+- hint at -W for Yarn Classic in the landing hero ([3e7c936](https://github.com/Geekvetica/nx-astro/commit/3e7c936))
+- make the site smoke test and nginx config more robust ([37767eb](https://github.com/Geekvetica/nx-astro/commit/37767eb))
+- check the site's own 404 page and run the stock nginx control in CI ([ef36325](https://github.com/Geekvetica/nx-astro/commit/ef36325))
+- smoke test every page the site's sitemaps list ([a4e6df5](https://github.com/Geekvetica/nx-astro/commit/a4e6df5))
+- hide the base image's 50x page and match FROM in any case ([736bf42](https://github.com/Geekvetica/nx-astro/commit/736bf42))
+- tighten the click-event tests and notes after review ([#278](https://github.com/Geekvetica/nx-astro/issues/278))
+- anchor the manifest repository check and state the weaker Nx guard ([36095d0](https://github.com/Geekvetica/nx-astro/commit/36095d0))
+- **ci:** pass the base branch name through an environment variable ([fe17a86](https://github.com/Geekvetica/nx-astro/commit/fe17a86))
+- **e2e:** clear AI_AGENT for the Bun workspace and list the e2e-bun job ([3900fe6](https://github.com/Geekvetica/nx-astro/commit/3900fe6))
+- **site:** count the help page credit and state every field collected ([#273](https://github.com/Geekvetica/nx-astro/issues/273))
+- **site:** serve the Umami tracker from the site itself ([#273](https://github.com/Geekvetica/nx-astro/issues/273))
+
+### 🏡 Chore
+
+- run CI on pull requests to feature branches and record the site brief ([#249](https://github.com/Geekvetica/nx-astro/issues/249))
+- configure the agent workflow and check formatting in CI ([b05dce0](https://github.com/Geekvetica/nx-astro/commit/b05dce0))
+- build only the plugin before versioning ([adea129](https://github.com/Geekvetica/nx-astro/commit/adea129))
+- configure browser QA for the site ([ac0559f](https://github.com/Geekvetica/nx-astro/commit/ac0559f))
+- add keywords for the Astro integrations library ([e6db619](https://github.com/Geekvetica/nx-astro/commit/e6db619))
+- stop declaring nx as a peer dependency ([7bfcea2](https://github.com/Geekvetica/nx-astro/commit/7bfcea2))
+
+### ❤️ Thank You
+
+- Pawel Wojciechowski @pwojciechowski
+
 ## 3.2.0 (2026-12-03)
 
 ### 🚀 Features
