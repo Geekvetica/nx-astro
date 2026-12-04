@@ -575,7 +575,7 @@ Located in `.github/workflows/`:
 
 **site-image.yml** - Site container image:
 
-- Triggers: push to main, pull requests and manual runs, when site build inputs change
+- Triggers: push to main and pull requests when site build inputs change; manual runs always
 - Jobs: Build site, Build and test image, Publish image (main only)
 
 ### Workflow Architecture

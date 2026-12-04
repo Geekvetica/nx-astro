@@ -121,6 +121,19 @@ jobs:
       - name: Smoke test the container
         run: apps/site/container/smoke-test.sh http://127.0.0.1:8080
 
+      # Negative control: the same files on the stock base image, without the
+      # site's nginx.conf, must fail the smoke test.
+      - name: Check that the smoke test rejects stock nginx
+        run: |
+          base=$(sed -n 's/^FROM //p' apps/site/container/Dockerfile)
+          docker run -d --name stock -p 8081:8080 \
+            -v "$PWD/dist/apps/site:/usr/share/nginx/html:ro" "$base"
+          timeout 30 bash -c 'until curl -s -o /dev/null http://127.0.0.1:8081/; do sleep 1; done'
+          if apps/site/container/smoke-test.sh http://127.0.0.1:8081; then
+            echo "::error::The smoke test passed against stock nginx"
+            exit 1
+          fi
+
       - name: Show container logs
         if: failure()
         run: docker logs site

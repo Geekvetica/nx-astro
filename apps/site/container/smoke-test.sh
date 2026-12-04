@@ -35,7 +35,7 @@ expect_status /docs/ 200
 expect_status /docs/guides/getting-started/ 200
 expect_status /does-not-exist/ 404
 not_found_page=$(curl -s "$base_url/does-not-exist/" || true)
-grep -q '<html' <<<"$not_found_page" ||
+grep -q '<title>404 | nx-astro</title>' <<<"$not_found_page" ||
   fail "the 404 response is not the site's 404 page"
 
 # A directory without its trailing slash redirects, relative to the host.

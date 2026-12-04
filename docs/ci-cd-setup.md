@@ -334,15 +334,15 @@ The site image workflow (`.github/workflows/site-image.yml`) turns `apps/site` i
 
 ### Trigger
 
-Pushes to `main`, pull requests (any base) and `workflow_dispatch`, each only when a path that affects the site build changes (see `paths` in the workflow).
+Pushes to `main` and pull requests (any base) when a path that affects the site build changes (see `paths` in the workflow). A manual `workflow_dispatch` run ignores the path filter and always runs; it publishes only when started on `main`.
 
 ### Jobs
 
-| Job                  | Permissions                         | What it does                                                                                                                                            |
-| -------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build site           | `contents: read`                    | `pnpm install --frozen-lockfile`, `pnpm exec nx build site`, uploads `dist/apps/site` as an artifact                                                    |
-| Build and test image | `contents: read`                    | Builds `apps/site/container/Dockerfile` from that artifact, runs it with a read-only filesystem and runs `apps/site/container/smoke-test.sh` against it |
-| Publish image        | `contents: read`, `packages: write` | Only on `main` outside pull requests, in the `ghcr-site` environment: builds the same Dockerfile and pushes `sha-<7 chars>` and `latest`                |
+| Job                  | Permissions                         | What it does                                                                                                                                                                                                                                       |
+| -------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build site           | `contents: read`                    | `pnpm install --frozen-lockfile`, `pnpm exec nx build site`, uploads `dist/apps/site` as an artifact                                                                                                                                               |
+| Build and test image | `contents: read`                    | Builds `apps/site/container/Dockerfile` from that artifact, runs it with a read-only filesystem and runs `apps/site/container/smoke-test.sh` against it, then checks that the smoke test fails against the stock base image serving the same files |
+| Publish image        | `contents: read`, `packages: write` | Only on `main` outside pull requests, in the `ghcr-site` environment: builds the same Dockerfile and pushes `sha-<7 chars>` and `latest`                                                                                                           |
 
 Invariants, checked by `nx-astro/src/workspace-ci-config.spec.ts` (269-S03 to 269-S06):
 
