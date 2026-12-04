@@ -68,7 +68,8 @@ nx-astro/
 ├── nx-astro-e2e/                  # End-to-end tests
 │   ├── src/
 │   │   ├── helpers/               # Test helpers
-│   │   └── nx-astro.spec.ts       # E2E test suite
+│   │   ├── nx-astro.spec.ts       # E2E test suite (pnpm)
+│   │   └── bun.spec.ts            # Bun suite (target e2e-bun)
 │   ├── project.json               # Nx project configuration
 │   ├── tsconfig.json              # TypeScript configuration
 │   ├── tsconfig.spec.json         # Test-specific TS config
