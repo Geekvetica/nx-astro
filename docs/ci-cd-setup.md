@@ -159,7 +159,7 @@ pnpm exec nx run-many -t test --all --parallel=3 --configuration=ci
 - Test it in Chromium, with the browser install cached per Playwright version
 - Upload the screenshots of the browser tests
 
-The agent workflow runs the same commands; `workspace-ci-config.spec.ts` keeps `.ai/agentic.config.json` and this job equal. The site is not part of a release: `preVersionCommand` builds only `nx-astro`.
+The agent workflow runs the same commands; `workspace-ci-config.spec.ts` checks that `.ai/agentic.config.json` and this job both run the three site commands. The site is not part of a release: `preVersionCommand` builds only `nx-astro`.
 
 **Command:**
 
