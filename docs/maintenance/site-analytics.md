@@ -47,7 +47,7 @@ Events come from Umami data attributes, with no tracking code of our own. Umami 
 ## Tests
 
 - `apps/site/tests` (`site:verify`): `[273-S01]` to `[273-S05]` and `[273-S08]` check the built output; `[273-S08]` pins the vendored script's hash. `[255-S04]` and `[273-S04]` allow no asset or script from another origin, the tracker included.
-- `apps/site/e2e/fixtures.ts` aborts every request to `stats.geekvetica.cloud` as a safety net; `data-domains` already keeps the tracker from sending on the QA host. `[273-S06]` proves the same-origin tracker loads, the copy works and nothing is sent to the stats host.
+- `apps/site/e2e/fixtures.ts` aborts every request to `stats.geekvetica.cloud` as a safety net; `data-domains` already keeps the tracker from sending on the QA host. `[273-S06]` proves the same-origin tracker loads, the copy works and nothing is sent to the stats host. `apps/site/e2e/privacy.spec.ts` follows the Privacy links from the landing and docs footers (`[273-S05]`) and checks the help page credit (`[273-S03]`).
 - After a deploy, open https://nx-astro.geekveti.ca/, click a copy button and check that `https://stats.geekvetica.cloud/api/send` returns 2xx (`[273-S07]`, done by hand).
 
 ## Why there is no consent banner
