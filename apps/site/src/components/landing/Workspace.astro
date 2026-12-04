@@ -1,0 +1,74 @@
+---
+import { INITIAL_SCENARIO, SCENARIOS } from './workspace-scenarios';
+
+const TARGETS = ['build', 'dev', 'preview', 'check', 'sync'];
+const APPS = ['marketing', 'docs'] as const;
+const { nodes, note } = INITIAL_SCENARIO;
+---
+
+<figure class="workspace glass" aria-labelledby="workspace-caption">
+  <div class="workspace-top">
+    <span class="label" id="workspace-caption">Example workspace: what changed?</span>
+    <div class="choices needs-js" role="group" aria-label="Choose what changed in the workspace">
+      {
+        SCENARIOS.map(({ id, choice }) => (
+          <button type="button" data-scenario={id} aria-pressed={id === INITIAL_SCENARIO.id ? 'true' : 'false'}>
+            {choice}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <div class="workspace-graph">
+    <div class="workspace-apps">
+      {
+        APPS.map((app) => (
+          <div class="node" data-node={app} data-state={nodes[app][0]}>
+            <div class="node-head">
+              <span class="node-name">{app}</span>
+              <span class="node-state" data-state-label>
+                {nodes[app][1]}
+              </span>
+            </div>
+            <p class="node-path">
+              apps/{app}/<b>astro.config.mjs</b>
+            </p>
+            <ul class="chips" aria-label="Inferred targets">
+              {TARGETS.map((target) => (
+                <li class:list={['chip', { 'is-build': target === 'build' }]}>{target}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+    <svg class="edges" viewBox="0 0 100 52" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M25 0 C25 30 50 22 50 52"></path>
+      <path d="M75 0 C75 30 50 22 50 52"></path>
+    </svg>
+    <div class="node node-library" data-node="ui" data-state={nodes.ui[0]}>
+      <div class="node-head">
+        <span class="node-name">ui</span>
+        <span class="node-state" data-state-label>{nodes.ui[1]}</span>
+      </div>
+      <p class="node-path">libs/ui, imported by .astro pages of both apps</p>
+    </div>
+  </div>
+  <p class="workspace-note" data-workspace-note>{note}</p>
+  <div class="terminal">
+    <div class="terminal-bar">
+      <span>terminal</span><span>illustrative output, timings left out</span>
+    </div>
+    {
+      SCENARIOS.map(({ id, choice, terminal }) => (
+        <pre
+          tabindex="0"
+          role="region"
+          aria-label={`Terminal output when the change is: ${choice}`}
+          data-terminal={id}
+          hidden={id !== INITIAL_SCENARIO.id}
+        >{terminal}</pre>
+      ))
+    }
+  </div>
+</figure>

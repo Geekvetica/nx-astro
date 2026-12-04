@@ -9,6 +9,8 @@ export default defineConfig({
   site: 'https://nx-astro.geekveti.ca',
   output: 'static',
   outDir: '../../dist/apps/site',
+  // The default drops the space of a line break beside an inline element.
+  compressHTML: true,
   redirects: { '/docs': '/docs/guides/getting-started/' },
   markdown: {
     processor: unified({ rehypePlugins: [rehypeScrollableTables] }),

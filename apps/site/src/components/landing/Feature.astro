@@ -1,0 +1,21 @@
+---
+interface Props {
+  number: string;
+  label: string;
+  title: string;
+  wide?: boolean;
+}
+const { number, label, title, wide = false } = Astro.props;
+const id = `feature-${number}`;
+---
+
+<section class:list={['feature', { wide }]} aria-labelledby={id}>
+  <div class="feature-copy">
+    <div>
+      <p class="feature-number"><span>{number}</span><span class="label">{label}</span></p>
+      <h3 id={id}>{title}</h3>
+    </div>
+    <div class="feature-text"><slot /></div>
+  </div>
+  <slot name="figure" />
+</section>

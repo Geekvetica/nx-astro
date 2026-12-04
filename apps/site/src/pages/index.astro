@@ -1,19 +1,435 @@
 ---
-// Placeholder until the landing page replaces it
+import mark from '../assets/mark-dark.svg?url';
+import GeekveticaLink from '../components/GeekveticaLink.astro';
+import CodePanel from '../components/landing/CodePanel.astro';
+import Command from '../components/landing/Command.astro';
+import Feature from '../components/landing/Feature.astro';
+import Icon from '../components/landing/Icon.astro';
+import { INSTALL_COMMANDS } from '../components/landing/install-commands';
+import { astro, nx, version } from '../components/landing/versions';
+import Workspace from '../components/landing/Workspace.astro';
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/landing.css';
+
+const title = 'nx-astro: add Astro to your Nx monorepo';
+const description =
+  'An Nx plugin for Astro: generators for new and existing apps, inferred build, dev, preview, check and sync targets, cached builds and affected runs.';
+const url = new URL('/', Astro.site).href;
+const image = new URL('/social-image.png', Astro.site).href;
+
+const DOCS = '/docs/guides/getting-started/';
+const REFERENCE = '/docs/reference/generators/application/';
+const GITHUB = 'https://github.com/Geekvetica/nx-astro';
+const NPM = 'https://www.npmjs.com/package/@geekvetica/nx-astro';
+
+const targets = [
+  { name: 'build', runs: 'Production build; <code>dist/&lt;project root&gt;</code> is cached', cached: true, first: '<code>^build</code> of its dependencies' },
+  { name: 'dev', runs: 'Dev server, on the port of the Astro config, otherwise 4321', cached: false, first: 'nothing' },
+  { name: 'preview', runs: 'Serves the built site', cached: false, first: '<code>build</code>' },
+  { name: 'check', runs: 'Astro type checking and diagnostics', cached: true, first: '<code>sync</code>' },
+  { name: 'sync', runs: 'Type generation for content collections', cached: false, first: 'nothing' },
+  { name: 'test', runs: 'Vitest. Added only when <code>vitest</code> is in the project’s or the root <code>package.json</code>', cached: true, first: 'nothing' },
+];
+
+const generateCommand = 'nx g @geekvetica/nx-astro:application marketing';
+const importCommand = `nx g @geekvetica/nx-astro:import \\
+  --source=../my-astro-blog \\
+  --name=blog \\
+  --directory=apps/blog`;
+
+const generatedFiles = `public/favicon.svg
+src/components/Welcome.astro
+src/layouts/Layout.astro
+src/pages/index.astro
+src/env.d.ts
+.gitignore
+astro.config.mjs     outDir: '../../dist/apps/marketing'
+package.json
+project.json         dev, build, preview, check, sync
+tsconfig.base.json   extends the workspace config
+tsconfig.json        copies the workspace aliases`;
+
+const importOptions = `--source       path to the existing project (required)
+--name         project name in the workspace
+--directory    where to place it
+--tags         comma-separated tags
+--importPath   TypeScript path alias for the project
+--skipInstall  do not install dependencies afterwards
+--skipFormat   do not format generated files`;
+
+const buildTarget = `"build": {
+  "executor": "@geekvetica/nx-astro:build",
+  "cache": true,
+  "dependsOn": ["^build"],
+  "inputs": [
+    "production",
+    "^production",
+    "{projectRoot}/package.json",
+    { "externalDependencies": ["astro"] }
+  ],
+  "outputs": ["{workspaceRoot}/dist/{projectRoot}"]
+}`;
+
+const page = `---
+import Button from '@acme/ui/Button.astro';
+---
+
+<Button>Sign up</Button>`;
+
+const tsconfig = `{
+  "extends": "./tsconfig.base.json",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"],
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@acme/ui/*": ["../../libs/ui/src/*"],
+      "@/*": ["./src/*"]
+    }
+  }
+}`;
+
+const steps = [
+  { title: 'Install', text: 'Add the plugin as a dev dependency.', command: INSTALL_COMMANDS.pnpm, name: 'install command', install: true },
+  { title: 'Initialise', text: 'Registers the plugin in <code>nx.json</code> and adds <code>astro</code> if it is missing.', command: 'nx g @geekvetica/nx-astro:init', name: 'init command' },
+  { title: 'Generate', text: 'Creates <code>apps/my-app</code> from the minimal template.', command: 'nx g @geekvetica/nx-astro:application my-app', name: 'generate command' },
+  { title: 'Run', text: 'Starts the Astro dev server on port 4321.', command: 'nx dev my-app', name: 'dev command' },
+];
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>nx-astro</title>
+    <link rel="canonical" href={url} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#060e20" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="nx-astro" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="nx-astro: Add Astro to your Nx monorepo." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
   </head>
   <body>
-    <main>
-      <h1>nx-astro</h1>
-      <p><a href="/docs/guides/getting-started/">Documentation</a></p>
+    <a class="skip" href="#content">Skip to content</a>
+    <div class="sr-only" role="status" aria-live="polite"></div>
+
+    <div class="canvas">
+      <header class="site-header wrap">
+        <a class="brand" href="/" aria-label="nx-astro home">
+          <img src={mark} alt="" width="32" height="32" />
+          <span>nx-astro</span>
+        </a>
+        <nav aria-label="Main">
+          <a href={DOCS}>Docs</a>
+          <a href={REFERENCE}>Reference</a>
+          <a href={GITHUB} target="_blank" rel="noopener noreferrer" aria-label="nx-astro on GitHub">
+            <Icon name="github" /><span class="github-text">GitHub</span>
+          </a>
+        </nav>
+      </header>
+    </div>
+
+    <main id="content" tabindex="-1">
+      <div class="canvas canvas-hero">
+        <section class="hero wrap" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <p class="label">Nx plugin for Astro · v{version} · MIT</p>
+            <h1 id="hero-title">Add Astro to your <span class="gradient">Nx monorepo.</span></h1>
+            <p class="lead">
+              nx-astro finds every <code>astro.config</code> in your workspace and gives each app build,
+              dev, preview, check and sync targets. Builds are cached, <code>nx affected</code> skips what
+              did not change, and generators create a new app or bring in one you already have.
+            </p>
+            <div class="install">
+              <div class="managers needs-js" role="group" aria-label="Package manager">
+                {
+                  Object.keys(INSTALL_COMMANDS).map((manager) => (
+                    <button
+                      type="button"
+                      data-package-manager={manager}
+                      aria-pressed={manager === 'pnpm' ? 'true' : 'false'}
+                    >
+                      {manager}
+                    </button>
+                  ))
+                }
+              </div>
+              <Command command={INSTALL_COMMANDS.pnpm} name="install command" install large />
+            </div>
+            <div class="actions">
+              <a class="button primary" href={DOCS}>Get started <Icon name="arrow" /></a>
+              <a class="button ghost" href={REFERENCE}>Browse the reference</a>
+            </div>
+            <p class="hero-meta">
+              Works with Nx {nx.first} to {nx.last} and Astro {astro.first} to {astro.last}.
+            </p>
+          </div>
+          <Workspace />
+        </section>
+      </div>
+
+      <div class="band">
+        <div class="wrap">
+          <div class="intro">
+            <p class="label">What the plugin does</p>
+            <h2>Generators, executors and inferred tasks for Astro projects.</h2>
+            <p>
+              Each item below maps to a generator, an executor or the task inference shipped in
+              <code>@geekvetica/nx-astro</code>
+              {version}.
+            </p>
+          </div>
+
+          <Feature number="01" label="Generate" title="Generate a new Astro app">
+            <p>
+              The <code>application</code> generator writes a minimal Astro project under <code>apps/</code>,
+              points its <code>outDir</code> at <code>dist/apps/&lt;name&gt;</code>, adds a
+              <code>project.json</code> with five targets and references the project from the root
+              <code>tsconfig.json</code>.
+            </p>
+            <p>
+              The <code>component</code> generator adds <code>.astro</code> components to a project you already
+              have.
+            </p>
+            <p class="more"><a href={REFERENCE}>application generator reference</a></p>
+            <CodePanel
+              slot="figure"
+              parts={[
+                { title: 'terminal', code: generateCommand, lang: 'sh', copy: generateCommand, copyName: 'generate command' },
+                { title: 'created in apps/marketing', code: generatedFiles },
+              ]}
+            />
+          </Feature>
+
+          <Feature number="02" label="Import" title="Import an Astro project you already have">
+            <p>
+              Point the <code>import</code> generator at a standalone Astro project. It copies the sources into
+              the workspace and rewires the parts that differ in a monorepo.
+            </p>
+            <ul class="facts">
+              <li>
+                Checks that the source has an Astro config, a <code>package.json</code> and an
+                <code>astro</code> dependency.
+              </li>
+              <li>
+                Copies the files, leaving out <code>node_modules</code>, build output, <code>.astro</code> and
+                lock files.
+              </li>
+              <li>
+                Sets <code>outDir</code> in <code>astro.config.mjs</code> to
+                <code>dist/&lt;project root&gt;</code>, unless the config already has one.
+              </li>
+              <li>Merges the project’s dependencies into the root <code>package.json</code>.</li>
+              <li>Writes <code>project.json</code> with dev, build, preview, check and sync.</li>
+            </ul>
+            <CodePanel
+              slot="figure"
+              parts={[
+                {
+                  title: 'terminal',
+                  code: importCommand, lang: 'sh',
+                  copy: importCommand.replace(/ \\\n +/g, ' '),
+                  copyName: 'import command',
+                },
+                { title: 'options', code: importOptions },
+              ]}
+            />
+          </Feature>
+
+          <Feature number="03" label="Inferred tasks" title="Tasks inferred from your Astro config" wide>
+            <p>
+              The plugin looks for <code>astro.config.mjs</code>, <code>.js</code> or <code>.ts</code> anywhere in
+              the workspace. Every directory that has one becomes a project tagged <code>astro</code> with the
+              targets below. You can rename each target in <code>nx.json</code>.
+            </p>
+            <div slot="figure" class="targets glass">
+              <table data-targets>
+                <caption>Targets created for each Astro project</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Target</th>
+                    <th scope="col">Runs</th>
+                    <th scope="col">Cached</th>
+                    <th scope="col">Runs first</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {
+                    targets.map(({ name, runs, cached, first }) => (
+                      <tr data-target={name}>
+                        <th scope="row">{name}</th>
+                        <td data-label="Runs" set:html={runs} />
+                        <td data-label="Cached" class={cached ? 'yes' : 'no'}>
+                          {cached ? 'yes' : 'no'}
+                        </td>
+                        <td data-label="Runs first" set:html={first} />
+                      </tr>
+                    ))
+                  }
+                </tbody>
+              </table>
+            </div>
+          </Feature>
+
+          <Feature number="04" label="Caching and affected" title="Cached builds and affected runs">
+            <p>
+              The build’s inputs are the app’s production files, the production files of the projects it
+              depends on, its <code>package.json</code> and the installed <code>astro</code> version. When none of
+              them changed, Nx restores <code>dist/</code> from its cache and does not run Astro.
+            </p>
+            <p>
+              <code>nx affected -t build</code> goes one step further and only considers projects touched by your
+              change, as in the example at the top of this page.
+            </p>
+            <CodePanel slot="figure" parts={[{ title: 'inferred build target', code: buildTarget, lang: 'json' }]} />
+          </Feature>
+
+          <Feature number="05" label="Sharing code" title="Share code between apps">
+            <p>
+              An Astro app is a regular project in the Nx graph. Imports in <code>.astro</code> files create
+              dependencies too, so a library is built before the apps that use it and a change in it
+              invalidates their cached builds.
+            </p>
+            <ul class="facts">
+              <li>
+                Generated and imported apps copy the workspace aliases into their
+                <code>tsconfig.json</code>. Aliases of libraries you create later are added by hand.
+              </li>
+              <li>
+                Every generated or imported project is added to the root <code>tsconfig.json</code> references.
+              </li>
+              <li>
+                Before each build, Astro-related dependency versions are copied from the root
+                <code>package.json</code> into the app’s own, so Astro finds integrations that are installed at the
+                root.
+              </li>
+            </ul>
+            <CodePanel
+              slot="figure"
+              parts={[
+                { title: 'apps/marketing/src/pages/index.astro', code: page, lang: 'astro' },
+                { title: 'apps/marketing/tsconfig.json', code: tsconfig, lang: 'json' },
+              ]}
+            />
+          </Feature>
+
+          <Feature number="06" label="Compatibility" title="Supported versions" wide>
+            <p>
+              The ranges come from the peer dependencies of the published package. The end-to-end suite runs in
+              CI against every supported Nx major.
+            </p>
+            <dl slot="figure" class="matrix glass">
+              <div>
+                <dt>Nx</dt>
+                <dd class="majors">{nx.majors.map((major) => <span>{major}</span>)}</dd>
+                <dd>Peer range <code>{nx.range}</code></dd>
+              </div>
+              <div>
+                <dt>Astro</dt>
+                <dd class="majors">{astro.majors.map((major) => <span>{major}</span>)}</dd>
+                <dd>
+                  Peer range <code>{astro.range}</code>. <code>init --astroVersion</code> picks the major to
+                  install.
+                </dd>
+              </div>
+              <div>
+                <dt>Package managers</dt>
+                <dd class="majors words"><span>npm</span><span>pnpm</span><span>yarn</span><span>bun</span></dd>
+                <dd>Detected from <code>packageManager</code> or the lock file.</dd>
+              </div>
+            </dl>
+          </Feature>
+        </div>
+      </div>
+
+      <div class="canvas canvas-end">
+        <section class="quick-start wrap" aria-labelledby="quick-start-title">
+          <div class="quick-start-head">
+            <div>
+              <p class="label">Quick start</p>
+              <h2 id="quick-start-title">Four commands to a running app</h2>
+            </div>
+            <p>
+              Run them in an existing Nx workspace. If <code>nx</code> is not installed globally, put your
+              package manager in front, such as <code>pnpm exec nx</code> or <code>npx nx</code>.
+            </p>
+          </div>
+          <ol class="steps glass">
+            {
+              steps.map(({ title: step, text, command, name, install }) => (
+                <li>
+                  <h3>{step}</h3>
+                  <p set:html={text} />
+                  <Command command={command} name={name} install={install} />
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+
+        <section class="closing wrap" aria-labelledby="closing-title">
+          <div class="closing-box glass">
+            <div>
+              <h2 id="closing-title">Start with the getting started guide.</h2>
+              <p>
+                It covers installing the plugin, initialising the workspace, generating an app and running its
+                targets, with the files each step changes.
+              </p>
+            </div>
+            <div class="closing-actions">
+              <a class="button primary" href={DOCS}>Get started <Icon name="arrow" /></a>
+              <a class="button ghost" href={GITHUB} target="_blank" rel="noopener noreferrer">
+                <Icon name="github" /> Source on GitHub
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="maintainer" aria-labelledby="maintainer-title">
+        <div class="wrap">
+          <div>
+            <h2 id="maintainer-title">Who maintains this</h2>
+            <p>
+              nx-astro is developed and maintained by Geekvetica and released under the MIT license. This site is
+              built with the plugin.
+            </p>
+          </div>
+          <GeekveticaLink height="1.75rem" />
+        </div>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-links">
+          <span>nx-astro {version} · MIT</span>
+          <nav aria-label="Footer">
+            <a href={DOCS}>Docs</a>
+            <a href={REFERENCE}>Reference</a>
+            <a href={GITHUB} target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href={NPM} target="_blank" rel="noopener noreferrer">npm</a>
+          </nav>
+        </div>
+        <p class="credit">Developed by <GeekveticaLink height="1.1rem" /></p>
+      </div>
+    </footer>
+
+    <script>
+      import '../components/landing/landing';
+    </script>
   </body>
 </html>

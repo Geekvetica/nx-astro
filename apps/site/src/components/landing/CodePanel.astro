@@ -1,0 +1,37 @@
+---
+import { Code } from 'astro:components';
+import { codeThemes } from '../../code-themes.mjs';
+import Icon from './Icon.astro';
+
+interface Part {
+  title: string;
+  code: string;
+  lang?: 'astro' | 'json' | 'sh';
+  /** The text to copy; without it the part has no copy button. */
+  copy?: string;
+  /** What the copy button copies, such as "generate command". */
+  copyName?: string;
+}
+interface Props {
+  parts: Part[];
+}
+const { parts } = Astro.props;
+---
+
+<div class="panel glass">
+  {
+    parts.map(({ title, code, lang, copy, copyName }) => (
+      <>
+        <div class="panel-bar">
+          <span>{title}</span>
+          {copy && (
+            <button type="button" class="copy needs-js" data-copy={copy} aria-label={`Copy ${copyName}`}>
+              <Icon name="copy" /> Copy
+            </button>
+          )}
+        </div>
+        <Code code={code} lang={lang ?? "text"} theme={codeThemes[0]} role="region" aria-label={title} />
+      </>
+    ))
+  }
+</div>
