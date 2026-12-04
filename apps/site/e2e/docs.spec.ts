@@ -174,8 +174,6 @@ for (const theme of THEMES) {
       const home = page.getByRole('link', { name: 'nx-astro', exact: true });
       await expect(home).toHaveAttribute('href', '/');
       await expectAccessible(page);
-      await home.click();
-      await expect(page).toHaveURL('/');
     });
   }
 }

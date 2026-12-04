@@ -28,8 +28,14 @@ export default defineConfig({
   timeout: 30_000,
   forbidOnly: !!process.env['CI'],
   workers: process.env['CI'] ? 2 : undefined,
-  reporter: 'list',
-  use: { ...devices['Desktop Chrome'], baseURL },
+  // The JSON report gives browser QA a result per test
+  reporter: [['list'], ['json', { outputFile: 'test-results/results.json' }]],
+  // Desktop tests run at the widest viewport that browser QA plans
+  use: {
+    ...devices['Desktop Chrome'],
+    viewport: { width: 1440, height: 900 },
+    baseURL,
+  },
   webServer: external
     ? undefined
     : {
