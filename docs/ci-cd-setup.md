@@ -46,6 +46,7 @@ setup (install dependencies)
     ├─── test (run unit tests + coverage)
     ├─── build (build the plugin)
     │    └─── e2e (run end-to-end tests on Nx 22, 23 and 24)
+    ├─── site (check, build and test the documentation site)
     └─── ci-success (aggregate status check)
 ```
 
@@ -147,7 +148,28 @@ pnpm exec nx run-many -t test --all --parallel=3 --configuration=ci
 
 **Dependencies:** Requires both `setup` and `build` jobs to complete first.
 
-#### 6. CI Success Check
+#### 6. Site
+
+**Purpose:** Check the documentation site (`apps/site`)
+
+**Actions:**
+
+- Type check the site
+- Build it with this workspace's own plugin and check the output: pages, links, assets and color contrast
+- Test it in Chromium, with the browser install cached per Playwright version
+- Upload the screenshots of the browser tests
+
+The agent workflow runs the same commands; `workspace-ci-config.spec.ts` keeps `.ai/agentic.config.json` and this job equal. The site is not part of a release: `preVersionCommand` builds only `nx-astro`.
+
+**Command:**
+
+```bash
+pnpm exec nx check site
+pnpm exec nx run site:verify
+pnpm exec nx run site:browser-test
+```
+
+#### 7. CI Success Check
 
 **Purpose:** Aggregate all job statuses
 
@@ -248,7 +270,7 @@ The release process uses Nx's built-in release capabilities configured in `nx.js
 {
   "release": {
     "version": {
-      "preVersionCommand": "pnpm exec nx run-many -t build",
+      "preVersionCommand": "pnpm exec nx run-many -t build -p nx-astro",
       "specifierSource": "prompt",
       "currentVersionResolver": "git-tag",
       "fallbackCurrentVersionResolver": "disk",
@@ -387,7 +409,7 @@ The bypass exists for the release push: `git push --follow-tags` sends the versi
 
 ### Why Only Require "CI Success"?
 
-Instead of requiring individual jobs (lint, test, build, e2e), we require only the aggregate "CI Success" job. This provides:
+Instead of requiring individual jobs (lint, test, build, e2e, site), we require only the aggregate "CI Success" job. This provides:
 
 - **Simplicity**: One rule to maintain
 - **Flexibility**: Add new jobs without updating branch protection

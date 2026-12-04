@@ -1,0 +1,86 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test as base } from '@playwright/test';
+
+export type Theme = 'dark' | 'light';
+export const THEMES: Theme[] = ['dark', 'light'];
+export const WIDTHS = [390, 768, 1440];
+
+/** Every test leaves a screenshot, and on failure the page's errors. */
+export const test = base.extend<{ evidence: void }>({
+  evidence: [
+    async ({ page }, use, testInfo) => {
+      const problems: string[] = [];
+      page.on('console', (message) => {
+        if (message.type() === 'error')
+          problems.push(`console: ${message.text()}`);
+      });
+      page.on('pageerror', (error) => problems.push(`page: ${error.message}`));
+      page.on('requestfailed', (request) =>
+        problems.push(
+          `request: ${request.url()} ${request.failure()?.errorText}`,
+        ),
+      );
+      await use();
+      const { width } = page.viewportSize() ?? { width: 0 };
+      await page
+        .screenshot({
+          path: testInfo.outputPath(`screenshot-${width}.png`),
+          fullPage: true,
+        })
+        .catch(() => undefined);
+      if (testInfo.status !== testInfo.expectedStatus) {
+        await testInfo.attach('problems', { body: problems.join('\n') });
+        if (problems.length) console.log(problems.join('\n'));
+      }
+    },
+    { auto: true },
+  ],
+});
+
+export { expect };
+
+/** Opens a docs page with a stored theme, as a returning reader does. */
+export async function openDocs(
+  page: Page,
+  path: string,
+  theme: Theme,
+): Promise<void> {
+  await page.addInitScript((value) => {
+    if (!localStorage.getItem('starlight-theme'))
+      localStorage.setItem('starlight-theme', value);
+  }, theme);
+  await page.goto(path);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+}
+
+export async function expectNoHorizontalScroll(page: Page): Promise<void> {
+  const [content, viewport] = await page.evaluate(() => [
+    document.documentElement.scrollWidth,
+    document.documentElement.clientWidth,
+  ]);
+  expect(content).toBeLessThanOrEqual(viewport);
+}
+
+export async function expectAccessible(page: Page): Promise<void> {
+  // Code blocks become focusable only after a script found that they scroll
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          [...document.querySelectorAll('.expressive-code pre')].filter(
+            (pre) =>
+              pre.scrollWidth > pre.clientWidth &&
+              !pre.hasAttribute('tabindex'),
+          ).length,
+      ),
+    )
+    .toBe(0);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const severe = violations
+    .filter(({ impact }) => impact === 'serious' || impact === 'critical')
+    .map(
+      ({ id, nodes }) =>
+        `${id}: ${nodes.map(({ html, failureSummary }) => `${html}\n${failureSummary}`).join('\n')}`,
+    );
+  expect(severe).toEqual([]);
+}

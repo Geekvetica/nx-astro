@@ -18,6 +18,14 @@ nx-astro/
 ├── .nx/                           # Nx cache directory (gitignored)
 │   └── cache/                     # Task output cache
 │
+├── apps/site/                     # Landing page and documentation site (Astro, Starlight)
+│   ├── src/content/docs/docs/     # User documentation, served under /docs
+│   ├── src/styles/                # Geekvetica tokens and the Starlight theme
+│   ├── tests/                     # Checks of the built output (node --test)
+│   ├── e2e/                       # Browser tests (Playwright)
+│   ├── tools/                     # Preview server and QA start/stop
+│   └── BRAND-NOTICE.md            # What the MIT license does not cover
+│
 ├── docs/                          # Documentation
 │   ├── api-reference.md           # API documentation
 │   ├── architecture.md            # Architecture overview
@@ -342,6 +350,20 @@ describe('nx-astro e2e', () => {
   });
 });
 ```
+
+## Project: site
+
+`apps/site` is generated with and built by this workspace's own plugin, so it depends on `nx-astro` and a broken plugin breaks the site build. A release does not build it.
+
+| Command                              | What it does                                                                                                                                       |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm exec nx dev site`              | Development server                                                                                                                                 |
+| `pnpm exec nx run site:verify`       | Builds the site and checks its output                                                                                                              |
+| `pnpm exec nx run site:browser-test` | Builds the site and tests it in Chromium (`pnpm exec playwright install chromium` once); screenshots are in `apps/site/test-results/`              |
+| `pnpm exec nx run site:qa-start`     | Serves the built site on `127.0.0.1:4329` and returns. `SITE_QA_PORT` and `SITE_QA_STATE_DIR` change the port and where the process record is kept |
+| `pnpm exec nx run site:qa-stop`      | Stops that server, and only that one                                                                                                               |
+
+Astro caches rendered content in `apps/site/node_modules/.astro`. After a change of the code block settings in `astro.config.mjs`, remove that directory: cached pages still point at the old stylesheet, which `site:verify` reports.
 
 ## Build System
 

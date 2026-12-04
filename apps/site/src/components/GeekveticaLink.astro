@@ -1,0 +1,46 @@
+---
+import logoDark from '../assets/geekvetica-logo-dark.svg?url';
+import logoLight from '../assets/geekvetica-logo-light.svg?url';
+
+interface Props {
+  /** Height of the logo, any CSS length. */
+  height: string;
+}
+const { height } = Astro.props;
+---
+
+<a
+  class="geekvetica-link"
+  href="https://geekveti.ca"
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Geekvetica website"
+  style={`--logo-height: ${height}`}
+>
+  <img class="on-dark" src={logoDark} alt="" width="1601" height="295" />
+  <img class="on-light" src={logoLight} alt="" width="1601" height="294" />
+</a>
+
+<style>
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    opacity: 0.9;
+  }
+  a:hover,
+  a:focus-visible {
+    opacity: 1;
+  }
+  img {
+    height: var(--logo-height);
+    width: auto;
+  }
+  .on-light,
+  :global([data-theme='light']) .on-dark {
+    display: none;
+  }
+  :global([data-theme='light']) .on-light {
+    display: block;
+  }
+</style>

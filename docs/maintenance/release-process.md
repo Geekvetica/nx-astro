@@ -461,7 +461,7 @@ Located in `nx.json`:
 {
   "release": {
     "version": {
-      "preVersionCommand": "pnpm exec nx run-many -t build",
+      "preVersionCommand": "pnpm exec nx run-many -t build -p nx-astro",
       "specifierSource": "prompt",
       "currentVersionResolver": "git-tag",
       "fallbackCurrentVersionResolver": "disk",

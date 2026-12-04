@@ -1,0 +1,90 @@
+{
+  "name": "site",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/site/src",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "dev": {
+      "executor": "@geekvetica/nx-astro:dev",
+      "options": {},
+      "cache": false
+    },
+    "build": {
+      "executor": "@geekvetica/nx-astro:build",
+      "options": {},
+      "inputs": [
+        "production",
+        "^production",
+        "{projectRoot}/package.json",
+        {
+          "externalDependencies": ["astro"]
+        }
+      ],
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+      "cache": true,
+      "dependsOn": ["^build"]
+    },
+    "preview": {
+      "executor": "@geekvetica/nx-astro:preview",
+      "options": {},
+      "cache": false,
+      "dependsOn": ["build"]
+    },
+    "check": {
+      "executor": "@geekvetica/nx-astro:check",
+      "options": {},
+      "inputs": [
+        "default",
+        "^production",
+        {
+          "externalDependencies": ["astro", "typescript"]
+        }
+      ],
+      "cache": true,
+      "dependsOn": ["sync"]
+    },
+    "sync": {
+      "executor": "@geekvetica/nx-astro:sync",
+      "options": {},
+      "cache": false,
+      "metadata": {
+        "technologies": ["astro"],
+        "description": "Generate TypeScript types for Astro Content Collections and modules (via astro sync)"
+      }
+    },
+    "verify": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node --test apps/site/tests/*.test.mjs"
+      },
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    "browser-test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "playwright test",
+        "cwd": "apps/site"
+      },
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    "qa-start": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node apps/site/tools/qa-server.mjs start"
+      },
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    "qa-stop": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node apps/site/tools/qa-server.mjs stop"
+      },
+      "cache": false
+    }
+  },
+  "implicitDependencies": ["nx-astro"]
+}

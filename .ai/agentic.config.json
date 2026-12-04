@@ -29,9 +29,14 @@
   },
   "validation": {
     "format": ["pnpm exec nx format:check --all"],
-    "lint": ["pnpm exec nx run-many -t lint --all --parallel=3"],
+    "lint": [
+      "pnpm exec nx run-many -t lint --all --parallel=3",
+      "pnpm exec nx check site"
+    ],
     "test": [
-      "pnpm exec nx run-many -t test --all --parallel=3 --configuration=ci"
+      "pnpm exec nx run-many -t test --all --parallel=3 --configuration=ci",
+      "pnpm exec nx run site:verify",
+      "pnpm exec nx run site:browser-test"
     ],
     "build": ["pnpm exec nx run-many -t build"]
   }

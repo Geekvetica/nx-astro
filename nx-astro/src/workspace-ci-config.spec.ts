@@ -73,4 +73,39 @@ describe('workspace CI configuration', () => {
     expect(validation.format).toHaveLength(1);
     expect(commands).toEqual(expect.arrayContaining(validation.format));
   });
+
+  it('[255-S10] requires the site job for CI Success', () => {
+    const jobs = readBlock(workflow, 'jobs', 0);
+    const success = jobs && readBlock(jobs, 'ci-success', 2);
+
+    expect(jobs && readBlock(jobs, 'site', 2)).toBeDefined();
+    expect(/^ +needs: \[(.+)\]$/m.exec(success ?? '')?.[1].split(', ')).toEqual(
+      ['lint', 'test', 'build', 'e2e', 'site'],
+    );
+    expect(success).toContain('"${{ needs.site.result }}" != "success"');
+  });
+
+  it('[255-S12] runs the site checks of the workflow config', () => {
+    const { validation } = JSON.parse(
+      readFileSync(
+        join(__dirname, '..', '..', '.ai', 'agentic.config.json'),
+        'utf-8',
+      ),
+    ) as { validation: { lint: string[]; test: string[] } };
+    const jobs = readBlock(workflow, 'jobs', 0);
+    const site = jobs && readBlock(jobs, 'site', 2);
+    const commands = site
+      ?.match(/^ +run: .+$/gm)
+      ?.map((line) => line.replace(/^ +run: /, ''));
+    const tests = [
+      'pnpm exec nx run site:verify',
+      'pnpm exec nx run site:browser-test',
+    ];
+
+    expect(validation.lint).toContain('pnpm exec nx check site');
+    expect(validation.test).toEqual(expect.arrayContaining(tests));
+    expect(commands).toEqual(
+      expect.arrayContaining(['pnpm exec nx check site', ...tests]),
+    );
+  });
 });

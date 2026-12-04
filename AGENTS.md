@@ -4,6 +4,7 @@
 
 - Nx monorepo for the published plugin `@geekvetica/nx-astro` (package lives in `nx-astro/`).
 - Main code is generators/executors under `nx-astro/src/{generators,executors}`; e2e harness is separate in `nx-astro-e2e/`.
+- `apps/site` is the landing page and documentation site, built with the plugin's own source.
 
 ## Commands (use these exact forms)
 
@@ -14,6 +15,7 @@
 - Single project lint: `pnpm exec nx lint nx-astro` (or `pnpm exec nx lint nx-astro-e2e`).
 - Build plugin: `pnpm exec nx build nx-astro`.
 - E2E: `pnpm exec nx e2e nx-astro-e2e`.
+- Site: `pnpm exec nx check site`, `pnpm exec nx run site:verify`, `pnpm exec nx run site:browser-test` (Chromium: `pnpm exec playwright install chromium`).
 
 ## Verification order
 

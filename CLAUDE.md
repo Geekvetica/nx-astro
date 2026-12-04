@@ -14,6 +14,7 @@ The repository contains:
 
 - **nx-astro** - The Nx plugin package (published as `@geekvetica/nx-astro`)
 - **nx-astro-e2e** - End-to-end tests for the plugin
+- **site** (`apps/site`) - Landing page and documentation site, built with the plugin
 
 This workspace uses pnpm as the package manager.
 
@@ -45,7 +46,7 @@ This workspace uses pnpm as the package manager.
 
 - Version management via `nx release`
 - Uses git tags for current version resolution with disk fallback
-- Pre-version command: `pnpm exec nx run-many -t build`
+- Pre-version command: `pnpm exec nx run-many -t build -p nx-astro`
 - Release locally with `pnpm exec nx release <patch|minor|major> --skip-publish` (commits and tags, never pushes); see `RELEASING.md`
 
 ## Common Commands
@@ -74,6 +75,14 @@ Run tests in CI mode with coverage:
 
 ```sh
 npx nx test nx-astro --configuration=ci
+```
+
+Check, verify and browser test the site:
+
+```sh
+pnpm exec nx check site
+pnpm exec nx run site:verify
+pnpm exec nx run site:browser-test
 ```
 
 ### Linting

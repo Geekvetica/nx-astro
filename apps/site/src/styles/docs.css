@@ -1,0 +1,309 @@
+/* The Geekvetica look on top of Starlight's variables and class names. */
+:root {
+  --sl-font: var(--gv-font-body);
+  --sl-font-mono: var(--gv-font-label);
+  --sl-color-white: var(--gv-heading);
+  --sl-color-gray-1: var(--gv-on-surface);
+  --sl-color-gray-2: var(--gv-on-muted);
+  --sl-color-gray-3: var(--gv-on-subtle);
+  --sl-color-gray-4: var(--gv-on-subtle);
+  --sl-color-gray-5: var(--gv-outline);
+  --sl-color-gray-6: var(--gv-surface-low);
+  --sl-color-black: var(--gv-surface);
+  --sl-color-text: var(--gv-on-muted);
+  --sl-color-accent-low: var(--gv-surface-high);
+  --sl-color-accent: var(--gv-primary-strong);
+  --sl-color-accent-high: var(--gv-primary);
+  --sl-color-text-accent: var(--gv-primary);
+  --sl-color-text-invert: var(--gv-surface);
+  --sl-color-bg: var(--gv-surface);
+  --sl-color-bg-nav: rgba(8, 15, 32, 0.78);
+  --sl-color-bg-sidebar: transparent;
+  --sl-color-bg-inline-code: var(--gv-glass-heavy);
+  --sl-color-hairline-light: var(--gv-outline);
+  --sl-color-hairline: var(--gv-outline-faint);
+  --sl-color-hairline-shade: var(--gv-outline);
+  --sl-content-width: 46rem;
+  --sl-sidebar-width: 17.5rem;
+  --sl-line-height: 1.65;
+  --sl-text-h1: clamp(2.1rem, 5vw, 2.9rem);
+  --sl-text-h2: 1.6rem;
+  --sl-text-h3: 1.2rem;
+  --sl-text-h4: 1.05rem;
+  --sl-menu-button-size: 2.75rem;
+  --aside-note: #c0c1ff;
+  --aside-note-line: rgba(192, 193, 255, 0.4);
+  --aside-note-bg: rgba(128, 131, 255, 0.1);
+  --aside-tip: #ddb7ff;
+  --aside-tip-line: rgba(221, 183, 255, 0.45);
+  --aside-tip-bg: rgba(183, 109, 255, 0.12);
+  --aside-caution: #ffb95f;
+  --aside-caution-line: rgba(255, 185, 95, 0.45);
+  --aside-caution-bg: rgba(255, 185, 95, 0.09);
+  --glow:
+    radial-gradient(
+      circle at 12% 0%,
+      rgba(183, 109, 255, 0.16),
+      transparent 32rem
+    ),
+    radial-gradient(
+      circle at 96% 4%,
+      rgba(255, 185, 95, 0.09),
+      transparent 26rem
+    ),
+    linear-gradient(180deg, var(--gv-surface-lowest), var(--gv-surface) 30rem);
+  --current-page: rgba(183, 109, 255, 0.16);
+}
+
+:root[data-theme='light'] {
+  --sl-color-white: var(--gv-heading);
+  --sl-color-text-accent: var(--gv-primary);
+  --sl-color-text-invert: #ffffff;
+  --sl-color-bg-nav: rgba(255, 255, 255, 0.8);
+  --sl-color-bg-sidebar: transparent;
+  --sl-color-bg-inline-code: #ffffff;
+  --sl-color-gray-6: var(--gv-surface-low);
+  --sl-color-gray-7: var(--gv-glass);
+  --sl-color-hairline-light: var(--gv-outline);
+  --sl-color-hairline-shade: var(--gv-outline);
+  --aside-note: #4f2ab3;
+  --aside-note-line: rgba(107, 56, 212, 0.35);
+  --aside-note-bg: rgba(107, 56, 212, 0.07);
+  --aside-tip: #6d28d9;
+  --aside-tip-line: rgba(124, 58, 237, 0.35);
+  --aside-tip-bg: rgba(124, 58, 237, 0.08);
+  --aside-caution: #8f3f06;
+  --aside-caution-line: rgba(245, 158, 11, 0.5);
+  --aside-caution-bg: rgba(245, 158, 11, 0.12);
+  --glow:
+    radial-gradient(
+      circle at 15% 0%,
+      rgba(141, 10, 255, 0.08),
+      transparent 34rem
+    ),
+    radial-gradient(
+      circle at 85% 5%,
+      rgba(255, 153, 22, 0.1),
+      transparent 28rem
+    ),
+    linear-gradient(180deg, #e8e4f6, #e2e5f0 26rem, #e2e5f0);
+  --current-page: rgba(124, 58, 237, 0.08);
+}
+
+:root {
+  background-color: var(--gv-surface);
+}
+body {
+  background: var(--glow) no-repeat var(--gv-surface);
+}
+h1,
+h2,
+h3,
+h4,
+.site-title {
+  font-family: var(--gv-font-display);
+  letter-spacing: -0.025em;
+  word-spacing: 0.06em;
+}
+.sl-markdown-content :is(h2, h3, h4) {
+  font-weight: 700;
+}
+h1#_top {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Header */
+.page > .header {
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+a.site-title {
+  gap: 0.6rem;
+  color: var(--gv-heading);
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+a.site-title img {
+  height: 1.75rem;
+}
+site-search button[data-open-modal] {
+  height: 2.75rem;
+  border-radius: var(--gv-radius-sm);
+}
+@media (max-width: 49.99em) {
+  site-search button[data-open-modal] {
+    width: 2.75rem;
+    justify-content: center;
+  }
+}
+
+site-search kbd[data-keys]::after {
+  content: attr(data-keys);
+}
+
+button.sl-menu-button,
+:root[data-theme='light'] button.sl-menu-button {
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gv-radius-sm);
+  background: transparent;
+  color: var(--gv-on-surface);
+  box-shadow: none;
+}
+button.sl-menu-button svg {
+  font-size: 1.4rem;
+}
+
+/* Sidebar */
+.sidebar-content summary .large {
+  font-family: var(--gv-font-label);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gv-tertiary);
+}
+.sidebar-content ul ul li {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sidebar-content a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--gv-radius-sm);
+  border-inline-start: 3px solid transparent;
+  color: var(--gv-on-muted);
+  font-size: 0.92rem;
+}
+.sidebar-content a:hover {
+  background: var(--gv-glass);
+}
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:is(:hover, :focus) {
+  color: var(--gv-heading);
+  background: var(--current-page);
+  border-inline-start-color: var(--gv-primary-strong);
+}
+.sidebar-pane:popover-open {
+  background-color: var(--gv-surface);
+}
+.sidebar-pane {
+  border-inline-end-color: var(--gv-outline-faint);
+}
+.right-sidebar {
+  border: 0;
+}
+.right-sidebar-panel a {
+  font-size: 0.88rem;
+}
+mobile-starlight-toc nav {
+  background-color: var(--gv-surface-low);
+}
+
+/* Content */
+.content-panel + .content-panel {
+  border-top: 0;
+  padding-top: 0;
+}
+.sl-markdown-content code:not(pre *) {
+  padding: 0.12em 0.4em;
+  border: 1px solid var(--gv-outline-faint);
+  border-radius: 0.35rem;
+  color: var(--gv-on-surface);
+}
+.sl-markdown-content :is(strong) {
+  color: var(--gv-on-surface);
+}
+.table-scroll {
+  overflow-x: auto;
+  background: var(--gv-glass);
+  border: 1px solid var(--gv-outline);
+  border-radius: var(--gv-radius-md);
+  box-shadow: var(--gv-edge);
+}
+.sl-markdown-content .table-scroll table:not(:where(.not-content *)) {
+  display: table;
+  width: 100%;
+  font-size: 0.9rem;
+}
+.sl-markdown-content table :is(th, td):not(:where(.not-content *)) {
+  padding: 0.8rem 1rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--gv-outline-faint);
+}
+.sl-markdown-content table tr:last-child td {
+  border-bottom: 0;
+}
+.sl-markdown-content table th:not(:where(.not-content *)) {
+  font-family: var(--gv-font-label);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: start;
+  color: var(--gv-tertiary);
+}
+.sl-markdown-content
+  table
+  :is(th, td):not(:where(.not-content *)):is(:first-child) {
+  padding-inline-start: 1rem;
+}
+.sl-markdown-content .table-scroll :is(th, td):last-child {
+  min-width: 13rem;
+}
+.starlight-aside {
+  border: 1px solid var(--aside-line);
+  border-inline-start-width: 4px;
+  border-radius: var(--gv-radius-md);
+  background-color: var(--aside-bg);
+  color: var(--gv-on-surface);
+  --sl-color-asides-text-accent: var(--aside-text);
+}
+.starlight-aside--note {
+  --aside-text: var(--aside-note);
+  --aside-line: var(--aside-note-line);
+  --aside-bg: var(--aside-note-bg);
+}
+.starlight-aside--tip {
+  --aside-text: var(--aside-tip);
+  --aside-line: var(--aside-tip-line);
+  --aside-bg: var(--aside-tip-bg);
+}
+.starlight-aside:is(.starlight-aside--caution, .starlight-aside--danger) {
+  --aside-text: var(--aside-caution);
+  --aside-line: var(--aside-caution-line);
+  --aside-bg: var(--aside-caution-bg);
+}
+.starlight-aside__title {
+  font-family: var(--gv-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.pagination-links a {
+  background: var(--gv-glass);
+  border-color: var(--gv-outline);
+  border-radius: var(--gv-radius-md);
+  box-shadow: var(--gv-edge);
+}
+.pagination-links .link-title {
+  font-family: var(--gv-font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
