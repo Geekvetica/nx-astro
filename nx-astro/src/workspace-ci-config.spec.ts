@@ -5,10 +5,14 @@ import { join } from 'path';
  * Guards when the repository's own CI runs: pushes to main, and pull requests
  * to main or to a feature branch, always with a read-only token.
  */
-const workflow = readFileSync(
-  join(__dirname, '..', '..', '.github', 'workflows', 'ci.yml'),
-  'utf-8',
-);
+function readWorkflow(file: string): string {
+  return readFileSync(
+    join(__dirname, '..', '..', '.github', 'workflows', file),
+    'utf-8',
+  );
+}
+
+const workflow = readWorkflow('ci.yml');
 
 /** The indented lines below `key` at the given indentation, or undefined. */
 function readBlock(
