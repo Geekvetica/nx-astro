@@ -222,3 +222,25 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('button:visible')).toHaveCount(0);
   });
 });
+
+for (const width of [360, 1440]) {
+  test(`names the @nx/devkit range for Nx in the compatibility card at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const matrix = page.locator('.matrix');
+    const nx = matrix
+      .locator('div')
+      .filter({ has: page.locator('dt', { hasText: /^Nx$/ }) });
+    const astro = matrix
+      .locator('div')
+      .filter({ has: page.locator('dt', { hasText: /^Astro$/ }) });
+
+    await nx.scrollIntoViewIfNeeded();
+    await expect(nx.locator('.majors')).toHaveText('222324');
+    await expect(nx).toContainText('Range of @nx/devkit >=22.0.0 <25.0.0');
+    await expect(astro).toContainText('Peer range >=5.0.0 <8.0.0');
+    await expectNoHorizontalScroll(page);
+  });
+}
