@@ -12,7 +12,9 @@
     "executor",
     "build-tool",
     "static-site",
-    "ssr"
+    "ssr",
+    "withastro",
+    "tooling"
   ],
   "homepage": "https://nx-astro.geekveti.ca",
   "bugs": {
