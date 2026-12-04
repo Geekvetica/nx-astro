@@ -3,7 +3,7 @@ title: Privacy
 description: What this site counts about its visitors, and what it does not.
 ---
 
-This site counts visits with Umami, a statistics tool that Geekvetica runs itself at `stats.geekvetica.cloud`. It sets no cookies, so there is no consent banner.
+This site counts visits with Umami, a statistics tool that Geekvetica runs itself at `stats.geekvetica.cloud`. It sets no cookies, so there is no consent banner. The tracker script is served by this site, and the counts are sent to `stats.geekvetica.cloud`.
 
 ## What is counted
 
@@ -15,12 +15,12 @@ This site counts visits with Umami, a statistics tool that Geekvetica runs itsel
 ## What is not stored
 
 - Cookies: none are set, and nothing is kept in your browser for tracking.
-- IP addresses: they are not stored. Umami keeps a visitor ID that is hashed and changes every day, so it cannot follow you from one day to the next.
+- IP addresses: Umami does not store them. It keeps a visitor ID that is hashed and changes every day, so it cannot follow you from one day to the next.
 - Names, email addresses and accounts: none are collected. The statistics are not shared or sold.
 
 ## Do Not Track
 
-If your browser sends Do Not Track, the tracker does not send anything.
+If your browser sends Do Not Track, the tracker sends nothing: no request reaches `stats.geekvetica.cloud`.
 
 ## Where it is counted
 

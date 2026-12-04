@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { dirname, posix } from 'node:path';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { dirname, join, posix } from 'node:path';
 import { test } from 'node:test';
 import {
   creditLinks,
@@ -8,11 +10,16 @@ import {
   files,
   pages,
   read,
+  outputRoot,
   tags,
   textOf,
 } from './site-output.mjs';
 
-const TRACKER = 'https://stats.geekvetica.cloud/script.js';
+const TRACKER = '/umami/script.js';
+const STATS_HOST = 'https://stats.geekvetica.cloud';
+/** Umami 3.4.0's tracker (ghcr.io/umami-software/umami@sha256:85909afc...). */
+const TRACKER_SHA256 =
+  '654f12c7548be726eba5b71d5ef8bffc2a41a39a0053e2a49a847869ccd7ac3f';
 
 test('[273-S01] loads the Umami tracker on every page', () => {
   assert.ok(pages.includes('index.html') && pages.includes('404.html'));
@@ -27,10 +34,27 @@ test('[273-S01] loads the Umami tracker on every page', () => {
       'f9f07bf4-3394-4fd6-b5ef-ad76cacb9b5d',
       page,
     );
+    assert.equal(tracker['data-host-url'], STATS_HOST, page);
     assert.equal(tracker['data-domains'], 'nx-astro.geekveti.ca', page);
     assert.equal(tracker['data-do-not-track'], 'true', page);
     assert.ok('defer' in tracker, `${page}: the tracker is not deferred`);
   }
+});
+
+test('[273-S08] serves the pinned Umami tracker from the site itself', () => {
+  for (const page of pages) {
+    const trackers = tags(read(page), 'script').filter(({ src }) =>
+      src?.includes('umami'),
+    );
+    assert.equal(trackers.length, 1, page);
+    assert.equal(trackers[0].src, '/umami/script.js', page);
+    assert.equal(trackers[0]['data-host-url'], STATS_HOST, page);
+  }
+  const hash = createHash('sha256')
+    .update(readFileSync(join(outputRoot, 'umami', 'script.js')))
+    .digest('hex');
+  assert.equal(hash, TRACKER_SHA256, 'the vendored tracker changed');
+  assert.ok(exists('umami/LICENSE'), 'the Umami licence is missing');
 });
 
 test('[255-S01] writes the documentation pages and a 404 page', () => {
@@ -145,22 +169,31 @@ test('[255-S03] [257-S04] resolves every internal link and anchor', () => {
   assert.deepEqual(broken, []);
 });
 
-/** An asset URL on another site; the tracker is the one allowed exception. */
-const isOutside = (url) => /^(https?:)?\/\//.test(url) && url !== TRACKER;
+/** An asset URL on another site. */
+const isOutside = (url) => /^(https?:)?\/\//.test(url);
 
-test('[273-S04] allows exactly the tracker as an outside asset', () => {
-  assert.equal(isOutside(TRACKER), false);
+test('[273-S04] loads no script from another origin, the tracker included', () => {
   for (const url of [
-    'https://stats.geekvetica.cloud/other.js',
-    'https://stats.geekvetica.cloud/script.js?x=1',
-    'http://stats.geekvetica.cloud/script.js',
+    'https://stats.geekvetica.cloud/script.js',
     '//stats.geekvetica.cloud/script.js',
-    'https://example.com/script.js',
-    'https://stats.geekvetica.cloud.evil.test/script.js',
+    'http://example.com/script.js',
   ]) {
     assert.equal(isOutside(url), true, url);
   }
-  assert.equal(isOutside('/_astro/app.js'), false);
+  assert.equal(isOutside('/umami/script.js'), false);
+  for (const page of pages) {
+    const html = read(page);
+    for (const { src } of tags(html, 'script')) {
+      assert.ok(!src || !isOutside(src), `${page}: script ${src}`);
+    }
+    // The stats host is only ever the tracker's data-host-url
+    const hosts = [...html.matchAll(/stats\.geekvetica\.cloud/g)].length;
+    const asHostUrl = tags(html, 'script').filter(
+      (tag) => tag['data-host-url'] === STATS_HOST,
+    ).length;
+    if (!page.startsWith('docs/privacy/'))
+      assert.equal(hosts, asHostUrl, `${page}: stats host used elsewhere`);
+  }
 });
 
 test('[255-S04] loads no asset from another site', () => {

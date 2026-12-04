@@ -52,20 +52,24 @@ test('[256-S05] says so when copying is blocked', async ({ page }) => {
   );
 });
 
-test.describe('with the analytics host unreachable', () => {
+test.describe('with the tracker served from the site', () => {
   test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
-  test('[273-S06] still copies the command when the tracker is blocked', async ({
+  test('[273-S06] still copies the command, with the tracker loaded and no request to the stats host', async ({
     page,
   }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    const tracker = page.waitForEvent(
-      'requestfailed',
-      (request) => request.url() === 'https://stats.geekvetica.cloud/script.js',
+    const statsRequests: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().startsWith('https://stats.geekvetica.cloud/'))
+        statsRequests.push(request.url());
+    });
+    const tracker = page.waitForResponse((response) =>
+      response.url().endsWith('/umami/script.js'),
     );
     await page.goto('/');
-    await tracker;
+    expect((await tracker).ok()).toBe(true);
 
     await page
       .getByRole('button', { name: 'Copy generate command' })
@@ -77,6 +81,7 @@ test.describe('with the analytics host unreachable', () => {
       'nx g @geekvetica/nx-astro:application marketing',
     );
     expect(errors).toEqual([]);
+    expect(statsRequests).toEqual([]);
   });
 });
 

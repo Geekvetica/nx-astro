@@ -17,7 +17,7 @@ Brief decision nx-astro-site/D12 chose self-hosted Umami to count page views, co
 
 ## Decision
 
-- Load the cookieless Umami tracker from `stats.geekvetica.cloud` on every page, with no consent banner. It sets no cookies, stores no IP address and keeps only a visitor hash that changes every day (`SALT_ROTATION=day` on the Umami deployment in k8s-gitops; Umami's default is monthly).
+- Load the cookieless Umami tracker on every page, served from the site itself, and send the counts to `stats.geekvetica.cloud`, with no consent banner. It sets no cookies, Umami does not store IP addresses and it keeps only a visitor hash that changes every day (`SALT_ROTATION=day` on the Umami deployment in k8s-gitops; Umami's default is monthly).
 - Honour Do Not Track (`data-do-not-track`) and count only the production domain (`data-domains`).
 - Explain what is counted, and what is not, on the Privacy page (`/docs/privacy/`), linked from every footer.
 - Decided by the owner on 2026-12-04 in issue #273 ("Privacy check outcome").

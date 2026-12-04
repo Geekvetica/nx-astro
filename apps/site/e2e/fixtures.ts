@@ -16,7 +16,11 @@ export const test = base.extend<{
   idleCallbacks: void;
   analyticsBlocked: void;
 }>({
-  /** No test reaches, or writes statistics to, the live Umami instance. */
+  /**
+   * Safety net: the tracker is served from the site and the QA host is not in
+   * its data-domains, so nothing should reach the stats host; if something
+   * does, no test writes statistics to the live Umami instance.
+   */
   analyticsBlocked: [
     async ({ context }, use) => {
       await context.route('https://stats.geekvetica.cloud/**', (route) =>

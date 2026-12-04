@@ -108,11 +108,7 @@ for (const path of ['/', ...PAGES]) {
     expect(urls.length).toBeGreaterThan(1);
     expect(
       urls.filter(
-        (url) =>
-          !url.startsWith(`${baseURL}/`) &&
-          !url.startsWith('data:') &&
-          // The tracker is the one allowed outside request; fixtures abort it
-          url !== 'https://stats.geekvetica.cloud/script.js',
+        (url) => !url.startsWith(`${baseURL}/`) && !url.startsWith('data:'),
       ),
     ).toEqual([]);
   });
