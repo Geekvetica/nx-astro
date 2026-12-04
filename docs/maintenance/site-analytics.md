@@ -37,12 +37,12 @@ The page loads no script from another origin: the tracker is a copy of Umami's o
 
 Events come from Umami data attributes, with no tracking code of our own. Umami counts a click even when the clipboard is blocked ("tried to copy").
 
-| Event          | Element                                                                                                                                        | Properties                                                           |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `install-copy` | every copy button on the landing page (`Command.astro`, `CodePanel.astro`)                                                                     | `command`: `install`, `init`, `generate`, `dev` or `import`          |
-| `credit-click` | links to https://geekveti.ca (`GeekveticaLink.astro`, and `MaintainerNote.astro` on the help page)                                             | `placement`: `maintainer`, `landing-footer`, `docs-footer` or `help` |
-| `repo-click`   | links to the GitHub repository: the landing header, closing section and footer (`index.astro`), and the docs header icon (`SocialIcons.astro`) | `placement`: `header`, `closing`, `landing-footer` or `docs-header`  |
-| `npm-click`    | the npm link in the landing footer (`index.astro`)                                                                                             | `placement`: `landing-footer`                                        |
+| Event          | Element                                                                                                                                        | Properties                                                                                                                |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `install-copy` | every copy button on the landing page (`Command.astro`, `CodePanel.astro`)                                                                     | `command`: `install`, `init`, `generate`, `dev` or `import`                                                               |
+| `credit-click` | links to https://geekveti.ca (`GeekveticaLink.astro`, and `MaintainerNote.astro` on the help page)                                             | `placement`: `maintainer`, `landing-footer`, `docs-footer` or `help`                                                      |
+| `repo-click`   | links to the GitHub repository: the landing header, closing section and footer (`index.astro`), and the docs header icon (`SocialIcons.astro`) | `placement`: `header`, `closing`, `landing-footer` or `docs-header` (the docs icon, also when clicked in the mobile menu) |
+| `npm-click`    | the npm link in the landing footer (`index.astro`)                                                                                             | `placement`: `landing-footer`                                                                                             |
 
 `GeekveticaLink` requires `placement`, so a typo fails `pnpm exec nx check site`. The repository and package URLs live in `apps/site/src/links.mjs`.
 

@@ -221,6 +221,8 @@ test('[278-S04] opens the repository from the docs header in a new tab', async (
   await context.route('https://github.com/**', (route) =>
     route.fulfill({ contentType: 'text/html', body: '<title>GitHub</title>' }),
   );
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
   await page.setViewportSize({ width: 1440, height: 900 });
   await openDocs(page, '/docs/guides/getting-started/', 'dark');
 
@@ -240,4 +242,5 @@ test('[278-S04] opens the repository from the docs header in a new tab', async (
   ]);
   await expect(tab).toHaveURL('https://github.com/Geekvetica/nx-astro');
   await expect(page).toHaveURL(/\/docs\/guides\/getting-started\/$/);
+  expect(pageErrors).toEqual([]);
 });

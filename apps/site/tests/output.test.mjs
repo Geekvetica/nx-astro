@@ -121,6 +121,16 @@ test('[278-S02] counts clicks on the docs header GitHub link', () => {
       assert.equal(link.target, '_blank', page);
       assert.match(link.rel ?? '', /\bnoopener\b/, page);
     }
+    const names = [
+      ...read(page).matchAll(
+        /<a\b[^>]*href="https:\/\/github\.com\/Geekvetica\/nx-astro"[^>]*>([\s\S]*?)<\/a>/g,
+      ),
+    ].map(([, inner]) => textOf(inner));
+    assert.deepEqual(
+      [...new Set(names)],
+      ['nx-astro on GitHub'],
+      `${page}: the GitHub link has no accessible name`,
+    );
   }
 });
 

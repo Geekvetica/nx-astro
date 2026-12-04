@@ -2,7 +2,7 @@
 import { trackerAttributes } from '../analytics.mjs';
 import mark from '../assets/mark-dark.svg?url';
 import GeekveticaLink from '../components/GeekveticaLink.astro';
-import { PACKAGE, REPOSITORY } from '../links.mjs';
+import { PACKAGE, REPOSITORY, REPOSITORY_LABEL } from '../links.mjs';
 import CodePanel from '../components/landing/CodePanel.astro';
 import Command from '../components/landing/Command.astro';
 import Feature from '../components/landing/Feature.astro';
@@ -140,7 +140,7 @@ const steps = [
             href={REPOSITORY}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="nx-astro on GitHub"
+            aria-label={REPOSITORY_LABEL}
             data-umami-event="repo-click"
             data-umami-event-placement="header"
           >
