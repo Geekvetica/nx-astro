@@ -14,7 +14,7 @@ The tag is `<script defer src="https://stats.geekvetica.cloud/script.js" data-we
 
 - `data-domains="nx-astro.geekveti.ca"`: Umami records only on the production host. Dev, preview, the browser QA server and CI send nothing.
 - `data-do-not-track="true"`: a browser that sends Do Not Track is not counted.
-- No cookies; Umami keeps a daily-rotating hashed visitor ID and no IP addresses.
+- No cookies; Umami keeps a daily-rotating hashed visitor ID and no IP addresses. The daily rotation comes from `SALT_ROTATION=day` on the Umami deployment (k8s-gitops `applications/umami/resources/deployment.yaml`, Geekvetica/k8s-gitops#270); Umami's default is monthly. If that setting goes, the Privacy page and DEC-PROD-001 are wrong.
 
 ## Events
 
