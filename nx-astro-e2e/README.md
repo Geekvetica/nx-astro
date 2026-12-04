@@ -207,7 +207,7 @@ Long-running server tests can be flaky and slow. Instead, we:
 
 ### Why use pnpm?
 
-The project uses pnpm as the package manager, so all tests use pnpm for consistency.
+The project uses pnpm as the package manager, so the main suite (`src/nx-astro.spec.ts`) uses pnpm for consistency. The Bun suite (`src/bun.spec.ts`, see [Bun suite](#bun-suite)) checks the same journey with Bun.
 
 The test workspace lives in a temp directory outside this repository, so it would otherwise pick up the globally installed pnpm. The jest global setup (`tools/scripts/start-local-registry.ts`) installs the version pinned in the root `package.json` `packageManager` field and puts it first on `PATH`. Newer pnpm majors fail on ignored dependency build scripts, which made results depend on the developer's machine.
 
