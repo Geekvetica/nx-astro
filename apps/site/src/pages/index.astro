@@ -2,6 +2,7 @@
 import { trackerAttributes } from '../analytics.mjs';
 import mark from '../assets/mark-dark.svg?url';
 import GeekveticaLink from '../components/GeekveticaLink.astro';
+import { PACKAGE, REPOSITORY } from '../links.mjs';
 import CodePanel from '../components/landing/CodePanel.astro';
 import Command from '../components/landing/Command.astro';
 import Feature from '../components/landing/Feature.astro';
@@ -21,8 +22,6 @@ const image = new URL('/social-image.png', Astro.site).href;
 
 const DOCS = '/docs/guides/getting-started/';
 const REFERENCE = '/docs/reference/generators/application/';
-const GITHUB = 'https://github.com/Geekvetica/nx-astro';
-const NPM = 'https://www.npmjs.com/package/@geekvetica/nx-astro';
 
 const targets = [
   { name: 'build', runs: 'Production build; <code>dist/&lt;project root&gt;</code> is cached', cached: true, first: '<code>^build</code> of its dependencies' },
@@ -137,7 +136,7 @@ const steps = [
         <nav aria-label="Main">
           <a href={DOCS}>Docs</a>
           <a href={REFERENCE}>Reference</a>
-          <a href={GITHUB} target="_blank" rel="noopener noreferrer" aria-label="nx-astro on GitHub">
+          <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" aria-label="nx-astro on GitHub">
             <Icon name="github" /><span class="github-text">GitHub</span>
           </a>
         </nav>
@@ -393,7 +392,7 @@ const steps = [
             </div>
             <div class="closing-actions">
               <a class="button primary" href={DOCS}>Get started <Icon name="arrow" /></a>
-              <a class="button ghost" href={GITHUB} target="_blank" rel="noopener noreferrer">
+              <a class="button ghost" href={REPOSITORY} target="_blank" rel="noopener noreferrer">
                 <Icon name="github" /> Source on GitHub
               </a>
             </div>
@@ -424,8 +423,8 @@ const steps = [
             <a href={REFERENCE}>Reference</a>
             <a href="/docs/help/">Help</a>
             <a href="/docs/privacy/">Privacy</a>
-            <a href={GITHUB} target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href={NPM} target="_blank" rel="noopener noreferrer">npm</a>
+            <a href={REPOSITORY} target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href={PACKAGE} target="_blank" rel="noopener noreferrer">npm</a>
           </nav>
         </div>
         <p class="credit">Developed by <GeekveticaLink height="1.1rem" placement="landing-footer" /></p>

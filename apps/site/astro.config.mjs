@@ -3,6 +3,7 @@ import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import { trackerHeadEntry } from './src/analytics.mjs';
 import { codeThemes } from './src/code-themes.mjs';
+import { REPOSITORY } from './src/links.mjs';
 import { rehypeScrollableTables } from './src/rehype-scrollable-tables.mjs';
 
 // https://astro.build/config
@@ -32,7 +33,7 @@ export default defineConfig({
         {
           icon: 'github',
           label: 'nx-astro on GitHub',
-          href: 'https://github.com/Geekvetica/nx-astro',
+          href: REPOSITORY,
         },
       ],
       customCss: [
