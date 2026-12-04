@@ -3,6 +3,7 @@ import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import { trackerHeadEntry } from './src/analytics.mjs';
 import { codeThemes } from './src/code-themes.mjs';
+import { REPOSITORY, REPOSITORY_LABEL } from './src/links.mjs';
 import { rehypeScrollableTables } from './src/rehype-scrollable-tables.mjs';
 
 // https://astro.build/config
@@ -31,8 +32,8 @@ export default defineConfig({
       social: [
         {
           icon: 'github',
-          label: 'nx-astro on GitHub',
-          href: 'https://github.com/Geekvetica/nx-astro',
+          label: REPOSITORY_LABEL,
+          href: REPOSITORY,
         },
       ],
       customCss: [
@@ -40,7 +41,10 @@ export default defineConfig({
         './src/styles/tokens.css',
         './src/styles/docs.css',
       ],
-      components: { Footer: './src/components/DocsFooter.astro' },
+      components: {
+        Footer: './src/components/DocsFooter.astro',
+        SocialIcons: './src/components/SocialIcons.astro',
+      },
       expressiveCode: {
         themes: codeThemes,
         styleOverrides: {

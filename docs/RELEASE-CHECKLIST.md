@@ -138,7 +138,7 @@ The release workflow creates the GitHub release from the tag and the `CHANGELOG.
 - [ ] Check npm package page
   - README displays correctly
   - Version is correct
-  - Keywords appropriate
+  - Keywords appropriate, including `withastro` for the Astro integrations library ([DEC-OPS-003](decisions/maintenance/DEC-OPS-003-astro-catalog-keywords.md))
   - Repository link works
 
 ### 11. Communication

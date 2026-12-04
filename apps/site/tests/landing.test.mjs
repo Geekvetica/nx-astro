@@ -168,3 +168,28 @@ test('keeps the spaces around inline code', () => {
   const glued = html.match(/[a-z,]<code\b|<\/code>[a-z0-9]/g) ?? [];
   assert.deepEqual(glued, []);
 });
+
+test('[278-S01] counts clicks on the GitHub and npm links with their placement', () => {
+  const links = tags(html, 'a');
+  const placements = (href, event) =>
+    links
+      .filter((link) => link.href === href)
+      .map((link) => {
+        assert.equal(link['data-umami-event'], event, href);
+        assert.equal(link.target, '_blank', href);
+        assert.match(link.rel ?? '', /\bnoopener\b/, href);
+        return link['data-umami-event-placement'];
+      })
+      .sort();
+  assert.deepEqual(
+    placements('https://github.com/Geekvetica/nx-astro', 'repo-click'),
+    ['closing', 'header', 'landing-footer'],
+  );
+  assert.deepEqual(
+    placements(
+      'https://www.npmjs.com/package/@geekvetica/nx-astro',
+      'npm-click',
+    ),
+    ['landing-footer'],
+  );
+});
