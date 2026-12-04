@@ -43,6 +43,16 @@ test('[256-S01] has the sections in the approved order', () => {
   assert.ok(textOf(html).includes('illustrative output'));
 });
 
+test('[256-S05] tells Yarn Classic users to add -W in the hero', () => {
+  const hero = html.slice(
+    html.indexOf('<section class="hero'),
+    html.indexOf('</section>'),
+  );
+  assert.ok(
+    textOf(hero).includes('Yarn Classic needs -W in a workspace root.'),
+  );
+});
+
 test('[256-S02] shows the version and the ranges of the package', () => {
   const text = textOf(html);
   assert.ok(text.includes(`v${manifest.version}`));
