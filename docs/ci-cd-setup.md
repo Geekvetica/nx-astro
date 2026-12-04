@@ -7,6 +7,7 @@ This guide covers the continuous integration and continuous deployment (CI/CD) s
 - [Overview](#overview)
 - [CI Pipeline](#ci-pipeline)
 - [Release Pipeline](#release-pipeline)
+- [Site Image Pipeline](#site-image-pipeline)
 - [Required Secrets](#required-secrets)
 - [Triggering Workflows](#triggering-workflows)
 - [Branch Protection](#branch-protection)
@@ -15,10 +16,11 @@ This guide covers the continuous integration and continuous deployment (CI/CD) s
 
 ## Overview
 
-The nx-astro plugin uses GitHub Actions for CI/CD automation with two primary workflows:
+The nx-astro plugin uses GitHub Actions for CI/CD automation with three workflows:
 
 1. **CI Workflow** (`.github/workflows/ci.yml`) - Runs on pushes to `main` and on PRs to `main` or `feat/**`
 2. **Release Workflow** (`.github/workflows/release.yml`) - Publishes new versions to npm
+3. **Site Image Workflow** (`.github/workflows/site-image.yml`) - Builds the site into a container image and publishes it to GHCR from `main`
 
 Additionally, we use:
 
@@ -324,6 +326,51 @@ The release process uses Nx's built-in release capabilities configured in `nx.js
 - **conventionalCommits**: Shows `chore` commits (including Dependabot's dependency updates) in the changelog
 - **git**: Commits and tags releases locally; `push` is `false`, so the maintainer pushes with `git push --follow-tags`
 
+## Site Image Pipeline
+
+### Purpose
+
+The site image workflow (`.github/workflows/site-image.yml`) turns `apps/site` into a container image, `ghcr.io/geekvetica/nx-astro-site`, that the hosting cluster pulls. It is separate from the CI and release workflows, so a site failure cannot block a plugin release. Why GHCR and the run's own token: [DEC-OPS-002](decisions/maintenance/DEC-OPS-002-site-image-on-ghcr.md).
+
+### Trigger
+
+Pushes to `main`, pull requests (any base) and `workflow_dispatch`, each only when a path that affects the site build changes (see `paths` in the workflow).
+
+### Jobs
+
+| Job                  | Permissions                         | What it does                                                                                                                                            |
+| -------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build site           | `contents: read`                    | `pnpm install --frozen-lockfile`, `pnpm exec nx build site`, uploads `dist/apps/site` as an artifact                                                    |
+| Build and test image | `contents: read`                    | Builds `apps/site/container/Dockerfile` from that artifact, runs it with a read-only filesystem and runs `apps/site/container/smoke-test.sh` against it |
+| Publish image        | `contents: read`, `packages: write` | Only on `main` outside pull requests, in the `ghcr-site` environment: builds the same Dockerfile and pushes `sha-<7 chars>` and `latest`                |
+
+Invariants, checked by `nx-astro/src/workspace-ci-config.spec.ts` (269-S03 to 269-S06):
+
+- Only the publish job can write packages, and it runs no package manager; the Dockerfile only copies files.
+- No `pull_request_target` or `workflow_run` trigger, so pull requests from forks never get a write token.
+- Every action is pinned to a commit SHA. Dependabot updates the actions and the digest-pinned nginx base image.
+
+### Image
+
+`apps/site/container/` holds the image: an `nginxinc/nginx-unprivileged` base (non-root, port 8080), `nginx.conf` and `Dockerfile.dockerignore`, which limits the build context to the config and `dist/apps/site`. nginx serves the site's `404.html`, keeps redirects relative because TLS ends at the ingress, caches `/_astro/` (hashed names) as immutable and everything else as `no-cache`, and sets the nosniff, frame and referrer headers.
+
+To test the image locally:
+
+```bash
+pnpm exec nx build site
+docker build -f apps/site/container/Dockerfile -t nx-astro-site:local .
+docker run --rm -d --name site -p 8080:8080 --read-only --tmpfs /tmp nx-astro-site:local
+apps/site/container/smoke-test.sh http://127.0.0.1:8080
+docker rm -f site
+```
+
+### One-time setup
+
+- **Environment:** Settings → Environments → `ghcr-site`, deployment branches limited to `main`. Until then, the job's `if:` is the only guard.
+- **Package visibility:** after the first publish, set the `nx-astro-site` package to public, so the cluster pulls it without credentials.
+
+Deployment itself (the cluster's Deployment, Ingress and image updater) lives in the hosting repository, not here.
+
 ## Required Secrets
 
 No npm token is required. The release workflow stages releases with npm Trusted Publishing (OIDC), so the only credential is the `GITHUB_TOKEN` that GitHub Actions provides automatically. See [npm Trusted Publishing](maintenance/release-process.md#npm-trusted-publishing) for the one-time setup on npmjs.com.
@@ -339,7 +386,7 @@ No npm token is required. The release workflow stages releases with npm Trusted 
 - `publish` (Stage on npm): `id-token: write`, for the npm Trusted Publishing OIDC token and provenance
 - `github-release` (Create GitHub Release): `contents: write`, to create the GitHub release
 
-It never pushes commits or tags.
+It never pushes commits or tags. The site image workflow gives `packages: write` to its publish job only (see [Site Image Pipeline](#site-image-pipeline)).
 
 ## Triggering Workflows
 
