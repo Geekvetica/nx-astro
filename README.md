@@ -13,6 +13,8 @@
 
 An Nx plugin for [Astro](https://astro.build) that provides generators and executors for seamless integration of Astro applications in Nx monorepos.
 
+**Documentation:** [nx-astro.geekveti.ca](https://nx-astro.geekveti.ca)
+
 ## Features
 
 - **Init Generator**: Register the plugin in `nx.json` and install Astro

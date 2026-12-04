@@ -2,6 +2,8 @@
 
 > Nx plugin for Astro - Build fast websites with Astro in an Nx monorepo
 
+**Documentation:** [nx-astro.geekveti.ca](https://nx-astro.geekveti.ca)
+
 [![npm version](https://img.shields.io/npm/v/@geekvetica/nx-astro)](https://www.npmjs.com/package/@geekvetica/nx-astro)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 

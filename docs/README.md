@@ -132,6 +132,11 @@ Documentation for maintainers and core contributors of the `@geekvetica/nx-astro
   - Install, start, test and stop commands
   - Browser, viewports and evidence
 
+- [Site analytics](./maintenance/site-analytics.md) - How the site counts visits with Umami
+  - Tracker, website ID and events
+  - Do Not Track and tracked domain
+  - Where to see the statistics
+
 ### Release Management
 
 - [Release Process](./maintenance/release-process.md) - Release procedures and automation

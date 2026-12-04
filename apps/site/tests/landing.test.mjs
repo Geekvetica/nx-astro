@@ -124,6 +124,25 @@ test('[256-S04] credits Geekvetica twice, late in the page', () => {
   assert.ok(!textOf(html).includes('geekveti.ca'));
 });
 
+test('[273-S02] counts a copy of every command, with the command it copies', () => {
+  const buttons = tags(html, 'button').filter(
+    (button) => 'data-copy' in button,
+  );
+  assert.equal(buttons.length, 7);
+  for (const button of buttons) {
+    assert.equal(button['data-umami-event'], 'install-copy');
+    assert.ok(
+      button['aria-label'].startsWith(
+        `Copy ${button['data-umami-event-command']} command`,
+      ),
+    );
+  }
+  assert.deepEqual(
+    buttons.map((button) => button['data-umami-event-command']).sort(),
+    ['dev', 'generate', 'generate', 'import', 'init', 'install', 'install'],
+  );
+});
+
 test('[256-S04] has the page metadata', () => {
   const meta = Object.fromEntries(
     tags(html, 'meta').map(({ name, property, content }) => [

@@ -8,3 +8,6 @@ pnpm-lock.yaml
 
 test-results
 .qa
+
+# Vendored Umami tracker, kept byte for byte
+apps/site/public/umami
