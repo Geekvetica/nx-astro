@@ -22,7 +22,7 @@ The page loads no script from another origin: the tracker is a copy of Umami's o
 
 1. Find the new image digest in k8s-gitops (`applications/umami`).
 2. Extract the script: `docker create --name umami-tmp <image@digest>`, `docker cp umami-tmp:/app/public/script.js ./image.js` and `docker cp umami-tmp:/app/LICENSE ./LICENSE`, then `docker rm umami-tmp`.
-3. Compare with the live tracker: `curl -s https://stats.geekvetica.cloud/script.js | cmp - image.js`. They must match.
+3. Once the new Umami is deployed, compare with the live tracker, bypassing the Cloudflare cache (it keeps `script.js` for up to 24 hours): `curl -s "https://stats.geekvetica.cloud/script.js?v=$(date +%s)" | cmp - image.js`. They must match.
 4. Copy both files over `apps/site/public/umami/` without editing or reformatting them.
 5. Update the version, digest and SHA-256 here, in `analytics.mjs` if the attributes changed, and the hash in `[273-S08]`.
 6. Run `pnpm exec nx run site:verify` and `pnpm exec nx run site:browser-test`.

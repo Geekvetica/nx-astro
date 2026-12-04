@@ -13,7 +13,7 @@ Supersedes: -
 
 ## Context
 
-Brief decision nx-astro-site/D12 chose self-hosted Umami to count page views, copy clicks and credit clicks, after a privacy check. The brief left open whether that needs a notice or consent. Alternatives: a consent banner that loads the tracker only after consent; no analytics; a cookieless tracker with a public notice instead of a banner.
+Brief decision nx-astro-site/D12 chose self-hosted Umami to count page views, copy clicks and credit clicks, after a privacy check. The brief left open whether that needs a notice or consent. Alternatives: a consent banner that loads the tracker only after consent; no analytics; a cookieless tracker with a public notice instead of a banner. The security review of #275 then asked how to load the tracker: from `stats.geekvetica.cloud` as is, with a Subresource Integrity hash, or served from the site; on a page whose commands visitors paste into terminals, a script from another origin would run with the page's privileges.
 
 ## Decision
 
@@ -27,3 +27,4 @@ Brief decision nx-astro-site/D12 chose self-hosted Umami to count page views, co
 - Visitors are not asked; those who send Do Not Track or block the tracker are not counted, so the numbers are a lower bound.
 - Adding cookies, another tracker or personal data, or removing the daily salt rotation, needs a new decision, and probably a consent banner.
 - The Privacy page must change whenever the tracker's settings or the counted events change.
+- The site serves its own copy of Umami's tracker (owner's choice over SRI or accepting the risk, 2026-12-04), so no outside script runs. The copy must be refreshed whenever Umami is upgraded in k8s-gitops; `docs/maintenance/site-analytics.md` has the steps, and `[273-S08]` pins its hash.
