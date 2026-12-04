@@ -88,11 +88,8 @@
     "qa-test": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "playwright test",
-        "cwd": "apps/site",
-        "env": {
-          "SITE_E2E_BASE_URL": "http://127.0.0.1:4329"
-        }
+        "command": "SITE_E2E_BASE_URL=http://127.0.0.1:${SITE_QA_PORT:-4329} playwright test",
+        "cwd": "apps/site"
       },
       "cache": false
     }

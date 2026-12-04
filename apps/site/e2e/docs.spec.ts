@@ -160,14 +160,22 @@ test('[257-S05] scrolls a wide table inside its own box', async ({ page }) => {
 });
 
 for (const theme of THEMES) {
-  test(`shows the 404 page for a missing URL in ${theme}`, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    const response = await openDocs(page, '/no-such-page/', theme);
+  for (const width of [390, 1440]) {
+    test(`shows the 404 page for a missing URL at ${width} px in ${theme}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const response = await openDocs(page, '/no-such-page/', theme);
 
-    expect(response?.status()).toBe(404);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('404');
-    await expect(page.getByText('Page not found.')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Search' })).toBeVisible();
-    await expectAccessible(page);
-  });
+      expect(response?.status()).toBe(404);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('404');
+      await expect(page.getByText('Page not found.')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Search' })).toBeVisible();
+      const home = page.getByRole('link', { name: 'nx-astro', exact: true });
+      await expect(home).toHaveAttribute('href', '/');
+      await expectAccessible(page);
+      await home.click();
+      await expect(page).toHaveURL('/');
+    });
+  }
 }
