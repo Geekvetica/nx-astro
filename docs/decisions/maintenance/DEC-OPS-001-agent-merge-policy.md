@@ -26,4 +26,4 @@ Without a config, the workflow defaults let agents merge low-risk pull requests 
 
 - Fewer stops during multi-issue work; a wrong verdict can reach `main`, so reverts must stay easy.
 - The `general` ruleset requires a pull request and `CI Success` on `main`. It asks for no approval, so agents can merge low- and medium-risk pull requests, and lets organization admins bypass it for the release push. Agents use an account that can bypass it, and the workflow forbids them to. Revisit after a bad agent merge.
-- Browser QA is not configured; browser-visible pull requests wait for it (#255).
+- Browser QA is configured for the site (`qa.browser`, see [Browser QA](../../maintenance/browser-qa.md)); browser-visible pull requests need its pass before an agent merge.

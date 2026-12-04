@@ -17,6 +17,28 @@
     "waitMinutes": 30
   },
   "docs": { "enabled": true },
+  "qa": {
+    "browser": {
+      "provider": "playwright",
+      "providerVersion": "1.65.2",
+      "viewports": [
+        { "name": "mobile-small", "width": 360, "height": 800 },
+        { "name": "mobile", "width": 390, "height": 844 },
+        { "name": "tablet", "width": 768, "height": 1024 },
+        { "name": "desktop", "width": 1440, "height": 900 }
+      ],
+      "baseUrl": "http://127.0.0.1:4329",
+      "network": "host",
+      "installCommand": "pnpm install --frozen-lockfile",
+      "startCommand": "pnpm exec nx run site:qa-start",
+      "stopCommand": "pnpm exec nx run site:qa-stop",
+      "testCommand": "pnpm exec nx run site:qa-test",
+      "fixtureSource": { "type": "none" },
+      "screenshotsDir": "apps/site/test-results"
+    },
+    "publishScreenshots": true,
+    "early": false
+  },
   "milestones": { "enabled": false },
   "cleanup": {
     "generated": [
