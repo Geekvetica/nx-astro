@@ -244,3 +244,27 @@ test('[278-S04] opens the repository from the docs header in a new tab', async (
   await expect(page).toHaveURL(/\/docs\/guides\/getting-started\/$/);
   expect(pageErrors).toEqual([]);
 });
+
+for (const width of [390, 1440]) {
+  test(`states where the Nx and Astro ranges come from at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openDocs(page, '/docs/reference/compatibility/', 'dark');
+    const main = page.locator('main');
+
+    await expect(main).toContainText(
+      'The Nx range is that of the @nx/devkit dependency of the published package.',
+    );
+    await expect(main).toContainText(
+      'your package manager may not warn about an Nx major outside this range',
+    );
+    await expect(main).toContainText('The Astro range is a peer dependency.');
+    const rows = main.locator('table').first().locator('tbody tr');
+    await expect(rows.nth(0)).toContainText('>=22.0.0 <25.0.0');
+    await expect(rows.nth(0)).toContainText('22, 23, 24');
+    await expect(rows.nth(1)).toContainText('>=5.0.0 <8.0.0');
+    await expect(rows.nth(1)).toContainText('5, 6, 7');
+    await expectNoHorizontalScroll(page);
+  });
+}

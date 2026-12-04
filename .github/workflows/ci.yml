@@ -377,7 +377,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Every Nx major in the plugin's peer range
+        # Every Nx major in the plugin's @nx/devkit range
         nx-major: ['22', '23', '24']
 
     steps:

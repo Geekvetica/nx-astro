@@ -639,7 +639,6 @@ Located in `nx-astro/package.json`:
     "@nx/js": ">=22.0.0 <25.0.0"
   },
   "peerDependencies": {
-    "nx": ">=22.0.0 <25.0.0",
     "astro": ">=5.0.0 <8.0.0"
   }
 }
@@ -650,7 +649,7 @@ Located in `nx-astro/package.json`:
 Dependency versions are managed in:
 
 - `nx-astro/src/utils/version-compatibility.ts` and `version-detector.ts` - Astro version handling
-- `nx-astro/package.json` - Nx and Astro ranges for consumers
+- `nx-astro/package.json` - Nx and Astro ranges for consumers. The Nx range is that of `@nx/devkit`; `nx` is not a dependency or peer dependency, as the Nx plugin registry requires ([DEC-OPS-004](../decisions/maintenance/DEC-OPS-004-no-nx-peer-dependency.md))
 - `package.json` files - Build-time dependencies
 
 ## Documentation Structure

@@ -9,8 +9,8 @@ export default [
         'error',
         {
           ignoredFiles: ['{projectRoot}/eslint.config.{js,cjs,mjs,ts,cts,mts}'],
-          // Ignore peer dependencies - nx and astro are intentionally peer dependencies of this plugin
-          // They should not be in regular dependencies to avoid version conflicts in consuming projects
+          // The consuming workspace provides nx and astro. astro is a peer dependency; nx is not
+          // declared at all, as the Nx plugin registry requires (@nx/devkit sets its range)
           ignoredDependencies: ['nx', 'astro'],
         },
       ],

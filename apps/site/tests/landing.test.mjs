@@ -56,13 +56,16 @@ test('tells Yarn Classic users to add -W in the hero', () => {
 test('[256-S02] shows the version and the ranges of the package', () => {
   const text = textOf(html);
   assert.ok(text.includes(`v${manifest.version}`));
-  for (const name of ['nx', 'astro']) {
-    const range = manifest.peerDependencies[name];
+  const ranges = [
+    ['Nx', manifest.dependencies['@nx/devkit'], 'Range of @nx/devkit'],
+    ['Astro', manifest.peerDependencies.astro, 'Peer range'],
+  ];
+  for (const [name, range, label] of ranges) {
     const [, from, until] = /^>=(\d+)\.0\.0 <(\d+)\.0\.0$/.exec(range);
     const last = Number(until) - 1;
-    assert.ok(text.includes(`Peer range ${range}`), range);
+    assert.ok(text.includes(`${label} ${range}`), `${label} ${range}`);
     assert.ok(
-      text.includes(`${name === 'nx' ? 'Nx' : 'Astro'} ${from} to ${last}`),
+      text.includes(`${name} ${from} to ${last}`),
       `${name} ${from} to ${last}`,
     );
   }

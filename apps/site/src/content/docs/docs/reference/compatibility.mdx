@@ -5,16 +5,16 @@ sidebar:
   order: 3
 ---
 
-import PeerRange from '../../../../components/PeerRange.astro';
+import SupportedRange from '../../../../components/SupportedRange.astro';
 
 ## Nx and Astro
 
-The ranges are the peer dependencies of the published package.
+The Nx range is that of the `@nx/devkit` dependency of the published package. The package does not depend on `nx` itself, as the [Nx plugin registry](https://nx.dev/docs/kb/publish-plugin#list-your-nx-plugin) asks, so your package manager may not warn about an Nx major outside this range: check it here. The Astro range is a peer dependency.
 
-| Package | Range                                 | Major versions                         |
-| ------- | ------------------------------------- | -------------------------------------- |
-| Nx      | <PeerRange of="nx" show="range" />    | <PeerRange of="nx" show="majors" />    |
-| Astro   | <PeerRange of="astro" show="range" /> | <PeerRange of="astro" show="majors" /> |
+| Package | Range                                      | Major versions                              |
+| ------- | ------------------------------------------ | ------------------------------------------- |
+| Nx      | <SupportedRange of="nx" show="range" />    | <SupportedRange of="nx" show="majors" />    |
+| Astro   | <SupportedRange of="astro" show="range" /> | <SupportedRange of="astro" show="majors" /> |
 
 The end-to-end tests run with every Nx major of the range.
 
