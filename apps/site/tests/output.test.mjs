@@ -75,10 +75,13 @@ test('[273-S03] marks every credit link as a credit-click with its placement', (
     'maintainer',
   ]);
   assert.ok(docsPages.length >= 3);
-  for (const page of docsPages.filter(
-    (path) => path !== 'docs/help/index.html',
-  )) {
-    assert.deepEqual(placements(page), ['docs-footer'], page);
+  assert.ok(docsPages.includes('docs/help/index.html'));
+  for (const page of docsPages) {
+    const expected =
+      page === 'docs/help/index.html'
+        ? ['docs-footer', 'help']
+        : ['docs-footer'];
+    assert.deepEqual(placements(page).sort(), expected, page);
   }
 });
 

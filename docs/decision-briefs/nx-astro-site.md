@@ -85,7 +85,7 @@ A developer opening `nx-astro.geekveti.ca` understands what the plugin does, can
 | What is the nx-astro mark?                         | No                              | Propose it in the mockup; the owner decides                            |
 | Can Starlight carry the look?                      | No                              | Check it right after mockup approval; return to the owner if it cannot |
 | Are Umami and TLS ready for the subdomain?         | No for planning; yes for launch | Check in the hosting work                                              |
-| Does the analytics setup need a notice or consent? | No for planning; yes for launch | Do the privacy check before launch                                     |
+| Does the analytics setup need a notice or consent? | No for planning; yes for launch | Answered: no banner, a Privacy page instead (DEC-PROD-001)             |
 
 ## Handoff
 

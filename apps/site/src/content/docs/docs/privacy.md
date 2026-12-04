@@ -10,13 +10,13 @@ This site counts visits with Umami, a statistics tool that Geekvetica runs itsel
 - Page views.
 - Clicks on the copy buttons of the commands on the home page (event `install-copy`, with the command that was copied).
 - Clicks on the links to the Geekvetica website (event `credit-click`, with the place of the link).
-- With each of these, what Umami reads from the request: the referrer, the browser, the operating system, the device type and the country.
+- With each of these: the page address and title, the referrer, the browser, the operating system, the device type, the screen size and the browser language, and the country, region and city that Umami derives from the IP address.
 
 ## What is not stored
 
 - Cookies: none are set, and nothing is kept in your browser for tracking.
 - IP addresses: they are not stored. Umami keeps a visitor ID that is hashed and changes every day, so it cannot follow you from one day to the next.
-- Personal data: none is collected, and the statistics are not shared or sold.
+- Names, email addresses and accounts: none are collected. The statistics are not shared or sold.
 
 ## Do Not Track
 

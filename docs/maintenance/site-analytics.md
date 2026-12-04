@@ -20,10 +20,10 @@ The tag is `<script defer src="https://stats.geekvetica.cloud/script.js" data-we
 
 Events come from Umami data attributes, with no tracking code of our own. Umami counts a click even when the clipboard is blocked ("tried to copy").
 
-| Event          | Element                                                                    | Properties                                                   |
-| -------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `install-copy` | every copy button on the landing page (`Command.astro`, `CodePanel.astro`) | `command`: `install`, `init`, `generate`, `dev` or `import`  |
-| `credit-click` | links to https://geekveti.ca (`GeekveticaLink.astro`)                      | `placement`: `maintainer`, `landing-footer` or `docs-footer` |
+| Event          | Element                                                                                            | Properties                                                           |
+| -------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `install-copy` | every copy button on the landing page (`Command.astro`, `CodePanel.astro`)                         | `command`: `install`, `init`, `generate`, `dev` or `import`          |
+| `credit-click` | links to https://geekveti.ca (`GeekveticaLink.astro`, and `MaintainerNote.astro` on the help page) | `placement`: `maintainer`, `landing-footer`, `docs-footer` or `help` |
 
 `GeekveticaLink` requires `placement`, so a typo fails `pnpm exec nx check site`.
 
@@ -32,6 +32,10 @@ Events come from Umami data attributes, with no tracking code of our own. Umami 
 - `apps/site/tests` (`site:verify`): `[273-S01]` to `[273-S05]` check the built output. `[255-S04]` allows exactly the tracker `src` as an outside asset.
 - `apps/site/e2e/fixtures.ts` aborts every request to `stats.geekvetica.cloud`, so no E2E test touches the live instance. `[273-S06]` proves the page works with the tracker blocked.
 - After a deploy, open https://nx-astro.geekveti.ca/, click a copy button and check that `https://stats.geekvetica.cloud/api/send` returns 2xx (`[273-S07]`, done by hand).
+
+## Why there is no consent banner
+
+The tracker is cookieless and honours Do Not Track, so the site explains it on the Privacy page instead of asking for consent: see [DEC-PROD-001](../decisions/product/DEC-PROD-001-analytics-without-consent-banner.md). Change the Privacy page with the tracker settings or the events.
 
 ## Seeing the statistics
 
