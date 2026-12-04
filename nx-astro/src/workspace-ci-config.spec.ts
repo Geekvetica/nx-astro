@@ -173,20 +173,17 @@ describe('site image workflow', () => {
     const run = /^ +docker run -d --name site (.+) nx-astro-site:test$/m.exec(
       siteImage,
     )?.[1];
+    const flags = ` ${run ?? ''} `;
 
-    expect(run?.split(/\s+/)).toEqual(
-      expect.arrayContaining([
-        '--user',
-        '1000:1000',
-        '--read-only',
-        '--tmpfs',
-        '/tmp',
-        '--cap-drop',
-        'ALL',
-        '--security-opt',
-        'no-new-privileges',
-      ]),
-    );
+    for (const flag of [
+      '--user 1000:1000',
+      '--read-only',
+      '--tmpfs /tmp',
+      '--cap-drop ALL',
+      '--security-opt no-new-privileges',
+    ]) {
+      expect(flags).toContain(` ${flag} `);
+    }
   });
 
   it('[269-S06] pins every action to a commit SHA', () => {

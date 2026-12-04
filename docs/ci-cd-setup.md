@@ -338,13 +338,15 @@ Pushes to `main` and pull requests (any base) when a path that affects the site 
 
 ### Jobs
 
-| Job                  | Permissions                         | What it does                                                                                                                                                                                                                                       |
-| -------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build site           | `contents: read`                    | `pnpm install --frozen-lockfile`, `pnpm exec nx build site`, uploads `dist/apps/site` as an artifact                                                                                                                                               |
-| Build and test image | `contents: read`                    | Builds `apps/site/container/Dockerfile` from that artifact, runs it with a read-only filesystem and runs `apps/site/container/smoke-test.sh` against it, then checks that the smoke test fails against the stock base image serving the same files |
-| Publish image        | `contents: read`, `packages: write` | Only on `main` outside pull requests, in the `ghcr-site` environment: builds the same Dockerfile and pushes `sha-<7 chars>` and `latest`                                                                                                           |
+| Job                  | Permissions                         | What it does                                                                                                                                                                                                                                                                                                                            |
+| -------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build site           | `contents: read`                    | `pnpm install --frozen-lockfile`, `pnpm exec nx build site`, uploads `dist/apps/site` as an artifact                                                                                                                                                                                                                                    |
+| Build and test image | `contents: read`                    | Builds `apps/site/container/Dockerfile` from that artifact, runs it as the cluster's pod runs it (UID 1000, read-only filesystem, every capability dropped, no privilege escalation) and runs `apps/site/container/smoke-test.sh` against it, then checks that the smoke test fails against the stock base image serving the same files |
+| Publish image        | `contents: read`, `packages: write` | Only on `main` outside pull requests, in the `ghcr-site` environment: builds the same Dockerfile and pushes `sha-<7 chars>` and `latest`                                                                                                                                                                                                |
 
 Invariants, checked by `nx-astro/src/workspace-ci-config.spec.ts` (269-S03 to 269-S06):
+
+- The smoke-test container runs with `--user 1000:1000 --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges`, as the pod in k8s-gitops `nx-astro-site` does (579-S05).
 
 - Only the publish job can write packages, and it runs no package manager; the Dockerfile only copies files.
 - No `pull_request_target` or `workflow_run` trigger, so pull requests from forks never get a write token.
