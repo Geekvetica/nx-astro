@@ -128,6 +128,10 @@ Documentation for maintainers and core contributors of the `@geekvetica/nx-astro
   - Testing infrastructure
   - CI/CD configuration
 
+- [Browser QA](./maintenance/browser-qa.md) - How agents test site pull requests in a browser
+  - Install, start, test and stop commands
+  - Browser, viewports and evidence
+
 ### Release Management
 
 - [Release Process](./maintenance/release-process.md) - Release procedures and automation
