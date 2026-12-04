@@ -68,7 +68,8 @@ nx-astro/
 ├── nx-astro-e2e/                  # End-to-end tests
 │   ├── src/
 │   │   ├── helpers/               # Test helpers
-│   │   └── nx-astro.spec.ts       # E2E test suite
+│   │   ├── nx-astro.spec.ts       # E2E test suite (pnpm)
+│   │   └── bun.spec.ts            # Bun suite (target e2e-bun)
 │   ├── project.json               # Nx project configuration
 │   ├── tsconfig.json              # TypeScript configuration
 │   ├── tsconfig.spec.json         # Test-specific TS config
@@ -564,7 +565,7 @@ Located in `.github/workflows/`:
 **ci.yml** - Continuous Integration:
 
 - Triggers: Push to main, pull requests
-- Jobs: Setup, Lint, Test, Build, E2E
+- Jobs: Setup, Lint, Test, Build, E2E (Nx 22, 23 and 24), E2E (Bun, Nx 24), Site and CI Success; see `docs/ci-cd-setup.md`
 - Duration: ~20 minutes
 
 **release.yml** - Automated Release:

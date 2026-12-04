@@ -208,7 +208,8 @@ nx-astro/
 │
 ├── nx-astro-e2e/                  # E2E tests
 │   ├── src/
-│   │   ├── nx-astro.spec.ts       # Main E2E tests
+│   │   ├── nx-astro.spec.ts       # Main E2E tests (pnpm)
+│   │   ├── bun.spec.ts            # Bun suite (target e2e-bun)
 │   │   └── helpers/               # Test helpers
 │   ├── jest.config.ts
 │   └── project.json

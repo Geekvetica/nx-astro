@@ -177,3 +177,38 @@ for (const theme of THEMES) {
     });
   }
 }
+
+test('[274-S07] switches every package-manager tab group to bun', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openDocs(page, '/docs/guides/getting-started/', 'dark');
+  const groups = page.locator(
+    'starlight-tabs[data-sync-key="package-manager"]',
+  );
+  await expect(groups).toHaveCount(3);
+
+  await groups.first().getByRole('tab', { name: 'bun', exact: true }).click();
+
+  for (const [index, command] of [
+    'bunx create-nx-workspace@latest acme --preset=ts --pm=bun',
+    'bun add -d @geekvetica/nx-astro',
+    'bun add -d @astrojs/check',
+  ].entries()) {
+    const group = groups.nth(index);
+    await expect(
+      group.getByRole('tab', { name: 'bun', exact: true }),
+    ).toHaveAttribute('aria-selected', 'true');
+    await expect(group.getByRole('tabpanel')).toContainText(command);
+  }
+});
+
+test('states which package managers the end-to-end tests cover', async ({
+  page,
+}) => {
+  await openDocs(page, '/docs/reference/compatibility/', 'dark');
+
+  await expect(page.locator('main')).toContainText(
+    'The end-to-end tests use pnpm on Nx 22, 23 and 24, and Bun on Nx 24.',
+  );
+});

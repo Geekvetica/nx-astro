@@ -115,6 +115,16 @@ NX_E2E_MAJOR=22 pnpx nx e2e nx-astro-e2e
 
 `create-nx-workspace` may behave differently when it detects an AI agent: it has set up the latest Nx instead of the requested major. Clear variables such as `CLAUDECODE` and `AI_AGENT` if the single `@nx/devkit` test fails there.
 
+### Bun suite
+
+`src/bun.spec.ts` runs the same journey with Bun: it creates a workspace with `--pm bun` on Nx 24 (or `NX_E2E_MAJOR`), installs the packed plugin with `bun add -d`, then runs `init`, `application`, `sync`, `check` and `build` through `bunx`. It needs `bun` (1.2 or later; CI pins 1.4.5) on `PATH`, and it clears `CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT` and `AI_AGENT` for `create-nx-workspace`.
+
+```bash
+pnpm exec nx e2e-bun nx-astro-e2e
+```
+
+`nx e2e nx-astro-e2e` ignores `bun.spec`, so it still needs no Bun.
+
 ### Run with verbose output
 
 ```bash
@@ -197,7 +207,7 @@ Long-running server tests can be flaky and slow. Instead, we:
 
 ### Why use pnpm?
 
-The project uses pnpm as the package manager, so all tests use pnpm for consistency.
+The project uses pnpm as the package manager, so the main suite (`src/nx-astro.spec.ts`) uses pnpm for consistency. The Bun suite (`src/bun.spec.ts`, see [Bun suite](#bun-suite)) checks the same journey with Bun.
 
 The test workspace lives in a temp directory outside this repository, so it would otherwise pick up the globally installed pnpm. The jest global setup (`tools/scripts/start-local-registry.ts`) installs the version pinned in the root `package.json` `packageManager` field and puts it first on `PATH`. Newer pnpm majors fail on ignored dependency build scripts, which made results depend on the developer's machine.
 

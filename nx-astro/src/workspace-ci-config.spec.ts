@@ -84,9 +84,34 @@ describe('workspace CI configuration', () => {
 
     expect(jobs && readBlock(jobs, 'site', 2)).toBeDefined();
     expect(/^ +needs: \[(.+)\]$/m.exec(success ?? '')?.[1].split(', ')).toEqual(
-      ['lint', 'test', 'build', 'e2e', 'site'],
+      ['lint', 'test', 'build', 'e2e', 'e2e-bun', 'site'],
     );
     expect(success).toContain('"${{ needs.site.result }}" != "success"');
+    expect(success).toContain('"${{ needs.e2e-bun.result }}" != "success"');
+  });
+
+  it('[274-S05] runs the Bun suite as its own pinned job on the newest Nx major', () => {
+    const jobs = readBlock(workflow, 'jobs', 0);
+    const bunJob = jobs && readBlock(jobs, 'e2e-bun', 2);
+    const project = JSON.parse(
+      readFileSync(
+        join(__dirname, '..', '..', 'nx-astro-e2e', 'project.json'),
+        'utf-8',
+      ),
+    ) as { targets: Record<string, { command: string }> };
+
+    expect(bunJob).toContain("NX_E2E_MAJOR: '24'");
+    expect(bunJob).toMatch(
+      /uses: oven-sh\/setup-bun@[0-9a-f]{40} # v\d+\.\d+\.\d+/,
+    );
+    expect(bunJob).toContain("bun-version: '1.4.5'");
+    expect(bunJob).toContain('run: pnpm exec nx e2e-bun nx-astro-e2e');
+    expect(project.targets['e2e'].command).toContain(
+      '--testPathIgnorePatterns bun.spec',
+    );
+    expect(project.targets['e2e-bun'].command).toContain(
+      '--testPathPatterns bun.spec',
+    );
   });
 
   it('[255-S12] runs the site checks of the workflow config', () => {

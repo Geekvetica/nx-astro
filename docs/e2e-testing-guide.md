@@ -24,7 +24,8 @@ nx-astro-e2e/
 ├── src/
 │   ├── helpers/
 │   │   └── test-utils.ts          # Reusable test utilities
-│   └── nx-astro.spec.ts            # Main E2E test suite
+│   ├── nx-astro.spec.ts            # Main E2E test suite (pnpm)
+│   └── bun.spec.ts                 # Bun suite (target e2e-bun)
 ├── jest.config.ts                  # Jest configuration
 ├── project.json                    # Nx project configuration
 ├── tsconfig.json                   # TypeScript config
@@ -474,6 +475,7 @@ pnpx nx e2e nx-astro-e2e --verbose
 - **Location:** a private `nx-astro-e2e-*` directory under the OS temp directory (`mkdtemp`)
 - **Plugin source:** a tarball of the built plugin (`npm pack` of `dist/nx-astro`, version `0.0.0-e2e`), installed with `pnpm add`
 - **Cleanup:** Automatic
+- **Bun suite:** `bun.spec.ts` creates its own workspace with `--pm bun` on Nx 24 and installs the same tarball with `bun add -d`. It runs under the `e2e-bun` target (`pnpm exec nx e2e-bun nx-astro-e2e`) and needs `bun` on `PATH`; the `e2e` target leaves it out.
 
 ### Dependencies
 
@@ -756,6 +758,7 @@ e2e-tests:
 ### Project Files
 
 - Main test file: `nx-astro-e2e/src/nx-astro.spec.ts`
+- Bun test file: `nx-astro-e2e/src/bun.spec.ts`
 - Helper utilities: `nx-astro-e2e/src/helpers/test-utils.ts`
 - Test README: `nx-astro-e2e/README.md`
 - Jest config: `nx-astro-e2e/jest.config.ts`
