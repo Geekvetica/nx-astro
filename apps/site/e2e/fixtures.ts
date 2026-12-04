@@ -11,7 +11,21 @@ export const THEMES: Theme[] = ['dark', 'light'];
 export const WIDTHS = [390, 768, 1440];
 
 /** Every test leaves a screenshot, and on failure the page's errors. */
-export const test = base.extend<{ evidence: void; idleCallbacks: void }>({
+export const test = base.extend<{
+  evidence: void;
+  idleCallbacks: void;
+  analyticsBlocked: void;
+}>({
+  /** No test reaches, or writes statistics to, the live Umami instance. */
+  analyticsBlocked: [
+    async ({ context }, use) => {
+      await context.route('https://stats.geekvetica.cloud/**', (route) =>
+        route.abort(),
+      );
+      await use();
+    },
+    { auto: true },
+  ],
   /**
    * Starlight mounts its search input, and Expressive Code makes scrolling
    * code blocks focusable, in idle callbacks. Headless Chromium under load can

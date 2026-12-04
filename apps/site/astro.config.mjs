@@ -1,6 +1,7 @@
 import { unified } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
+import { trackerHeadEntry } from './src/analytics.mjs';
 import { codeThemes } from './src/code-themes.mjs';
 import { rehypeScrollableTables } from './src/rehype-scrollable-tables.mjs';
 
@@ -26,6 +27,7 @@ export default defineConfig({
         alt: '',
       },
       favicon: '/favicon.svg',
+      head: [trackerHeadEntry],
       social: [
         {
           icon: 'github',

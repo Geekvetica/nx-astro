@@ -1,4 +1,5 @@
 ---
+import { trackerAttributes } from '../analytics.mjs';
 import mark from '../assets/mark-dark.svg?url';
 import GeekveticaLink from '../components/GeekveticaLink.astro';
 import CodePanel from '../components/landing/CodePanel.astro';
@@ -118,6 +119,7 @@ const steps = [
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="nx-astro: Add Astro to your Nx monorepo." />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline {...trackerAttributes}></script>
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
@@ -408,7 +410,7 @@ const steps = [
               built with the plugin.
             </p>
           </div>
-          <GeekveticaLink height="1.75rem" />
+          <GeekveticaLink height="1.75rem" placement="maintainer" />
         </div>
       </section>
     </main>
@@ -421,11 +423,12 @@ const steps = [
             <a href={DOCS}>Docs</a>
             <a href={REFERENCE}>Reference</a>
             <a href="/docs/help/">Help</a>
+            <a href="/docs/privacy/">Privacy</a>
             <a href={GITHUB} target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href={NPM} target="_blank" rel="noopener noreferrer">npm</a>
           </nav>
         </div>
-        <p class="credit">Developed by <GeekveticaLink height="1.1rem" /></p>
+        <p class="credit">Developed by <GeekveticaLink height="1.1rem" placement="landing-footer" /></p>
       </div>
     </footer>
 

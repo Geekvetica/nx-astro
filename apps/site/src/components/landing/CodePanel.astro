@@ -16,6 +16,9 @@ interface Props {
   parts: Part[];
 }
 const { parts } = Astro.props;
+
+/** "generate command" is counted as the command "generate". */
+const commandOf = (copyName?: string) => copyName?.replace(/ command$/, '');
 ---
 
 <div class="panel glass">
@@ -25,7 +28,7 @@ const { parts } = Astro.props;
         <div class="panel-bar">
           <span>{title}</span>
           {copy && (
-            <button type="button" class="copy needs-js" data-copy={copy} aria-label={`Copy ${copyName}`}>
+            <button type="button" class="copy needs-js" data-copy={copy} data-umami-event="install-copy" data-umami-event-command={commandOf(copyName)} aria-label={`Copy ${copyName}`}>
               <Icon name="copy" /> Copy
             </button>
           )}

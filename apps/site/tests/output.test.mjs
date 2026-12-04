@@ -9,7 +9,29 @@ import {
   pages,
   read,
   tags,
+  textOf,
 } from './site-output.mjs';
+
+const TRACKER = 'https://stats.geekvetica.cloud/script.js';
+
+test('[273-S01] loads the Umami tracker on every page', () => {
+  assert.ok(pages.includes('index.html') && pages.includes('404.html'));
+  for (const page of pages) {
+    const trackers = tags(read(page), 'script').filter(
+      ({ src }) => src === TRACKER,
+    );
+    assert.equal(trackers.length, 1, `${page} has ${trackers.length} trackers`);
+    const [tracker] = trackers;
+    assert.equal(
+      tracker['data-website-id'],
+      'f9f07bf4-3394-4fd6-b5ef-ad76cacb9b5d',
+      page,
+    );
+    assert.equal(tracker['data-domains'], 'nx-astro.geekveti.ca', page);
+    assert.equal(tracker['data-do-not-track'], 'true', page);
+    assert.ok('defer' in tracker, `${page}: the tracker is not deferred`);
+  }
+});
 
 test('[255-S01] writes the documentation pages and a 404 page', () => {
   for (const page of [
@@ -39,6 +61,46 @@ test('[255-S02] ends every docs page with one Geekvetica credit', () => {
       footer >= 0 && html.indexOf('https://geekveti.ca"') > footer,
       `${page}: the credit is not in the footer`,
     );
+  }
+});
+
+test('[273-S03] marks every credit link as a credit-click with its placement', () => {
+  const placements = (page) =>
+    creditLinks(read(page)).map((link) => {
+      assert.equal(link['data-umami-event'], 'credit-click', page);
+      return link['data-umami-event-placement'];
+    });
+  assert.deepEqual(placements('index.html').sort(), [
+    'landing-footer',
+    'maintainer',
+  ]);
+  assert.ok(docsPages.length >= 3);
+  for (const page of docsPages.filter(
+    (path) => path !== 'docs/help/index.html',
+  )) {
+    assert.deepEqual(placements(page), ['docs-footer'], page);
+  }
+});
+
+test('[273-S05] explains what is counted on a Privacy page that every footer links to', () => {
+  assert.ok(exists('docs/privacy/index.html'), 'docs/privacy is missing');
+  const text = textOf(read('docs/privacy/index.html')).toLowerCase();
+  for (const term of [
+    'cookies',
+    'ip address',
+    'do not track',
+    'page views',
+    'install',
+    'credit',
+    'stats.geekvetica.cloud',
+  ]) {
+    assert.ok(text.includes(term), `the Privacy page lacks "${term}"`);
+  }
+  for (const page of ['index.html', ...docsPages]) {
+    const links = tags(read(page), 'a').filter(
+      ({ href }) => href === '/docs/privacy/',
+    );
+    assert.ok(links.length >= 1, `${page} does not link to the Privacy page`);
   }
 });
 
@@ -80,10 +142,28 @@ test('[255-S03] [257-S04] resolves every internal link and anchor', () => {
   assert.deepEqual(broken, []);
 });
 
+/** An asset URL on another site; the tracker is the one allowed exception. */
+const isOutside = (url) => /^(https?:)?\/\//.test(url) && url !== TRACKER;
+
+test('[273-S04] allows exactly the tracker as an outside asset', () => {
+  assert.equal(isOutside(TRACKER), false);
+  for (const url of [
+    'https://stats.geekvetica.cloud/other.js',
+    'https://stats.geekvetica.cloud/script.js?x=1',
+    'http://stats.geekvetica.cloud/script.js',
+    '//stats.geekvetica.cloud/script.js',
+    'https://example.com/script.js',
+    'https://stats.geekvetica.cloud.evil.test/script.js',
+  ]) {
+    assert.equal(isOutside(url), true, url);
+  }
+  assert.equal(isOutside('/_astro/app.js'), false);
+});
+
 test('[255-S04] loads no asset from another site', () => {
   const external = [];
   const check = (page, url) => {
-    if (url && /^(https?:)?\/\//.test(url)) external.push(`${page}: ${url}`);
+    if (url && isOutside(url)) external.push(`${page}: ${url}`);
   };
   for (const page of pages) {
     const html = read(page);

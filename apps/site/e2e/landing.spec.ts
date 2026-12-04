@@ -52,6 +52,34 @@ test('[256-S05] says so when copying is blocked', async ({ page }) => {
   );
 });
 
+test.describe('with the analytics host unreachable', () => {
+  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+
+  test('[273-S06] still copies the command when the tracker is blocked', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const tracker = page.waitForEvent(
+      'requestfailed',
+      (request) => request.url() === 'https://stats.geekvetica.cloud/script.js',
+    );
+    await page.goto('/');
+    await tracker;
+
+    await page
+      .getByRole('button', { name: 'Copy generate command' })
+      .first()
+      .click();
+
+    await expect(page.getByRole('status')).toHaveText('Copied to clipboard');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      'nx g @geekvetica/nx-astro:application marketing',
+    );
+    expect(errors).toEqual([]);
+  });
+});
+
 const CHOICES = [
   {
     choice: 'nothing',

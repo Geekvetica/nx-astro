@@ -10,12 +10,14 @@ interface Props {
   large?: boolean;
 }
 const { command, name, install = false, large = false } = Astro.props;
+/** "install command" is counted as the command "install". */
+const counted = name.replace(/ command$/, '');
 ---
 
 <div class="command" data-copy-source>
   {large && <span class="prompt" aria-hidden="true">$</span>}
   <code tabindex="0" data-copy-text data-install-command={install ? "" : undefined}>{command}</code>
-  <button type="button" class="copy needs-js" data-copy aria-label={`Copy ${name}`}>
+  <button type="button" class="copy needs-js" data-copy data-umami-event="install-copy" data-umami-event-command={counted} aria-label={`Copy ${name}`}>
     <Icon name="copy" />
     {large && <span class="copy-text">Copy</span>}
   </button>

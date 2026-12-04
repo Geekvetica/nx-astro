@@ -5,8 +5,10 @@ import logoLight from '../assets/geekvetica-logo-light.svg?url';
 interface Props {
   /** Height of the logo, any CSS length. */
   height: string;
+  /** Where the link sits; Umami counts its clicks by this value. */
+  placement: 'maintainer' | 'landing-footer' | 'docs-footer';
 }
-const { height } = Astro.props;
+const { height, placement } = Astro.props;
 ---
 
 <a
@@ -15,6 +17,8 @@ const { height } = Astro.props;
   target="_blank"
   rel="noopener noreferrer"
   aria-label="Geekvetica website"
+  data-umami-event="credit-click"
+  data-umami-event-placement={placement}
   style={`--logo-height: ${height}`}
 >
   <img class="on-dark" src={logoDark} alt="" width="1601" height="295" />
