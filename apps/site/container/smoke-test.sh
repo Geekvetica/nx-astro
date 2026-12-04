@@ -53,6 +53,8 @@ grep -qx '/docs/guides/getting-started/' < <(printf '%s\n' "${pages[@]}") ||
   fail "the sitemaps do not list the getting started guide"
 
 expect_status /does-not-exist/ 404
+# The base image's own error page must not be reachable.
+expect_status /50x.html 404
 not_found_page=$(curl -s "$base_url/does-not-exist/" || true)
 grep -q '<title>404 | nx-astro</title>' <<<"$not_found_page" ||
   fail "the 404 response is not the site's 404 page"

@@ -125,7 +125,7 @@ jobs:
       # site's nginx.conf, must fail the smoke test.
       - name: Check that the smoke test rejects stock nginx [269-S02]
         run: |
-          base=$(sed -n 's/^FROM //p' apps/site/container/Dockerfile)
+          base=$(sed -En 's/^FROM[[:space:]]+//Ip' apps/site/container/Dockerfile)
           docker run -d --name stock -p 8081:8080 \
             -v "$PWD/dist/apps/site:/usr/share/nginx/html:ro" "$base"
           timeout 30 bash -c 'until curl -s -o /dev/null http://127.0.0.1:8081/; do sleep 1; done'

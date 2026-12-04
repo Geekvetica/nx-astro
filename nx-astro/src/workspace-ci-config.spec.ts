@@ -185,7 +185,7 @@ describe('site image workflow', () => {
       join(__dirname, '..', '..', 'apps', 'site', 'container', 'Dockerfile'),
       'utf-8',
     );
-    const bases = [...dockerfile.matchAll(/^FROM (.+)$/gm)].map(([, base]) =>
+    const bases = [...dockerfile.matchAll(/^FROM\s+(.+)$/gim)].map(([, base]) =>
       base.trim(),
     );
 

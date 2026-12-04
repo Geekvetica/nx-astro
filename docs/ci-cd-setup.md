@@ -352,7 +352,7 @@ Invariants, checked by `nx-astro/src/workspace-ci-config.spec.ts` (269-S03 to 26
 
 ### Image
 
-`apps/site/container/` holds the image: an `nginxinc/nginx-unprivileged` base (non-root, port 8080), `nginx.conf` and `Dockerfile.dockerignore`, which limits the build context to the config and `dist/apps/site`. nginx serves the site's `404.html`, keeps redirects relative because TLS ends at the ingress, caches `/_astro/` (hashed names) as immutable and everything else as `no-cache`, and sets the nosniff, frame and referrer headers.
+`apps/site/container/` holds the image: an `nginxinc/nginx-unprivileged` base (non-root, port 8080), `nginx.conf` and `Dockerfile.dockerignore`, which limits the build context to the config and `dist/apps/site`. nginx serves the site's `404.html` (also for the base image's own `50x.html`), keeps redirects relative because TLS ends at the ingress, caches `/_astro/` (hashed names) as immutable and everything else as `no-cache`, and sets the nosniff, frame and referrer headers.
 
 To test the image locally:
 
