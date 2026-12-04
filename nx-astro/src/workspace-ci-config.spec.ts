@@ -135,6 +135,7 @@ describe('site image workflow', () => {
     const jobNames = [...jobs.matchAll(/^ {2}([\w-]+):$/gm)].map(
       ([, name]) => name,
     );
+    const others = jobNames.filter((name) => name !== 'publish');
     const writers = jobNames.filter((name) =>
       /^ +packages: write$/m.test(readBlock(jobs, name, 2) ?? ''),
     );
@@ -143,6 +144,12 @@ describe('site image workflow', () => {
       'contents: read',
     );
     expect(writers).toEqual(['publish']);
+    expect(others.length).toBeGreaterThan(0);
+    for (const name of others) {
+      const job = readBlock(jobs, name, 2) ?? '';
+
+      expect(job).not.toMatch(/write|secrets\./);
+    }
     expect(publish).not.toMatch(/pnpm|npm|yarn/);
     expect(siteImage).not.toMatch(/pull_request_target|workflow_run/);
   });
