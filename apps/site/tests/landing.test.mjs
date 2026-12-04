@@ -43,7 +43,7 @@ test('[256-S01] has the sections in the approved order', () => {
   assert.ok(textOf(html).includes('illustrative output'));
 });
 
-test('[256-S05] tells Yarn Classic users to add -W in the hero', () => {
+test('tells Yarn Classic users to add -W in the hero', () => {
   const hero = html.slice(
     html.indexOf('<section class="hero'),
     html.indexOf('</section>'),

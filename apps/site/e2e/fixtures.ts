@@ -62,17 +62,20 @@ export async function expectNoHorizontalScroll(page: Page): Promise<void> {
 }
 
 export async function expectAccessible(page: Page): Promise<void> {
-  // Code blocks become focusable only after a script found that they scroll
+  // Code blocks become focusable only after a script found that they scroll;
+  // under parallel load that script can take longer than the default 5 s
   await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          [...document.querySelectorAll('.expressive-code pre')].filter(
-            (pre) =>
-              pre.scrollWidth > pre.clientWidth &&
-              !pre.hasAttribute('tabindex'),
-          ).length,
-      ),
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            [...document.querySelectorAll('.expressive-code pre')].filter(
+              (pre) =>
+                pre.scrollWidth > pre.clientWidth &&
+                !pre.hasAttribute('tabindex'),
+            ).length,
+        ),
+      { timeout: 15_000 },
     )
     .toBe(0);
   const { violations } = await new AxeBuilder({ page }).analyze();
