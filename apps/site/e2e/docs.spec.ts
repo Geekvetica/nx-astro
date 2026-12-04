@@ -212,3 +212,35 @@ test('states which package managers the end-to-end tests cover', async ({
     'The end-to-end tests use pnpm on Nx 22, 23 and 24, and Bun on Nx 24.',
   );
 });
+
+test('[278-S04] opens the repository from the docs header in a new tab', async ({
+  context,
+  page,
+}) => {
+  // Stand in for GitHub, so the test never leaves the machine.
+  await context.route('https://github.com/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<title>GitHub</title>' }),
+  );
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openDocs(page, '/docs/guides/getting-started/', 'dark');
+
+  const github = page
+    .getByRole('banner')
+    .getByRole('link', { name: 'nx-astro on GitHub' });
+  await expect(github).toBeVisible();
+  await expect(github).toHaveAttribute('data-umami-event', 'repo-click');
+  await expect(github).toHaveAttribute(
+    'data-umami-event-placement',
+    'docs-header',
+  );
+
+  const [tab] = await Promise.all([
+    context.waitForEvent('page'),
+    github.click(),
+  ]);
+  await expect(tab).toHaveURL('https://github.com/Geekvetica/nx-astro');
+  await expect(page).toHaveURL(/\/docs\/guides\/getting-started\/$/);
+  expect(pageErrors).toEqual([]);
+});

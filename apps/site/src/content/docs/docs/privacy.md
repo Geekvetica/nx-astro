@@ -10,6 +10,7 @@ This site counts visits with Umami, a statistics tool that Geekvetica runs itsel
 - Page views.
 - Clicks on the copy buttons of the commands on the home page (event `install-copy`, with the command that was copied).
 - Clicks on the links to the Geekvetica website (event `credit-click`, with the place of the link).
+- Clicks on the links to the source code on GitHub (event `repo-click`) and to the package on npm (event `npm-click`), each with the place of the link.
 - With each of these: the page address and title, the referrer, the browser, the operating system, the device type, the screen size and the browser language, and the country, region and city that Umami derives from the IP address.
 
 ## What is not stored
@@ -24,4 +25,4 @@ If your browser sends Do Not Track, the tracker sends nothing: no request reache
 
 ## Where it is counted
 
-Only visits to nx-astro.geekveti.ca are counted. The statistics serve one purpose: to see whether people install the plugin and whether the credits lead visitors to Geekvetica.
+Only visits to nx-astro.geekveti.ca are counted. The statistics serve one purpose: to see whether people install the plugin or go on to its source and package, and whether the credits lead visitors to Geekvetica.
