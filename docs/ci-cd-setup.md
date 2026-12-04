@@ -359,7 +359,8 @@ To test the image locally:
 ```bash
 pnpm exec nx build site
 docker build -f apps/site/container/Dockerfile -t nx-astro-site:local .
-docker run --rm -d --name site -p 8080:8080 --read-only --tmpfs /tmp nx-astro-site:local
+docker run --rm -d --name site -p 8080:8080 --user 1000:1000 --read-only --tmpfs /tmp \
+  --cap-drop ALL --security-opt no-new-privileges nx-astro-site:local
 apps/site/container/smoke-test.sh http://127.0.0.1:8080
 docker rm -f site
 ```

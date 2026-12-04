@@ -169,6 +169,26 @@ describe('site image workflow', () => {
     expect(publish).toContain('          push: true\n');
   });
 
+  it('[579-S05] smoke tests the image as the cluster runs it: UID 1000, no capabilities, read-only', () => {
+    const run = /^ +docker run -d --name site (.+) nx-astro-site:test$/m.exec(
+      siteImage,
+    )?.[1];
+
+    expect(run?.split(/\s+/)).toEqual(
+      expect.arrayContaining([
+        '--user',
+        '1000:1000',
+        '--read-only',
+        '--tmpfs',
+        '/tmp',
+        '--cap-drop',
+        'ALL',
+        '--security-opt',
+        'no-new-privileges',
+      ]),
+    );
+  });
+
   it('[269-S06] pins every action to a commit SHA', () => {
     const actions = [...siteImage.matchAll(/^ +(?:- )?uses: (.+)$/gm)].map(
       ([, action]) => action,
