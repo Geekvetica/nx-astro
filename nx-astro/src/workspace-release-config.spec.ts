@@ -109,7 +109,8 @@ describe('workspace release configuration', () => {
     ].map(([, prefix]) => prefix);
 
     // include: 'scope' appends "(deps)" or "(deps-dev)" to each prefix
-    expect(prefixes).toEqual(['chore', 'chore', 'ci']);
+    // npm (prefix and prefix-development), GitHub Actions, site base image
+    expect(prefixes).toEqual(['chore', 'chore', 'ci', 'ci']);
     expect(dependabot).toMatch(/include: 'scope'/);
   });
 });

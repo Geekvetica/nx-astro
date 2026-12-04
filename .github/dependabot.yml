@@ -154,6 +154,26 @@ updates:
     # Reviewers (update with actual GitHub usernames if needed)
     # reviewers:
     #   - "your-github-username"
+
+  # ===========================================================================
+  # Site container base image
+  # ===========================================================================
+  # Updates the pinned nginx-unprivileged tag and digest of the site image
+  # (apps/site/container/Dockerfile)
+  # ===========================================================================
+  - package-ecosystem: 'docker'
+    directory: '/apps/site/container'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '03:00'
+      timezone: 'UTC'
+    open-pull-requests-limit: 2
+
+    commit-message:
+      # Renders as ci(deps): ..., which the changelog hides
+      prefix: 'ci'
+      include: 'scope'
 # =============================================================================
 # Additional Notes
 # =============================================================================
