@@ -1,0 +1,89 @@
+/* Geekvetica tokens: a copied subset, not MIT. See ../../BRAND-NOTICE.md. */
+:root {
+  --gv-surface: #0b1326;
+  --gv-surface-lowest: #060e20;
+  --gv-surface-low: #131b2e;
+  --gv-surface-container: #171f33;
+  --gv-surface-high: #222a3d;
+  --gv-on-surface: #dae2fd;
+  --gv-on-muted: rgba(218, 226, 253, 0.76);
+  --gv-on-subtle: rgba(218, 226, 253, 0.62);
+  --gv-heading: #ffffff;
+  --gv-primary: #ddb7ff;
+  --gv-primary-strong: #b76dff;
+  --gv-primary-deep: #842bd2;
+  --gv-secondary: #ffb95f;
+  --gv-tertiary: #c0c1ff;
+  --gv-success: #86efac;
+  --gv-outline: rgba(255, 255, 255, 0.15);
+  --gv-outline-strong: rgba(255, 255, 255, 0.24);
+  --gv-outline-faint: rgba(255, 255, 255, 0.08);
+  --gv-glass: rgba(255, 255, 255, 0.05);
+  --gv-glass-heavy: rgba(255, 255, 255, 0.09);
+  --gv-glass-subtle: rgba(255, 255, 255, 0.035);
+  --gv-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+  --gv-shadow-soft: 0 16px 48px rgba(0, 0, 0, 0.24);
+  --gv-edge: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --gv-radius-sm: 0.5rem;
+  --gv-radius-md: 0.75rem;
+  --gv-radius-lg: 1rem;
+  --gv-radius-xl: 1.5rem;
+  --gv-container: 1200px;
+  --gv-gutter: clamp(1.25rem, 4vw, 4rem);
+  --gv-section: clamp(4.5rem, 9vw, 7.5rem);
+  --gv-font-display: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --gv-font-body: 'Inter Variable', system-ui, sans-serif;
+  --gv-font-label: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --gv-gradient-action-from: #9b4dea;
+  --gv-gradient-action-to: #842bd2;
+  --gv-gradient-accent-from: #ddb7ff;
+  --gv-gradient-accent-to: #ffb95f;
+  /* code surface and syntax roles (not brand tokens) */
+  --code-bg: rgba(0, 0, 0, 0.28);
+  --code-fg: #dae2fd;
+  --code-key: #ddb7ff;
+  --code-str: #ffb95f;
+  --code-com: rgba(218, 226, 253, 0.62);
+  --code-prop: #c0c1ff;
+  --focus: #ddb7ff;
+}
+
+:root[data-theme='light'] {
+  --gv-surface: #e2e5f0;
+  --gv-surface-lowest: #ffffff;
+  --gv-surface-low: #d8dcea;
+  --gv-surface-container: #ccd2e4;
+  --gv-surface-high: #c4cadf;
+  --gv-on-surface: #0f172a;
+  --gv-on-muted: #334155;
+  --gv-on-subtle: #566275;
+  --gv-heading: #0f172a;
+  --gv-primary: #7c3aed;
+  --gv-primary-strong: #8b5cf6;
+  --gv-primary-deep: #630ed4;
+  --gv-secondary: #b45309;
+  --gv-tertiary: #6b38d4;
+  --gv-success: #137036;
+  --gv-outline: rgba(15, 23, 42, 0.1);
+  --gv-outline-strong: rgba(15, 23, 42, 0.16);
+  --gv-outline-faint: rgba(15, 23, 42, 0.07);
+  --gv-glass: rgba(255, 255, 255, 0.92);
+  --gv-glass-heavy: #ffffff;
+  --gv-glass-subtle: rgba(241, 245, 249, 0.5);
+  --gv-shadow:
+    0 20px 44px -10px rgba(124, 58, 237, 0.28),
+    0 8px 18px -6px rgba(15, 23, 42, 0.16);
+  --gv-shadow-soft:
+    0 10px 28px -6px rgba(124, 58, 237, 0.22),
+    0 3px 10px -2px rgba(15, 23, 42, 0.16);
+  --gv-edge: inset 0 1px 1px 0 rgba(255, 255, 255, 0.9);
+  --gv-gradient-accent-from: #8d0aff;
+  --gv-gradient-accent-to: #ff9916;
+  --code-bg: rgba(255, 255, 255, 0.92);
+  --code-fg: #0f172a;
+  --code-key: #6d28d9;
+  --code-str: #b45309;
+  --code-com: #566275;
+  --code-prop: #6b38d4;
+  --focus: #7c3aed;
+}

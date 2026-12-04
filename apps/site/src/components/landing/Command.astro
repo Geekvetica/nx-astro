@@ -1,0 +1,22 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  command: string;
+  /** What the copy button copies, such as "install command". */
+  name: string;
+  /** Follows the chosen package manager. */
+  install?: boolean;
+  large?: boolean;
+}
+const { command, name, install = false, large = false } = Astro.props;
+---
+
+<div class="command" data-copy-source>
+  {large && <span class="prompt" aria-hidden="true">$</span>}
+  <code tabindex="0" data-copy-text data-install-command={install ? "" : undefined}>{command}</code>
+  <button type="button" class="copy needs-js" data-copy aria-label={`Copy ${name}`}>
+    <Icon name="copy" />
+    {large && <span class="copy-text">Copy</span>}
+  </button>
+</div>

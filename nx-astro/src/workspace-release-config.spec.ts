@@ -88,9 +88,9 @@ describe('workspace release configuration', () => {
     }
   });
 
-  it('[187-R1] builds with the workspace nx before versioning', () => {
+  it('[187-R1] [255-S11] builds only the plugin with the workspace nx before versioning', () => {
     expect(release.version.preVersionCommand).toBe(
-      'pnpm exec nx run-many -t build',
+      'pnpm exec nx run-many -t build -p nx-astro',
     );
   });
 

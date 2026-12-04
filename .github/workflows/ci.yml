@@ -23,6 +23,7 @@
 #   3. test: Run unit tests with coverage
 #   4. build: Build the plugin
 #   5. e2e: Run end-to-end tests
+#   6. site: Check, build and test the documentation site
 #
 # =============================================================================
 
@@ -425,7 +426,77 @@ jobs:
         run: pnpm exec nx e2e nx-astro-e2e
 
   # ===========================================================================
-  # Job 6: CI Success Check
+  # Job 6: Site
+  # ===========================================================================
+  # Purpose:
+  #   - Type check the documentation site (apps/site)
+  #   - Check its built output: pages, links, assets and contrast
+  #   - Test it in Chromium
+  # ===========================================================================
+  site:
+    name: Site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: setup
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Restore node_modules cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            node_modules
+            nx-astro/node_modules
+            nx-astro-e2e/node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('**/pnpm-lock.yaml') }}
+          fail-on-cache-miss: true
+
+      - name: Get Playwright version
+        id: playwright
+        run: echo "VERSION=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Chromium
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-${{ steps.playwright.outputs.VERSION }}
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Type check the site
+        run: pnpm exec nx check site
+
+      - name: Verify the built site
+        run: pnpm exec nx run site:verify
+
+      - name: Test the site in the browser
+        run: pnpm exec nx run site:browser-test
+
+      - name: Upload browser test evidence
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: site-browser-tests
+          path: apps/site/test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # ===========================================================================
+  # Job 7: CI Success Check
   # ===========================================================================
   # Purpose:
   #   - Aggregates all job statuses
@@ -436,7 +507,7 @@ jobs:
     name: CI Success
     runs-on: ubuntu-latest
     if: always()
-    needs: [lint, test, build, e2e]
+    needs: [lint, test, build, e2e, site]
 
     steps:
       - name: Check job results
@@ -444,7 +515,8 @@ jobs:
           if [[ "${{ needs.lint.result }}" != "success" || \
                 "${{ needs.test.result }}" != "success" || \
                 "${{ needs.build.result }}" != "success" || \
-                "${{ needs.e2e.result }}" != "success" ]]; then
+                "${{ needs.e2e.result }}" != "success" || \
+                "${{ needs.site.result }}" != "success" ]]; then
             echo "One or more CI jobs failed"
             exit 1
           fi

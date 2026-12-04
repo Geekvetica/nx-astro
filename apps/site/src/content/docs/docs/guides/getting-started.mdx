@@ -1,0 +1,150 @@
+---
+title: Getting started
+description: Add nx-astro to an Nx workspace, generate an Astro application and run its targets.
+sidebar:
+  order: 1
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+You need an Nx workspace. If you already have one, skip the first step. [Compatibility](/docs/reference/compatibility/) lists the supported versions.
+
+## Create a workspace
+
+<Tabs syncKey="package-manager">
+<TabItem label="pnpm">
+
+```sh
+pnpm dlx create-nx-workspace@latest acme --preset=ts --pm=pnpm
+cd acme
+```
+
+</TabItem>
+<TabItem label="npm">
+
+```sh
+npx create-nx-workspace@latest acme --preset=ts --pm=npm
+cd acme
+```
+
+</TabItem>
+<TabItem label="yarn">
+
+```sh
+npx create-nx-workspace@latest acme --preset=ts --pm=yarn
+cd acme
+```
+
+</TabItem>
+</Tabs>
+
+## Install the plugin
+
+<Tabs syncKey="package-manager">
+<TabItem label="pnpm">
+
+```sh
+pnpm add -Dw @geekvetica/nx-astro
+pnpm exec nx g @geekvetica/nx-astro:init
+```
+
+`-w` adds the package to the workspace root. If pnpm stops with `ERR_PNPM_IGNORED_BUILDS`, choose which install scripts may run with `pnpm approve-builds`, then run the command again.
+
+</TabItem>
+<TabItem label="npm">
+
+```sh
+npm install --save-dev @geekvetica/nx-astro
+npx nx g @geekvetica/nx-astro:init
+```
+
+</TabItem>
+<TabItem label="yarn">
+
+```sh
+yarn add -D @geekvetica/nx-astro
+yarn nx g @geekvetica/nx-astro:init
+```
+
+Yarn Classic needs `yarn add -D -W` in a workspace root.
+
+</TabItem>
+</Tabs>
+
+`init` registers the plugin in `nx.json` and installs Astro if the workspace has none. The [init reference](/docs/reference/generators/init/) lists what it changes.
+
+:::note
+The other commands in this documentation start with `nx`. If Nx is not installed globally, write `pnpm exec nx`, `npx nx` or `yarn nx` instead.
+:::
+
+## Generate an application
+
+```sh
+nx g @geekvetica/nx-astro:application my-app
+```
+
+This creates `apps/my-app` with one page and five targets. Every file and option is in the [application reference](/docs/reference/generators/application/).
+
+## Run it
+
+Start the development server. It listens on port 4321, unless the Astro config sets another one:
+
+```sh
+nx dev my-app
+```
+
+Build the site into `dist/apps/my-app`:
+
+```sh
+nx build my-app
+```
+
+Serve the built site:
+
+```sh
+nx preview my-app
+```
+
+Run the build again without a change and Nx restores the result from its cache.
+
+:::note
+The first build copies the Astro versions of the workspace into `apps/my-app/package.json`. That file is an input of the build, so the second build still runs. The cache is used from then on.
+:::
+
+## Check the types
+
+Type checking needs `@astrojs/check`:
+
+<Tabs syncKey="package-manager">
+<TabItem label="pnpm">
+
+```sh
+pnpm add -Dw @astrojs/check
+```
+
+</TabItem>
+<TabItem label="npm">
+
+```sh
+npm install --save-dev @astrojs/check
+```
+
+</TabItem>
+<TabItem label="yarn">
+
+```sh
+yarn add -D @astrojs/check
+```
+
+</TabItem>
+</Tabs>
+
+```sh
+nx check my-app
+```
+
+## Next steps
+
+- [Import an existing project](/docs/guides/import/)
+- [Share code between apps](/docs/guides/sharing-code/)
+- [Set up CI and caching](/docs/guides/ci-and-caching/)

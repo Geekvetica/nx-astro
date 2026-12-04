@@ -1,0 +1,43 @@
+---
+import StarlightFooter from '@astrojs/starlight/components/Footer.astro';
+import { version } from '../plugin-versions';
+import GeekveticaLink from './GeekveticaLink.astro';
+---
+
+<StarlightFooter />
+<footer class="credits">
+  <span>nx-astro {version} · MIT</span>
+  <span class="developed-by">Developed by <GeekveticaLink height="1.1rem" /></span>
+</footer>
+
+<script>
+  // The shortcut is announced through aria-keyshortcuts. As text it would also
+  // count as the button's visible label, so it becomes CSS generated content.
+  const shortcut = document.querySelector<HTMLElement>('site-search kbd');
+  if (shortcut) {
+    shortcut.dataset.keys = [...shortcut.querySelectorAll('kbd')]
+      .map((key) => key.textContent)
+      .join(' ');
+    shortcut.replaceChildren();
+  }
+</script>
+
+<style>
+  .credits {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1rem;
+    margin-top: 2.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--gv-outline);
+    font-size: 0.85rem;
+    color: var(--gv-on-subtle);
+  }
+  .developed-by {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+</style>

@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"],
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "resolveJsonModule": true,
+    "paths": {
+      "@geekvetica/nx-astro": ["../../nx-astro/src/index.ts"],
+      "@/*": ["./src/*"]
+    }
+  }
+}

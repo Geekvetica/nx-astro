@@ -1,0 +1,31 @@
+---
+title: Compatibility
+description: The supported versions of Nx and Astro, and what is tested.
+sidebar:
+  order: 3
+---
+
+import PeerRange from '../../../../components/PeerRange.astro';
+
+## Nx and Astro
+
+The ranges are the peer dependencies of the published package.
+
+| Package | Range                                 | Major versions                         |
+| ------- | ------------------------------------- | -------------------------------------- |
+| Nx      | <PeerRange of="nx" show="range" />    | <PeerRange of="nx" show="majors" />    |
+| Astro   | <PeerRange of="astro" show="range" /> | <PeerRange of="astro" show="majors" /> |
+
+The end-to-end tests run with every Nx major of the range.
+
+## Node.js
+
+The package declares no Node.js range. Its tests run on Node.js 22. Nx and Astro have their own requirements, so follow those of the versions you use.
+
+## Package managers
+
+The plugin detects pnpm, npm, yarn and Bun, and uses the one it finds to run Astro. The end-to-end tests use pnpm.
+
+## Astro config files
+
+`astro.config.mjs`, `astro.config.js` and `astro.config.ts`.

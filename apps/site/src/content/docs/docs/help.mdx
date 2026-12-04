@@ -1,0 +1,88 @@
+---
+title: Help
+description: Solutions for common problems, frequent questions, and where to report a bug.
+---
+
+import MaintainerNote from '../../../components/MaintainerNote.astro';
+
+## Troubleshooting
+
+### A project is not found
+
+Nx does not list an Astro project, or it has no targets.
+
+1. Check that `nx.json` lists `@geekvetica/nx-astro` in `plugins`. If not, run `nx g @geekvetica/nx-astro:init`.
+2. Check that the directory has an `astro.config.mjs`, `.js` or `.ts`.
+3. Run `nx reset`, then `nx show projects`.
+
+### An alias cannot be resolved
+
+The `paths` in an app's `tsconfig.json` replace those of the workspace. Aliases of libraries that are newer than the app have to be [added by hand](/docs/guides/sharing-code/#add-the-alias-to-existing-apps).
+
+### check reports error 6307 for a shared component
+
+The workspace config sets `composite`. Add the library to `include` of the app's `tsconfig.json`, as shown in [Share code between apps](/docs/guides/sharing-code/#add-the-alias-to-existing-apps).
+
+### A module such as astro:content has no types
+
+Generate them:
+
+```sh
+nx run my-app:sync
+```
+
+If the target reports a cache hit, remove `"cache": true` from it in `project.json`.
+
+### The build never comes from the cache
+
+The first build changes `package.json` of the app, so the second one runs as well. [Commit that change](/docs/guides/ci-and-caching/#commit-the-synced-packagejson).
+
+### The build comes from the cache, but the output is missing
+
+The site is built outside [the cached output path](/docs/guides/configuration/#output-paths), so Nx has nothing to restore. Point `outDir` there.
+
+### test fails because there are no test files
+
+With `vitest` in the root `package.json`, every Astro project gets a `test` target. Let projects without tests pass:
+
+```json title="nx.json"
+{
+  "targetDefaults": {
+    "@geekvetica/nx-astro:test": {
+      "options": { "additionalArgs": ["--passWithNoTests"] }
+    }
+  }
+}
+```
+
+### Tsconfig not found
+
+The root `tsconfig.json` references a directory without a `tsconfig.json`. Create the file in that project, or remove the reference.
+
+### pnpm stops with ERR_PNPM_IGNORED_BUILDS
+
+pnpm wants to know which packages may run install scripts. Choose them with `pnpm approve-builds` and run the command again.
+
+## Questions
+
+### Can I use React, Vue or another framework?
+
+Yes. Install the Astro integration in the workspace root and add it to the Astro config of the app. The build copies `@astrojs/*` versions to the app.
+
+### Does it support server rendering?
+
+Yes, see [Server rendering with Node](/docs/guides/examples/#server-rendering-with-node). Adapters belong in the Astro config.
+
+### Which targets are cached?
+
+`build`, `check` and `test`. [CI and caching](/docs/guides/ci-and-caching/#what-is-cached) lists their inputs.
+
+### Do I need project.json?
+
+No. An Astro config is enough for the [inferred targets](/docs/guides/configuration/#inferred-and-generated-targets).
+
+## Get more help
+
+Report a bug or ask for a feature in the [issues on GitHub](https://github.com/Geekvetica/nx-astro/issues). Include the versions of the plugin, Nx and Astro, and the output of the command with `--verbose`.
+
+<MaintainerNote />
