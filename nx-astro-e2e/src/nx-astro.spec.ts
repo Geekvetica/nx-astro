@@ -797,7 +797,7 @@ function createTestProject() {
  * must create it.
  */
 function setUpTestProject(projectName: string, projectDirectory: string) {
-  // nxMajor defaults to the newest Nx major in the plugin's peer range (nx-astro/package.json):
+  // nxMajor defaults to the newest Nx major in the plugin's @nx/devkit range (nx-astro/package.json):
   // @latest moves to majors the plugin does not support yet. Raise it with that range.
   // CI sets NX_E2E_MAJOR to cover the older majors too.
   if (!/^\d+$/.test(nxMajor)) {

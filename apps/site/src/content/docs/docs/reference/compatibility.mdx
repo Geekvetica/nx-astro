@@ -9,7 +9,7 @@ import PeerRange from '../../../../components/PeerRange.astro';
 
 ## Nx and Astro
 
-The Nx range is that of the `@nx/devkit` dependency of the published package, which pins the Nx versions the plugin works with. The package does not depend on `nx` itself, as the [Nx plugin registry](https://nx.dev/docs/kb/publish-plugin#list-your-nx-plugin) asks. The Astro range is a peer dependency.
+The Nx range is that of the `@nx/devkit` dependency of the published package. The package does not depend on `nx` itself, as the [Nx plugin registry](https://nx.dev/docs/kb/publish-plugin#list-your-nx-plugin) asks, so your package manager may not warn about an Nx major outside this range: check it here. The Astro range is a peer dependency.
 
 | Package | Range                                 | Major versions                         |
 | ------- | ------------------------------------- | -------------------------------------- |

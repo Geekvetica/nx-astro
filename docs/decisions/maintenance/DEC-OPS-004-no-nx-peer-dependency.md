@@ -13,7 +13,7 @@ Supersedes: -
 
 ## Context
 
-The Nx plugin registry (nx.dev and `nx list`) lists community plugins that run automated e2e tests, set `repository.url`, have `@nx/devkit` as a `dependency` and do not list `nx` as a dependency or peer dependency ([Nx docs](https://nx.dev/docs/kb/publish-plugin#list-your-nx-plugin)). `@nx/devkit` itself has a peer dependency on `nx`, so the consuming workspace still gets a warning for an unsupported Nx. The package had `nx: >=22.0.0 <25.0.0` in `peerDependencies`, the same range as `@nx/devkit`, and the site read the supported Nx majors from it.
+The Nx plugin registry (nx.dev and `nx list`) lists community plugins that run automated e2e tests, set `repository.url`, have `@nx/devkit` as a `dependency` and do not list `nx` as a dependency or peer dependency ([Nx docs](https://nx.dev/docs/kb/publish-plugin#list-your-nx-plugin)). `@nx/devkit` itself has a peer dependency on `nx`, but its range follows devkit's own version, not this plugin's support: `@nx/devkit` 24.1.0 accepts `nx` `>= 23 <= 25`. The package had `nx: >=22.0.0 <25.0.0` in `peerDependencies`, the same range as `@nx/devkit`, and the site read the supported Nx majors from it.
 
 ## Decision
 
@@ -23,5 +23,6 @@ The Nx plugin registry (nx.dev and `nx list`) lists community plugins that run a
 
 ## Consequences
 
-- A change of the supported Nx majors changes the `@nx/devkit` (and `@nx/js`) range; there is no second range to keep in step.
+- A change of the supported Nx majors changes the `@nx/devkit` and `@nx/js` ranges together; `package-manifest.spec.ts` checks that they are equal.
+- The install-time guard for unsupported Nx majors is weaker. A workspace on an Nx major above the supported range, such as Nx 25, resolves `@nx/devkit` 24 and gets no peer warning from this package or from devkit; the removed peer dependency warned there. The compatibility page and `nx-astro/README.md` state the supported majors.
 - The package can be submitted to the Nx plugin registry.

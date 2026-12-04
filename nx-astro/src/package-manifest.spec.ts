@@ -11,8 +11,14 @@ describe('package manifest', () => {
     expect(manifest.dependencies['@nx/devkit']).toBeDefined();
     expect(manifest.dependencies.nx).toBeUndefined();
     expect(manifest.peerDependencies.nx).toBeUndefined();
-    expect(manifest.repository.url).toMatch(
-      /github\.com\/Geekvetica\/nx-astro/,
+    expect(manifest.repository.url).toBe(
+      'git+https://github.com/Geekvetica/nx-astro.git',
+    );
+  });
+
+  it('should keep @nx/js on the supported Nx range of @nx/devkit', () => {
+    expect(manifest.dependencies['@nx/js']).toBe(
+      manifest.dependencies['@nx/devkit'],
     );
   });
 });
