@@ -9,7 +9,7 @@ sidebar:
 nx build my-app
 ```
 
-Runs `astro build` for the project. Before that it copies the versions of `astro` and all `@astrojs/*` packages from the root `package.json` into the one of the project.
+Runs `astro build` for the project. Before that it copies the versions of `astro` and all `@astrojs/*` packages from the root `package.json` into the one of the project; [How it works](/docs/guides/how-it-works/#dependency-sync) explains why.
 
 The target is cached, with `dist/<project root>` in the workspace as its output.
 

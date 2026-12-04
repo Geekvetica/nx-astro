@@ -1,0 +1,12 @@
+---
+import { astro, nx } from '../plugin-versions';
+
+interface Props {
+  of: 'nx' | 'astro';
+  show: 'range' | 'majors';
+}
+const { of, show } = Astro.props;
+const { range, majors } = { nx, astro }[of];
+---
+
+{show === 'range' ? <code>{range}</code> : majors.join(', ')}

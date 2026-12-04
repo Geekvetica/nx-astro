@@ -6,7 +6,7 @@ import Command from '../components/landing/Command.astro';
 import Feature from '../components/landing/Feature.astro';
 import Icon from '../components/landing/Icon.astro';
 import { INSTALL_COMMANDS } from '../components/landing/install-commands';
-import { astro, nx, version } from '../components/landing/versions';
+import { astro, nx, version } from '../plugin-versions';
 import Workspace from '../components/landing/Workspace.astro';
 import '../styles/fonts.css';
 import '../styles/tokens.css';
@@ -420,6 +420,7 @@ const steps = [
           <nav aria-label="Footer">
             <a href={DOCS}>Docs</a>
             <a href={REFERENCE}>Reference</a>
+            <a href="/docs/help/">Help</a>
             <a href={GITHUB} target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href={NPM} target="_blank" rel="noopener noreferrer">npm</a>
           </nav>

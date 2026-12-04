@@ -1,6 +1,6 @@
 // Only the manifest is read, at build time; the plugin has no importable name here.
 // eslint-disable-next-line @nx/enforce-module-boundaries
-import manifest from '../../../../../nx-astro/package.json';
+import manifest from '../../../nx-astro/package.json';
 
 export interface VersionRange {
   range: string;

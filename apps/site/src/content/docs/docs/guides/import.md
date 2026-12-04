@@ -52,7 +52,7 @@ In the workspace root:
 
 2. **Compiler options.** Only aliases are kept from the old `tsconfig.json`. Add other options again, such as `"strict": true`.
 3. **Environment files.** Copy `.env` files yourself.
-4. **Scripts.** The scripts of the old `package.json` are gone. Use the Nx targets, or add [targets](https://nx.dev/reference/project-configuration#targets) to `project.json`.
+4. **Scripts.** The scripts of the old `package.json` are gone. Use the Nx targets, or add [targets](https://nx.dev/docs/reference/project-configuration) to `project.json`.
 
 ## Check the result
 
