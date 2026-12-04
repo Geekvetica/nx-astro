@@ -1,0 +1,199 @@
+# =============================================================================
+# Site container image
+# =============================================================================
+#
+# Builds the documentation site (apps/site) into an nginx image, smoke tests
+# it, and on main publishes it as a public package:
+#   ghcr.io/geekvetica/nx-astro-site:sha-<7 chars> and :latest
+#
+# Security design (public repository):
+#   - No long-lived secrets. Publishing uses the run's GITHUB_TOKEN, which can
+#     only write this repository's packages and expires with the run.
+#   - Only the publish job gets packages: write, and it runs no package
+#     manager: the image build only copies the site built by the build job.
+#   - The publish job runs only for pushes to main (and manual runs on main)
+#     in the ghcr-site environment; restrict that environment to main in the
+#     repository settings.
+#   - Third-party actions are pinned to commit SHAs.
+#   - Separate from ci.yml and release.yml, so a site failure cannot block a
+#     plugin release.
+#
+# =============================================================================
+
+name: Site image
+
+on:
+  push:
+    branches: [main]
+    paths: &site-paths
+      - 'apps/site/**'
+      - 'nx-astro/**'
+      - 'package.json'
+      - '.npmrc'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'nx.json'
+      - 'tsconfig.base.json'
+      - '.github/workflows/site-image.yml'
+  pull_request:
+    paths: *site-paths
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22.x'
+  IMAGE_NAME: ghcr.io/geekvetica/nx-astro-site
+  SITE_ARTIFACT: site-dist
+
+jobs:
+  # ===========================================================================
+  # Build the static site (no write permissions)
+  # ===========================================================================
+  build:
+    name: Build site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the site
+        run: pnpm exec nx build site
+
+      - name: Upload the built site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.SITE_ARTIFACT }}
+          path: dist/apps/site/
+          retention-days: 7
+          if-no-files-found: error
+
+  # ===========================================================================
+  # Build and smoke test the image (no write permissions)
+  # ===========================================================================
+  image:
+    name: Build and test image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: build
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the built site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ env.SITE_ARTIFACT }}
+          path: dist/apps/site/
+
+      - name: Build the image
+        run: docker build -f apps/site/container/Dockerfile -t nx-astro-site:test .
+
+      - name: Start the container
+        run: |
+          docker run -d --name site -p 8080:8080 --read-only --tmpfs /tmp nx-astro-site:test
+          timeout 30 bash -c 'until curl -s -o /dev/null http://127.0.0.1:8080/; do sleep 1; done'
+
+      - name: Smoke test the container [269-S01]
+        run: apps/site/container/smoke-test.sh http://127.0.0.1:8080
+
+      # Negative control: the same files on the stock base image, without the
+      # site's nginx.conf, must fail the smoke test.
+      - name: Check that the smoke test rejects stock nginx [269-S02]
+        run: |
+          base=$(sed -En 's/^FROM[[:space:]]+//Ip' apps/site/container/Dockerfile)
+          docker run -d --name stock -p 8081:8080 \
+            -v "$PWD/dist/apps/site:/usr/share/nginx/html:ro" "$base"
+          timeout 30 bash -c 'until curl -s -o /dev/null http://127.0.0.1:8081/; do sleep 1; done'
+          if apps/site/container/smoke-test.sh http://127.0.0.1:8081; then
+            echo "::error::The smoke test passed against stock nginx"
+            exit 1
+          fi
+
+      - name: Show container logs
+        if: failure()
+        run: |
+          docker logs site || true
+          docker logs stock || true
+
+  # ===========================================================================
+  # Publish to GHCR (main only)
+  # ===========================================================================
+  publish:
+    name: Publish image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: image
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    environment: ghcr-site
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the built site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ env.SITE_ARTIFACT }}
+          path: dist/apps/site/
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image tags and labels
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha,format=short
+            type=raw,value=latest
+          labels: |
+            org.opencontainers.image.title=nx-astro-site
+            org.opencontainers.image.description=Landing page and documentation of nx-astro
+            org.opencontainers.image.url=https://nx-astro.geekveti.ca
+
+      - name: Build and push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/site/container/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

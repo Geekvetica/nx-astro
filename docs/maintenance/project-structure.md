@@ -13,7 +13,8 @@ nx-astro/
 ├── .github/                       # GitHub configuration
 │   └── workflows/
 │       ├── ci.yml                 # Continuous integration pipeline
-│       └── release.yml            # Automated release pipeline
+│       ├── release.yml            # Automated release pipeline
+│       └── site-image.yml         # Site container image, published to GHCR
 │
 ├── .nx/                           # Nx cache directory (gitignored)
 │   └── cache/                     # Task output cache
@@ -23,6 +24,7 @@ nx-astro/
 │   ├── src/styles/                # Geekvetica tokens and the Starlight theme
 │   ├── tests/                     # Checks of the built output (node --test)
 │   ├── e2e/                       # Browser tests (Playwright)
+│   ├── container/                 # nginx image of the built site and its smoke test
 │   ├── tools/                     # Preview server and QA start/stop
 │   └── BRAND-NOTICE.md            # What the MIT license does not cover
 │
@@ -353,7 +355,7 @@ describe('nx-astro e2e', () => {
 
 ## Project: site
 
-`apps/site` is generated with and built by this workspace's own plugin, so it depends on `nx-astro` and a broken plugin breaks the site build. A release does not build it.
+`apps/site` is generated with and built by this workspace's own plugin, so it depends on `nx-astro` and a broken plugin breaks the site build. A release does not build it. `apps/site/container/` packages the built site as an nginx image; see [Site Image Pipeline](../ci-cd-setup.md#site-image-pipeline).
 
 | Command                              | What it does                                                                                                                                                                                      |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -570,6 +572,11 @@ Located in `.github/workflows/`:
 - Triggers: push of a `v*.*.*` tag; manual `workflow_dispatch` re-stages an existing tag
 - Jobs: Run Tests and Lint (verifies the release tag), Stage on npm, Create GitHub Release
 - Duration: usually 5-10 minutes
+
+**site-image.yml** - Site container image:
+
+- Triggers: push to main and pull requests when site build inputs change; manual runs always
+- Jobs: Build site, Build and test image, Publish image (main only)
 
 ### Workflow Architecture
 

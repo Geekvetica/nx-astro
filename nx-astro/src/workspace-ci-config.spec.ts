@@ -5,10 +5,14 @@ import { join } from 'path';
  * Guards when the repository's own CI runs: pushes to main, and pull requests
  * to main or to a feature branch, always with a read-only token.
  */
-const workflow = readFileSync(
-  join(__dirname, '..', '..', '.github', 'workflows', 'ci.yml'),
-  'utf-8',
-);
+function readWorkflow(file: string): string {
+  return readFileSync(
+    join(__dirname, '..', '..', '.github', 'workflows', file),
+    'utf-8',
+  );
+}
+
+const workflow = readWorkflow('ci.yml');
 
 /** The indented lines below `key` at the given indentation, or undefined. */
 function readBlock(
@@ -107,5 +111,87 @@ describe('workspace CI configuration', () => {
     expect(commands).toEqual(
       expect.arrayContaining(['pnpm exec nx check site', ...tests]),
     );
+  });
+});
+
+/**
+ * Guards the Site image workflow of this public repository: only pushes to
+ * main publish, with the run's own token, and only from the job that runs no
+ * package manager.
+ */
+describe('site image workflow', () => {
+  const siteImage = readWorkflow('site-image.yml');
+  const jobs = readBlock(siteImage, 'jobs', 0) ?? '';
+  const publish = readBlock(jobs, 'publish', 2) ?? '';
+
+  it('[269-S03] publishes only for main outside pull requests, in the ghcr-site environment', () => {
+    expect(publish).toContain(
+      "    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'\n",
+    );
+    expect(publish).toContain('    environment: ghcr-site\n');
+  });
+
+  it('[269-S04] lets only the publish job write packages, with a read-only default token', () => {
+    const jobNames = [...jobs.matchAll(/^ {2}([\w-]+):$/gm)].map(
+      ([, name]) => name,
+    );
+    const others = jobNames.filter((name) => name !== 'publish');
+    const writers = jobNames.filter((name) =>
+      /^ +packages: write$/m.test(readBlock(jobs, name, 2) ?? ''),
+    );
+
+    expect(readBlock(siteImage, 'permissions', 0)?.trim()).toBe(
+      'contents: read',
+    );
+    expect(writers).toEqual(['publish']);
+    expect(others.length).toBeGreaterThan(0);
+    for (const name of others) {
+      const job = readBlock(jobs, name, 2) ?? '';
+
+      expect(job).not.toMatch(/write|secrets\./);
+    }
+    expect(publish).not.toMatch(/pnpm|npm|yarn/);
+    expect(siteImage).not.toMatch(/pull_request_target|workflow_run/);
+  });
+
+  it('[269-S05] publishes ghcr.io/geekvetica/nx-astro-site with sha and latest tags', () => {
+    const tags = /^ {10}tags: \|\n((?: {12}.+\n)+)/m
+      .exec(publish)?.[1]
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+
+    expect(siteImage).toMatch(
+      /^ {2}IMAGE_NAME: ghcr\.io\/geekvetica\/nx-astro-site$/m,
+    );
+    expect(publish).toContain('          images: ${{ env.IMAGE_NAME }}\n');
+    expect(tags).toEqual(['type=sha,format=short', 'type=raw,value=latest']);
+    expect(publish).toContain('          push: true\n');
+  });
+
+  it('[269-S06] pins every action to a commit SHA', () => {
+    const actions = [...siteImage.matchAll(/^ +(?:- )?uses: (.+)$/gm)].map(
+      ([, action]) => action,
+    );
+
+    expect(actions.length).toBeGreaterThan(0);
+    for (const action of actions) {
+      expect(action).toMatch(/^[\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d/);
+    }
+  });
+
+  it('[269-S06] pins the site base image to a digest', () => {
+    const dockerfile = readFileSync(
+      join(__dirname, '..', '..', 'apps', 'site', 'container', 'Dockerfile'),
+      'utf-8',
+    );
+    const bases = [...dockerfile.matchAll(/^FROM\s+(.+)$/gim)].map(([, base]) =>
+      base.trim(),
+    );
+
+    expect(bases.length).toBeGreaterThan(0);
+    for (const base of bases) {
+      expect(base).toMatch(/^[\w./-]+:[\w.-]+@sha256:[0-9a-f]{64}$/);
+    }
   });
 });
