@@ -22,7 +22,7 @@
   "private": true,
   "dependencies": {
     "@astrojs/node": "^11.1.15",
-    "@nx/devkit": "24.1.0",
+    "@nx/devkit": "24.1.1",
     "astro": "^7.4.14"
   },
   "devDependencies": {
@@ -57,7 +57,7 @@
     "jsonc-eslint-parser": "^3.3.2",
     "lint-staged": "^17.6.3",
     "memfs": "^4.80.1",
-    "nx": "24.1.0",
+    "nx": "24.1.1",
     "prettier": "^3.10.2",
     "ts-jest": "^29.4.15",
     "ts-node": "10.9.2",
