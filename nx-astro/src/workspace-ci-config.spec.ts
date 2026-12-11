@@ -170,6 +170,9 @@ describe('site image workflow', () => {
       'contents: read',
     );
     expect(writers).toEqual(['publish']);
+    expect(readBlock(publish, 'permissions', 4)?.trim()).toBe(
+      'packages: write',
+    );
     expect(others.length).toBeGreaterThan(0);
     for (const name of others) {
       const job = readBlock(jobs, name, 2) ?? '';
@@ -234,6 +237,26 @@ describe('site image workflow', () => {
       /setup-buildx-action|build-push-action|docker (?:build|buildx|pull|run|create)\b/,
     );
     expect(publish).not.toMatch(/^ {4}(?:services|container):/m);
+    expect(publish).not.toMatch(/uses: docker:\/\//);
+  });
+
+  it('[270-S05] checks in CI that the saved image loads back as the tested image', () => {
+    const save = image.indexOf('docker save --output nx-astro-site.tar');
+    const upload = image.indexOf('- name: Upload the tested image');
+    const roundTrip = image.slice(save, upload);
+
+    expect(save).toBeGreaterThan(-1);
+    expect(upload).toBeGreaterThan(save);
+    expect(roundTrip).toContain('[270-S05]');
+    expect(roundTrip).toContain(
+      'TESTED_ID: ${{ steps.save.outputs.image-id }}\n',
+    );
+    expect(roundTrip).toMatch(
+      /docker image rm nx-astro-site:test\n +docker load --input nx-astro-site\.tar\n/,
+    );
+    expect(roundTrip).toMatch(
+      /if \[ "\$loaded" != "\$TESTED_ID" \]; then\n(?:.*\n)*? +exit 1\n/,
+    );
   });
 
   it('[270-S04] labels the tested image with the OCI metadata', () => {

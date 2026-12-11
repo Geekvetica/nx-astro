@@ -160,6 +160,21 @@ jobs:
           docker save --output nx-astro-site.tar nx-astro-site:test
           echo "image-id=$(docker image inspect --format '{{.Id}}' nx-astro-site:test)" >> "$GITHUB_OUTPUT"
 
+      # The publish job runs only on main, so check its load and ID
+      # comparison here, on every run, against the saved file.
+      - name: Check that the saved image loads as the tested image [270-S05]
+        env:
+          TESTED_ID: ${{ steps.save.outputs.image-id }}
+        run: |
+          docker rm -f site stock
+          docker image rm nx-astro-site:test
+          docker load --input nx-astro-site.tar
+          loaded=$(docker image inspect --format '{{.Id}}' nx-astro-site:test)
+          if [ "$loaded" != "$TESTED_ID" ]; then
+            echo "::error::Loaded image $loaded is not the smoke-tested image $TESTED_ID"
+            exit 1
+          fi
+
       - name: Upload the tested image
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -178,8 +193,8 @@ jobs:
     needs: image
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     environment: ghcr-site
+    # No checkout: the job only downloads this run's image artifact.
     permissions:
-      contents: read
       packages: write
 
     steps:
