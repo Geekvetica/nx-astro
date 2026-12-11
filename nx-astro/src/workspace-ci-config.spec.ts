@@ -147,6 +147,7 @@ describe('workspace CI configuration', () => {
 describe('site image workflow', () => {
   const siteImage = readWorkflow('site-image.yml');
   const jobs = readBlock(siteImage, 'jobs', 0) ?? '';
+  const image = readBlock(jobs, 'image', 2) ?? '';
   const publish = readBlock(jobs, 'publish', 2) ?? '';
 
   it('[269-S03] publishes only for main outside pull requests, in the ghcr-site environment', () => {
@@ -169,6 +170,9 @@ describe('site image workflow', () => {
       'contents: read',
     );
     expect(writers).toEqual(['publish']);
+    expect(readBlock(publish, 'permissions', 4)?.trim()).toBe(
+      'packages: write',
+    );
     expect(others.length).toBeGreaterThan(0);
     for (const name of others) {
       const job = readBlock(jobs, name, 2) ?? '';
@@ -180,18 +184,109 @@ describe('site image workflow', () => {
   });
 
   it('[269-S05] publishes ghcr.io/geekvetica/nx-astro-site with sha and latest tags', () => {
-    const tags = /^ {10}tags: \|\n((?: {12}.+\n)+)/m
+    const tags = /^ +for tag in (.+); do$/m
       .exec(publish)?.[1]
-      .split('\n')
-      .map((line) => line.trim())
+      .split(' ')
       .filter(Boolean);
 
     expect(siteImage).toMatch(
       /^ {2}IMAGE_NAME: ghcr\.io\/geekvetica\/nx-astro-site$/m,
     );
-    expect(publish).toContain('          images: ${{ env.IMAGE_NAME }}\n');
-    expect(tags).toEqual(['type=sha,format=short', 'type=raw,value=latest']);
-    expect(publish).toContain('          push: true\n');
+    expect(tags).toEqual(['"sha-${GITHUB_SHA::7}"', 'latest']);
+    expect(publish).toContain(
+      'docker tag nx-astro-site:test "$IMAGE_NAME:$tag"\n',
+    );
+    expect(publish).toContain('docker push "$IMAGE_NAME:$tag"\n');
+  });
+
+  it('[270-S01] saves the smoke-tested image and pushes that image from the publish job', () => {
+    const smokeTest = image.indexOf('apps/site/container/smoke-test.sh');
+    const save = image.indexOf(
+      'docker save --output nx-astro-site.tar nx-astro-site:test\n',
+    );
+
+    expect(siteImage).toMatch(/^ {2}IMAGE_ARTIFACT: site-image$/m);
+    expect(smokeTest).toBeGreaterThan(-1);
+    expect(save).toBeGreaterThan(smokeTest);
+    expect(image).toMatch(
+      /^ {4}outputs:\n {6}image-id: \$\{\{ steps\.save\.outputs\.image-id \}\}$/m,
+    );
+    expect(image).toContain(
+      '          name: ${{ env.IMAGE_ARTIFACT }}\n          path: nx-astro-site.tar\n          retention-days: 1\n',
+    );
+    expect(publish).toMatch(/^ {4}needs: image$/m);
+    expect(publish).toContain('          name: ${{ env.IMAGE_ARTIFACT }}\n');
+    expect(publish).toContain('docker load --input nx-astro-site.tar\n');
+  });
+
+  it('[270-S02] refuses to push an image other than the tested one', () => {
+    const check = publish.indexOf(
+      'TESTED_ID: ${{ needs.image.outputs.image-id }}\n',
+    );
+    const push = publish.indexOf('docker push');
+
+    expect(check).toBeGreaterThan(-1);
+    expect(push).toBeGreaterThan(check);
+    expect(publish.slice(check, push)).toMatch(
+      /if \[ "\$loaded" != "\$TESTED_ID" \]; then\n(?:.*\n)*? +exit 1\n/,
+    );
+  });
+
+  it('[270-S03] builds, pulls or imports no image and checks out no code in the publish job', () => {
+    const buildsOrPulls =
+      /setup-buildx-action|build-push-action|uses: docker:\/\/|docker (?:(?:image|container) )?(?:build|buildx|pull|run|create|import)\b|docker compose\b/;
+
+    for (const command of [
+      'docker build .',
+      'docker image build .',
+      'docker pull nginx',
+      'docker image pull nginx',
+      'docker run nginx',
+      'docker container run nginx',
+      'docker container create nginx',
+      'docker compose up',
+      'docker image import rootfs.tar',
+      'uses: docker://alpine:3',
+    ]) {
+      expect(command).toMatch(buildsOrPulls);
+    }
+    expect(publish).not.toMatch(buildsOrPulls);
+    expect(publish).not.toMatch(/^ {4}(?:services|container):/m);
+    expect(publish).not.toMatch(/actions\/checkout/);
+  });
+
+  it('[270-S05] checks in CI that the saved image loads back as the tested image', () => {
+    const save = image.indexOf('docker save --output nx-astro-site.tar');
+    const upload = image.indexOf('- name: Upload the tested image');
+    const roundTrip = image.slice(save, upload);
+
+    expect(save).toBeGreaterThan(-1);
+    expect(upload).toBeGreaterThan(save);
+    expect(roundTrip).toContain('[270-S05]');
+    expect(roundTrip).toContain(
+      'TESTED_ID: ${{ steps.save.outputs.image-id }}\n',
+    );
+    expect(roundTrip).toMatch(
+      /docker image rm nx-astro-site:test\n +docker load --input nx-astro-site\.tar\n/,
+    );
+    expect(roundTrip).toMatch(
+      /if \[ "\$loaded" != "\$TESTED_ID" \]; then\n(?:.*\n)*? +exit 1\n/,
+    );
+  });
+
+  it('[270-S04] labels the tested image with the OCI metadata', () => {
+    const build =
+      /^( +)docker build (.+(?:\n\1\S.*)*)$/m.exec(image)?.[2] ?? '';
+
+    for (const label of [
+      'org.opencontainers.image.title=nx-astro-site',
+      '"org.opencontainers.image.description=Landing page and documentation of nx-astro"',
+      'org.opencontainers.image.url=https://nx-astro.geekveti.ca',
+      '"org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"',
+      '"org.opencontainers.image.revision=$GITHUB_SHA"',
+    ]) {
+      expect(build).toContain(`--label ${label}`);
+    }
   });
 
   it('[579-S05] smoke tests the image as the cluster runs it: UID 1000, no capabilities, read-only', () => {
