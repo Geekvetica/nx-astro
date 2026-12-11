@@ -364,11 +364,10 @@ Invariants, checked by `nx-astro/src/workspace-ci-config.spec.ts` (269-S03 to 26
 
 - Only the publish job can write packages, and it runs no package manager; the Dockerfile only copies files.
 - The registry receives the exact image the smoke test ran against: the publish job loads it from the image job's artifact and refuses an image ID other than the tested one. It sets up no Buildx and runs no `docker build`, `pull` or `run`, so the token-holding job pulls no image, not even a BuildKit container, and it checks out no code. Why: [DEC-OPS-005](decisions/maintenance/DEC-OPS-005-publish-the-tested-site-image.md).
-
-The `Push the tested image` step summary shows the image ID and the pushed digests. With Docker's containerd image store the pushed digest equals the image ID; with the classic store the image ID is the config digest, so the two differ while the image is the same. The `site-image` artifact is kept for one day: re-running only the failed `Publish image` job later than that fails at the download, so re-run the whole workflow instead.
-
 - No `pull_request_target` or `workflow_run` trigger, so pull requests from forks never get a write token.
 - Every action is pinned to a commit SHA and the nginx base image to a digest. Dependabot updates both.
+
+The `Push the tested image` step summary shows the image ID and the pushed digests. With Docker's containerd image store the pushed digest equals the image ID; with the classic store the image ID is the config digest, so the two differ while the image is the same. The `site-image` artifact is kept for one day: re-running only the failed `Publish image` job later than that fails at the download, so re-run the whole workflow instead.
 
 ### Image
 
