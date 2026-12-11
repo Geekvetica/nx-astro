@@ -233,11 +233,24 @@ describe('site image workflow', () => {
   });
 
   it('[270-S03] builds and pulls no image in the publish job', () => {
-    expect(publish).not.toMatch(
-      /setup-buildx-action|build-push-action|docker (?:build|buildx|pull|run|create)\b/,
-    );
+    const buildsOrPulls =
+      /setup-buildx-action|build-push-action|uses: docker:\/\/|docker (?:(?:image|container) )?(?:build|buildx|pull|run|create)\b|docker compose\b/;
+
+    for (const command of [
+      'docker build .',
+      'docker image build .',
+      'docker pull nginx',
+      'docker image pull nginx',
+      'docker run nginx',
+      'docker container run nginx',
+      'docker container create nginx',
+      'docker compose up',
+      'uses: docker://alpine:3',
+    ]) {
+      expect(command).toMatch(buildsOrPulls);
+    }
+    expect(publish).not.toMatch(buildsOrPulls);
     expect(publish).not.toMatch(/^ {4}(?:services|container):/m);
-    expect(publish).not.toMatch(/uses: docker:\/\//);
   });
 
   it('[270-S05] checks in CI that the saved image loads back as the tested image', () => {
