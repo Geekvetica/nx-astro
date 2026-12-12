@@ -16,6 +16,17 @@
     "reviewers": [{ "id": "codex", "runs": "local-cli" }],
     "waitMinutes": 30
   },
+  "review": {
+    "scopedRereview": true,
+    "rereviewModel": "sonnet"
+  },
+  "delivery": {
+    "gateSession": "fresh"
+  },
+  "afterMerge": {
+    "followUps": "create",
+    "followUpTasks": "create"
+  },
   "docs": { "enabled": true },
   "qa": {
     "browser": {
