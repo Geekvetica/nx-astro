@@ -25,9 +25,10 @@ What users install as `@geekvetica/nx-astro`: its manifest, what the build puts 
 
 ## Operating and changing it
 
-- A new Nx major changes more than the two `@nx/*` ranges. Search the repository for the newest major so far; it is in:
+- A new Nx major changes more than the two `@nx/*` ranges. Search the repository for the newest major so far. The main places are:
   - `ci.yml`: the end-to-end matrix, and the Bun job, which runs the newest major only. `workspace-ci-config.spec.ts` checks that job.
   - `nx-astro-e2e/`: the default major in both specs, and the README.
-  - The user docs: both READMEs, the guides in `docs/` and the site's `compatibility.mdx`. The site's range table, landing page and footer follow the manifest by themselves.
+  - `apps/site/e2e/`: the browser tests assert the Nx range and the majors, so they fail until they are updated.
+  - The docs: both READMEs, `CLAUDE.md`, the guides in `docs/` and the site's `compatibility.mdx`. The site's range table, landing page and footer follow the manifest by themselves.
 - To see what a release would contain, build the plugin and run `npm pack --dry-run` in `dist/nx-astro`.
 - `nx release` writes the version. Do not edit it by hand.

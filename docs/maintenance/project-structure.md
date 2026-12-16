@@ -34,6 +34,7 @@ nx-astro/
 │   ├── maintenance/               # Setup, CI, release and operations (this document)
 │   ├── decisions/                 # Decision records and their index
 │   ├── decision-briefs/           # Confirmed product choices
+│   ├── ci-examples/               # Example workflow for projects that use the plugin
 │   └── *.md                       # Guides for plugin users and long reference guides
 │
 ├── nx-astro/                      # Main plugin package
@@ -648,6 +649,7 @@ Dependency versions are managed in:
 [`docs/README.md`](../README.md) is the map of all documentation. It lists:
 
 - **Sections** with an index each: `architecture/`, `technical/`, `maintenance/` and `decisions/`. An index says which paths each doc covers. A change to a covered path updates the doc in the same pull request.
+- **Decision briefs:** the confirmed product choices for the site.
 - **Other documents:** the guides for plugin users and the longer reference guides, directly in `docs/`.
 
 The public documentation is the site's content, in `apps/site/src/content/docs/`.

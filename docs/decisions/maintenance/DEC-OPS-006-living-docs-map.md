@@ -25,4 +25,4 @@ Supersedes: -
 
 - A change to a covered path updates its doc and index row in the same pull request.
 - Some facts are in a guide and in a short doc. The short doc is the one that is checked; correct the guide when they differ.
-- Existing maintenance guides have no `Verified` value until someone reads them in full against the code.
+- Existing maintenance guides have no `Covers` and `Verified` values until someone reads them in full against the code. Until then, the short doc of their area links to them.
