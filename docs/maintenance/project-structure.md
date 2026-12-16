@@ -28,22 +28,14 @@ nx-astro/
 │   ├── tools/                     # Preview server and QA start/stop
 │   └── BRAND-NOTICE.md            # What the MIT license does not cover
 │
-├── docs/                          # Documentation
-│   ├── api-reference.md           # API documentation
-│   ├── architecture.md            # Architecture overview
-│   ├── configuration.md           # Configuration reference
-│   ├── executors.md               # Executor documentation
-│   ├── generators.md              # Generator documentation
-│   ├── examples.md                # Usage examples
-│   ├── faq.md                     # Frequently asked questions
-│   ├── troubleshooting.md         # Troubleshooting guide
-│   ├── ci-cd-setup.md             # CI/CD setup guide
-│   ├── consuming-project-ci.md    # Consumer CI/CD guide
-│   ├── RELEASE-CHECKLIST.md       # Release checklist
-│   └── maintenance/               # Maintainer documentation
-│       ├── development-setup.md   # Development environment setup
-│       ├── release-process.md     # Release process guide
-│       └── project-structure.md   # This document
+├── docs/                          # Documentation; README.md is the map
+│   ├── architecture/              # How the projects fit together
+│   ├── technical/                 # How each project works
+│   ├── maintenance/               # Setup, CI, release and operations (this document)
+│   ├── decisions/                 # Decision records and their index
+│   ├── decision-briefs/           # Confirmed product choices
+│   ├── ci-examples/               # Example workflow for projects that use the plugin
+│   └── *.md                       # Guides for plugin users and long reference guides
 │
 ├── nx-astro/                      # Main plugin package
 │   ├── src/
@@ -654,34 +646,13 @@ Dependency versions are managed in:
 
 ## Documentation Structure
 
-Located in `docs/`:
+[`docs/README.md`](../README.md) is the map of all documentation. It lists:
 
-### User Documentation
+- **Sections** with an index each: `architecture/`, `technical/`, `maintenance/` and `decisions/`. An index says which paths each doc covers. A change to a covered path updates the doc in the same pull request.
+- **Decision briefs:** the confirmed product choices for the site.
+- **Other documents:** the guides for plugin users and the longer reference guides, directly in `docs/`.
 
-- `README.md` - Getting started
-- `generators.md` - Generator reference
-- `executors.md` - Executor reference
-- `configuration.md` - Configuration options
-- `examples.md` - Usage examples
-- `faq.md` - Common questions
-- `troubleshooting.md` - Issue resolution
-
-### Architecture Documentation
-
-- `architecture.md` - System design
-- `architecture-summary.md` - Quick overview
-- `api-reference.md` - API documentation
-
-### CI/CD Documentation
-
-- `ci-cd-setup.md` - CI/CD for plugin development
-- `consuming-project-ci.md` - CI/CD for plugin users
-
-### Maintainer Documentation
-
-- `maintenance/development-setup.md` - Development environment
-- `maintenance/release-process.md` - Release procedures
-- `maintenance/project-structure.md` - This document
+The public documentation is the site's content, in `apps/site/src/content/docs/`.
 
 ## Release Artifacts
 
