@@ -140,6 +140,52 @@ describe('workspace CI configuration', () => {
 });
 
 /**
+ * Guards the ignored byproducts the agent workflow may delete before it
+ * removes a checkout. An entry that breaks the path rule removes nothing.
+ */
+describe('agent workflow cleanup', () => {
+  const { cleanup } = JSON.parse(
+    readFileSync(
+      join(__dirname, '..', '..', '.ai', 'agentic.config.json'),
+      'utf-8',
+    ),
+  ) as { cleanup: { generated: string[] } };
+
+  it('[282-S01] lists the byproducts of the install, the site build and browser QA', () => {
+    expect(cleanup.generated).toEqual(
+      expect.arrayContaining([
+        '.husky/_/',
+        'apps/site/.astro/',
+        'apps/site/node_modules/',
+        'apps/site/.qa/',
+      ]),
+    );
+  });
+
+  it('[282-S02] lists only named relative paths', () => {
+    const rejected = /[*?[]|\.\.|^\/|^:|^\.?\/?$/;
+
+    for (const path of [
+      '*',
+      'a/?',
+      '[a]/',
+      '../a',
+      '/a',
+      ':a',
+      '.',
+      './',
+      '',
+    ]) {
+      expect(path).toMatch(rejected);
+    }
+    expect(cleanup.generated.length).toBeGreaterThan(0);
+    for (const path of cleanup.generated) {
+      expect(path).not.toMatch(rejected);
+    }
+  });
+});
+
+/**
  * Guards the Site image workflow of this public repository: only pushes to
  * main publish, with the run's own token, and only from the job that runs no
  * package manager.
