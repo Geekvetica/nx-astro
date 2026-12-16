@@ -57,7 +57,11 @@
       "dist/",
       ".nx/cache/",
       ".nx/workspace-data/",
-      "coverage/"
+      "coverage/",
+      ".husky/_/",
+      "apps/site/.astro/",
+      "apps/site/node_modules/",
+      "apps/site/.qa/"
     ]
   },
   "validation": {
