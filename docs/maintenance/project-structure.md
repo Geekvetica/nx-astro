@@ -28,22 +28,13 @@ nx-astro/
 │   ├── tools/                     # Preview server and QA start/stop
 │   └── BRAND-NOTICE.md            # What the MIT license does not cover
 │
-├── docs/                          # Documentation
-│   ├── api-reference.md           # API documentation
-│   ├── architecture.md            # Architecture overview
-│   ├── configuration.md           # Configuration reference
-│   ├── executors.md               # Executor documentation
-│   ├── generators.md              # Generator documentation
-│   ├── examples.md                # Usage examples
-│   ├── faq.md                     # Frequently asked questions
-│   ├── troubleshooting.md         # Troubleshooting guide
-│   ├── ci-cd-setup.md             # CI/CD setup guide
-│   ├── consuming-project-ci.md    # Consumer CI/CD guide
-│   ├── RELEASE-CHECKLIST.md       # Release checklist
-│   └── maintenance/               # Maintainer documentation
-│       ├── development-setup.md   # Development environment setup
-│       ├── release-process.md     # Release process guide
-│       └── project-structure.md   # This document
+├── docs/                          # Documentation; README.md is the map
+│   ├── architecture/              # How the projects fit together
+│   ├── technical/                 # How each project works
+│   ├── maintenance/               # Setup, CI, release and operations (this document)
+│   ├── decisions/                 # Decision records and their index
+│   ├── decision-briefs/           # Confirmed product choices
+│   └── *.md                       # Guides for plugin users and long reference guides
 │
 ├── nx-astro/                      # Main plugin package
 │   ├── src/

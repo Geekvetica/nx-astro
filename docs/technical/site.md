@@ -18,7 +18,7 @@ status: as-found
 
 ### Supported versions
 
-[`plugin-versions.ts`](../../apps/site/src/plugin-versions.ts) reads the plugin's manifest at build time and exports the version and the Nx and Astro ranges. The landing page uses them directly, the docs footer shows the version, and the compatibility page shows the ranges through [`SupportedRange.astro`](../../apps/site/src/components/SupportedRange.astro). Nobody edits a version number on the site.
+[`plugin-versions.ts`](../../apps/site/src/plugin-versions.ts) reads the plugin's manifest at build time and exports the version and the Nx and Astro ranges. The landing page uses them directly, the docs footer shows the version, and the compatibility page shows the ranges through [`SupportedRange.astro`](../../apps/site/src/components/SupportedRange.astro). Prose does not follow the manifest: `reference/compatibility.mdx` names the tested Nx majors and `guides/migration.md` the oldest one.
 
 The Nx range is that of `@nx/devkit`, not of `nx`, which the package does not declare: [DEC-OPS-004](../decisions/maintenance/DEC-OPS-004-no-nx-peer-dependency.md).
 
@@ -33,7 +33,7 @@ The Nx range is that of `@nx/devkit`, not of `nx`, which the package does not de
 ## Why it is built this way
 
 - The product choices (own name, Starlight, themes, credits, hosting) are in the [decision brief](../decision-briefs/nx-astro-site.md).
-- `site:verify` reads the built output instead of the source, because it guards what visitors get.
+- `site:verify` mostly reads the built output, because it guards what visitors get. The contrast and QA server tests check source files.
 
 ## Operating and changing it
 

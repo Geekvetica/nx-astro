@@ -10,11 +10,11 @@ The GitHub workflows that check, release and publish, where each one stops, and 
 
 ## How it works
 
-| Workflow                                                   | Runs on                                                    | Ends with                                                                     |
-| ---------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [`ci.yml`](../../.github/workflows/ci.yml)                 | Pull requests to `main` and `feat/**`, pushes to `main`    | `CI Success`, the only check that the `main` ruleset requires                 |
-| [`release.yml`](../../.github/workflows/release.yml)       | A pushed `v*.*.*` tag, or a manual run for an existing tag | A version staged on npm and a GitHub release                                  |
-| [`site-image.yml`](../../.github/workflows/site-image.yml) | Changes to paths that affect the site build                | On `main`, the image on GHCR; elsewhere, a tested image that is not published |
+| Workflow                                                   | Runs on                                                              | Ends with                                                                     |
+| ---------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [`ci.yml`](../../.github/workflows/ci.yml)                 | Pull requests to `main` and `feat/**`, pushes to `main`, manual runs | `CI Success`, the only check that the `main` ruleset requires                 |
+| [`release.yml`](../../.github/workflows/release.yml)       | A pushed `v*.*.*` tag, or a manual run for an existing tag           | A version staged on npm and a GitHub release                                  |
+| [`site-image.yml`](../../.github/workflows/site-image.yml) | Changes to paths that affect the site build, manual runs             | On `main`, the image on GHCR; elsewhere, a tested image that is not published |
 
 Dependabot updates npm packages, actions and the site's base image ([`dependabot.yml`](../../.github/dependabot.yml)).
 
@@ -25,7 +25,7 @@ Dependabot updates npm packages, actions and the site's base image ([`dependabot
 - No registry credential is stored. npm uses trusted publishing, GHCR the run's own token.
 - `release.yml` can only stage a version. A maintainer makes it public on npmjs.com with 2FA. It also refuses a tag that is not a release commit on `main`.
 - The image that is pushed is the image that was tested.
-- `workspace-ci-config.spec.ts` and `workspace-release-config.spec.ts`, both in `nx-astro/src/`, check most of these rules. They run with the plugin's unit tests.
+- Two specs in `nx-astro/src/` check a part of these rules, with the plugin's unit tests. `workspace-ci-config.spec.ts` checks the current `needs` list, the tokens of `ci.yml` and `site-image.yml`, and that the tested image is pushed. `workspace-release-config.spec.ts` checks the release commit subject and the tag format. Nothing notices a new job left out of `needs`, or a change to the permissions, the staging or the check for `main` in `release.yml`.
 
 ## Why it is built this way
 
