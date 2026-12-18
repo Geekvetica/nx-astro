@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import {
   SNIPPET_PATH,
   inlineScriptHashes,
@@ -116,6 +121,44 @@ test('[271-S08] refuses a header with an nginx variable it cannot resolve', () =
   );
 });
 
+test('[271-S08] refuses an add_header line it would otherwise skip', () => {
+  for (const line of [
+    'add_header X-Test "a";',
+    'add_header X-Test "a"\n      always;',
+  ]) {
+    assert.throws(
+      () => securityHeaders(line, snippet(["'sha256-a'"])),
+      /is not one add_header <Name> "<value>" always; line/,
+      line,
+    );
+  }
+});
+
+const CHECK_SNIPPET = fileURLToPath(
+  new URL('../tools/check-csp-snippet.mjs', import.meta.url),
+);
+const checkSnippet = (text) => {
+  const dir = mkdtempSync(join(tmpdir(), 'csp-snippet-'));
+  try {
+    const path = join(dir, 'csp-script-hashes.conf');
+    writeFileSync(path, text);
+    return spawnSync(process.execPath, [CHECK_SNIPPET, path], {
+      encoding: 'utf-8',
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+test('[271-S04] the image check passes the hash line and fails anything else', () => {
+  assert.equal(checkSnippet(snippet(["'sha256-YQ=='"])).status, 0);
+  const extra = checkSnippet(
+    `${snippet(["'sha256-YQ=='"])}location /x { alias /; }\n`,
+  );
+  assert.equal(extra.status, 1);
+  assert.match(extra.stderr, /is not exactly one set \$csp_script_hashes line/);
+});
+
 /** The directives of the policy, each as a list of its sources. */
 const directives = (policy) =>
   Object.fromEntries(
@@ -148,6 +191,7 @@ test('[271-S03] nginx.conf sends the specified policies', () => {
   assert.deepEqual(csp['font-src'], ["'self'", 'data:']);
   assert.deepEqual(csp['connect-src'], ["'self'", STATS_HOST]);
   assert.deepEqual(csp['worker-src'], ["'self'"]);
+  assert.deepEqual(csp['manifest-src'], ["'self'"]);
   assert.deepEqual(csp['object-src'], ["'none'"]);
   assert.deepEqual(csp['base-uri'], ["'self'"]);
   assert.deepEqual(csp['form-action'], ["'self'"]);

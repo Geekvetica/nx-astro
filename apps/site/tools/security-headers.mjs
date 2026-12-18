@@ -16,7 +16,7 @@ export const NGINX_CONF = fileURLToPath(
 /** Set per path by nginx; the preview server keeps its own caching. */
 const SKIPPED = new Set(['cache-control']);
 const ADD_HEADER =
-  /^\s*add_header\s+([\w-]+)\s+(?:"([^"]*)"|(\S+))\s+always;/gm;
+  /^[ \t]*add_header[ \t]+([\w-]+)[ \t]+(?:"([^"]*)"|([^\s"]+))[ \t]+always;/gm;
 
 /**
  * Every `add_header` of an nginx config except Cache-Control, with
@@ -35,6 +35,12 @@ export function securityHeaders(nginxConf, snippetText) {
     );
   /** @type {Record<string, string>} */
   const headers = {};
+  const lines = nginxConf.match(/^[ \t]*add_header\b.*$/gm) ?? [];
+  const parsed = nginxConf.match(ADD_HEADER) ?? [];
+  if (parsed.length !== lines.length)
+    throw new Error(
+      `nginx.conf has an add_header that is not one add_header <Name> "<value>" always; line`,
+    );
   for (const [, name, quoted, bare] of nginxConf.matchAll(ADD_HEADER)) {
     if (SKIPPED.has(name.toLowerCase())) continue;
     const value = (quoted ?? bare).replaceAll(`$${HASHES_VARIABLE}`, hashes);
