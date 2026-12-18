@@ -20,7 +20,8 @@ export default [
     },
   },
   {
-    files: ['**/package.json'],
+    // The rule checks the generator and executor entries only in the files it lints
+    files: ['./package.json', './generators.json', './executors.json'],
     rules: {
       '@nx/nx-plugin-checks': 'error',
     },
