@@ -116,6 +116,11 @@ jobs:
           name: ${{ env.SITE_ARTIFACT }}
           path: dist/apps/site/
 
+      # nginx includes this file as server config, so it may hold nothing but
+      # the hash line.
+      - name: Check the script hash snippet before it goes into the image [271-S04]
+        run: node apps/site/tools/check-csp-snippet.mjs dist/apps/site/_nginx/csp-script-hashes.conf
+
       - name: Build the image
         run: >-
           docker build -f apps/site/container/Dockerfile -t nx-astro-site:test

@@ -50,7 +50,13 @@ test('[271-S01] writes the hashes as one sorted nginx set line', () => {
 
 test('[271-S02] the snippet allows exactly the inline scripts of every page', () => {
   assert.ok(exists(SNIPPET_PATH), `the build wrote no ${SNIPPET_PATH}`);
-  const allowed = parseSnippet(read(SNIPPET_PATH))?.split(' ') ?? [];
+  const text = read(SNIPPET_PATH);
+  const allowed = parseSnippet(text)?.split(' ') ?? [];
+  assert.equal(
+    text,
+    snippet(allowed),
+    `${SNIPPET_PATH} holds more than the hash line`,
+  );
   const used = new Set();
   for (const page of files.filter((path) => path.endsWith('.html'))) {
     for (const source of inlineScriptHashes(read(page))) {
@@ -80,8 +86,23 @@ test('[271-S08] resolves the nginx security headers with the built hashes', () =
 test('[271-S08] refuses a missing snippet instead of serving no hashes', () => {
   assert.throws(
     () => securityHeaders(NGINX_CONF, ''),
-    /sets no \$csp_script_hashes/,
+    /is not one set \$csp_script_hashes line/,
   );
+});
+
+test('[271-S08] refuses a snippet that holds anything but the hash line', () => {
+  const line = snippet(["'sha256-YQ=='"]);
+  for (const text of [
+    `${line}location /x { alias /; }\n`,
+    `include /etc/passwd;\n${line}`,
+    `set $csp_script_hashes "'sha256-YQ==' https://evil.example";\n`,
+    `set $csp_script_hashes "'unsafe-inline'";\n`,
+    `set $csp_script_hashes "";\n`,
+  ]) {
+    assert.equal(parseSnippet(text), undefined, text);
+    assert.throws(() => securityHeaders(NGINX_CONF, text), /is not one set/);
+  }
+  assert.equal(parseSnippet(line), "'sha256-YQ=='");
 });
 
 test('[271-S08] refuses a header with an nginx variable it cannot resolve', () => {

@@ -40,12 +40,21 @@ export function snippet(hashes) {
   return `set $${HASHES_VARIABLE} "${sources}";\n`;
 }
 
-/** The hash list that a snippet sets, or undefined if it sets none. */
+const HASH_SOURCE = "'sha256-[A-Za-z0-9+/]+={0,2}'";
+/**
+ * nginx includes the snippet as server config, so it must be exactly the one
+ * line that `snippet` writes, with nothing but hash sources in it.
+ */
+const SNIPPET = new RegExp(
+  `^set \\$${HASHES_VARIABLE} "(${HASH_SOURCE}(?: ${HASH_SOURCE})*)";\\n?$`,
+);
+
+/**
+ * The hash list that a snippet sets, or undefined unless the snippet is
+ * exactly one `set` line of hash sources.
+ */
 export function parseSnippet(text) {
-  const match = new RegExp(`^set \\$${HASHES_VARIABLE} "([^"]*)";$`, 'm').exec(
-    text,
-  );
-  return match?.[1];
+  return SNIPPET.exec(text)?.[1];
 }
 
 async function htmlFiles(dir) {

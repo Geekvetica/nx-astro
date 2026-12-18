@@ -1,7 +1,7 @@
 ---
 covers: ['.github/**', '.codecov.yml', 'nx-astro/src/workspace-ci-config.spec.ts', 'nx-astro/src/workspace-release-config.spec.ts']
-verified: 1e9a98e 2026-12-16
-status: as-found
+verified: 36219f2 2026-12-18
+status: current
 ---
 
 # Operations
@@ -25,7 +25,7 @@ Dependabot updates npm packages, actions and the site's base image ([`dependabot
 - No registry credential is stored. npm uses trusted publishing, GHCR the run's own token.
 - `release.yml` can only stage a version. A maintainer makes it public on npmjs.com with 2FA. It also refuses a tag that is not a release commit on `main`.
 - The image that is pushed is the image that was tested.
-- Two specs in `nx-astro/src/` check a part of these rules, with the plugin's unit tests. `workspace-ci-config.spec.ts` checks the current `needs` list, the tokens of `ci.yml` and `site-image.yml`, and that the tested image is pushed. `workspace-release-config.spec.ts` checks the release commit subject and the tag format. Nothing notices a new job left out of `needs`, or a change to the permissions, the staging or the check for `main` in `release.yml`.
+- Two specs in `nx-astro/src/` check a part of these rules, with the plugin's unit tests. `workspace-ci-config.spec.ts` checks the current `needs` list, the tokens of `ci.yml` and `site-image.yml`, that the site's script hash snippet is checked before the image is built, that the tested image is pushed, and the agent workflow's `cleanup.generated` list. `workspace-release-config.spec.ts` checks the release commit subject and the tag format. Nothing notices a new job left out of `needs`, or a change to the permissions, the staging or the check for `main` in `release.yml`.
 
 ## Why it is built this way
 

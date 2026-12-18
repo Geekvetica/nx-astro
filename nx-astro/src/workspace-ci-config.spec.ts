@@ -203,6 +203,16 @@ describe('site image workflow', () => {
     expect(publish).toContain('    environment: ghcr-site\n');
   });
 
+  it('[271-S04] checks the script hash snippet before it goes into the image', () => {
+    const check = image.indexOf(
+      'run: node apps/site/tools/check-csp-snippet.mjs dist/apps/site/_nginx/csp-script-hashes.conf\n',
+    );
+    expect(check).toBeGreaterThan(
+      image.indexOf('name: ${{ env.SITE_ARTIFACT }}'),
+    );
+    expect(check).toBeLessThan(image.indexOf('- name: Build the image'));
+  });
+
   it('[269-S04] lets only the publish job write packages, with a read-only default token', () => {
     const jobNames = [...jobs.matchAll(/^ {2}([\w-]+):$/gm)].map(
       ([, name]) => name,

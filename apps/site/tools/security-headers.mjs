@@ -30,7 +30,9 @@ const ADD_HEADER =
 export function securityHeaders(nginxConf, snippetText) {
   const hashes = parseSnippet(snippetText);
   if (hashes === undefined)
-    throw new Error(`The hash snippet sets no $${HASHES_VARIABLE}`);
+    throw new Error(
+      `The hash snippet is not one set $${HASHES_VARIABLE} line of script hashes`,
+    );
   /** @type {Record<string, string>} */
   const headers = {};
   for (const [, name, quoted, bare] of nginxConf.matchAll(ADD_HEADER)) {
