@@ -35,9 +35,10 @@ export function securityHeaders(nginxConf, snippetText) {
     );
   /** @type {Record<string, string>} */
   const headers = {};
-  const lines = nginxConf.match(/^[ \t]*add_header\b.*$/gm) ?? [];
+  const uncommented = nginxConf.replace(/#.*$/gm, '');
+  const directives = uncommented.match(/\badd_header\b/g) ?? [];
   const parsed = nginxConf.match(ADD_HEADER) ?? [];
-  if (parsed.length !== lines.length)
+  if (parsed.length !== directives.length)
     throw new Error(
       `nginx.conf has an add_header that is not one add_header <Name> "<value>" always; line`,
     );

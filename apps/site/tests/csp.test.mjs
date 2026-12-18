@@ -125,6 +125,8 @@ test('[271-S08] refuses an add_header line it would otherwise skip', () => {
   for (const line of [
     'add_header X-Test "a";',
     'add_header X-Test "a"\n      always;',
+    'location / { add_header X-Test "a" always; }',
+    'add_header X-A "a" always; add_header X-B "b" always;',
   ]) {
     assert.throws(
       () => securityHeaders(line, snippet(["'sha256-a'"])),
