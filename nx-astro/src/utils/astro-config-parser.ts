@@ -121,9 +121,11 @@ export function parseAstroConfig(configContent: string): Partial<AstroConfig> {
       .join('\n');
 
     // Extract the config object (everything between { and })
-    // Handle both direct export and defineConfig wrapper
+    // Handle both direct export and defineConfig wrapper, in ESM or CommonJS
     // Find the last opening brace before the closing
-    const exportMatch = /export\s+default\s/.exec(content);
+    const exportMatch = /export\s+default\s|module\.exports\s*=\s*/.exec(
+      content,
+    );
     if (!exportMatch) {
       return config;
     }
@@ -155,7 +157,7 @@ export function parseAstroConfig(configContent: string): Partial<AstroConfig> {
       'static' | 'server' | 'hybrid' | undefined;
     config.srcDir = extractStringValue(configBody, 'srcDir');
     config.publicDir = extractStringValue(configBody, 'publicDir');
-    config.outDir = extractStringValue(configBody, 'outDir');
+    config.outDir = extractTopLevelString(configBody, 'outDir');
     config.cacheDir = extractStringValue(configBody, 'cacheDir');
     config.site = extractStringValue(configBody, 'site');
     config.base = extractStringValue(configBody, 'base');
@@ -517,6 +519,17 @@ function extractTopLevelLiteral(
   if (keyword === 'false') return false;
   if (keyword === 'null') return null;
   return single ?? double ?? backtick;
+}
+
+/**
+ * Extracts a string literal of a top-level key, never one nested under another key
+ */
+function extractTopLevelString(
+  content: string,
+  key: string,
+): string | undefined {
+  const value = extractTopLevelLiteral(content, key);
+  return typeof value === 'string' ? value : undefined;
 }
 
 /**

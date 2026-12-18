@@ -16,6 +16,22 @@ describe('astro-config-parser', () => {
       expect(config.outDir).toBe('./dist');
     });
 
+    it('[266] reads outDir from a CommonJS config', () => {
+      const config = parseAstroConfig(
+        "module.exports = { outDir: './build' };\n",
+      );
+
+      expect(config.outDir).toBe('./build');
+    });
+
+    it('[266] ignores an outDir nested under another key', () => {
+      const config = parseAstroConfig(
+        "export default { vite: { build: { outDir: 'vite-out' } } };\n",
+      );
+
+      expect(config.outDir).toBeUndefined();
+    });
+
     it('should parse config with defineConfig wrapper', () => {
       const configContent = `
         import { defineConfig } from 'astro/config';

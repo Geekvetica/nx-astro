@@ -22,6 +22,8 @@ const ASTRO_CONFIG_FILES = [
   'astro.config.js',
   'astro.config.ts',
   'astro.config.mts',
+  'astro.config.cjs',
+  'astro.config.cts',
 ];
 
 /**

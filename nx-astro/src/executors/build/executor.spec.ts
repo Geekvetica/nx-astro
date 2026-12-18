@@ -697,6 +697,35 @@ describe('Build Executor', () => {
       );
     });
 
+    it.each(['astro.config.cjs', 'astro.config.cts'])(
+      '[266] reads outDir from %s',
+      async (configFile) => {
+        virtualFiles[`/workspace/apps/my-app/${configFile}`] =
+          "module.exports = { outDir: '../../dist/apps/my-app' };\n";
+
+        await buildExecutor({ generatePackageJson: true }, context);
+
+        expect(mockWriteFileSync).toHaveBeenCalledWith(
+          '/workspace/dist/apps/my-app/package.json',
+          expect.any(String),
+          expect.any(Object),
+        );
+      },
+    );
+
+    it('[266] ignores an outDir nested under another key', async () => {
+      virtualFiles['/workspace/apps/my-app/astro.config.mjs'] =
+        "export default { vite: { build: { outDir: 'vite-out' } } };\n";
+
+      await buildExecutor({ generatePackageJson: true }, context);
+
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/workspace/apps/my-app/dist/package.json',
+        expect.any(String),
+        expect.any(Object),
+      );
+    });
+
     it('should use Astro default dist path under project root when outputPath is not provided', async () => {
       const options: BuildExecutorSchema = {
         generatePackageJson: true,
