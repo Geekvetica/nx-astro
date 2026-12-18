@@ -19,7 +19,7 @@ export const SNIPPET_PATH = '_nginx/csp-script-hashes.conf';
 /** The nginx variable that the snippet sets and nginx.conf uses. */
 export const HASHES_VARIABLE = 'csp_script_hashes';
 
-const INLINE_SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+const INLINE_SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi;
 const HAS_SRC = /(?:^|\s)src\s*=/i;
 
 const hash = (body) =>

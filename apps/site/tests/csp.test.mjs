@@ -30,6 +30,17 @@ test('[271-S01] hashes the body of every inline script once', () => {
   );
 });
 
+test('[271-S01] ends a script at an end tag with whitespace or attributes', () => {
+  const html = [
+    '<script>let a = 1;</script\t\n bar>',
+    '<script>let b = 2;</script/>',
+  ].join('\n');
+  assert.deepEqual(
+    inlineScriptHashes(html),
+    [sha256('let a = 1;'), sha256('let b = 2;')].sort(),
+  );
+});
+
 test('[271-S01] writes the hashes as one sorted nginx set line', () => {
   assert.equal(
     snippet(["'sha256-b'", "'sha256-a'", "'sha256-b'"]),
