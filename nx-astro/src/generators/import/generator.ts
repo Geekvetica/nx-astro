@@ -20,6 +20,7 @@ import { modifyAstroConfig } from './utils/modify-astro-config';
 import { createHybridTsconfig } from './utils/create-hybrid-tsconfig';
 import { updateRootTsconfig } from '../application/utils/update-root-tsconfig';
 import { createMinimalPackageJson } from './utils/create-minimal-package-json';
+import { syncAstrojsDependenciesInTree } from '../../utils/sync-astrojs-deps';
 import { join } from 'path';
 
 /**
@@ -185,6 +186,10 @@ export async function importGenerator(
     dependencies,
     devDependencies,
   );
+
+  // Step 6.6: Take the workspace's Astro versions, which win over older ones
+  // from the source, so the first build leaves package.json unchanged
+  syncAstrojsDependenciesInTree(tree, normalizedOptions.projectRoot);
 
   // Step 7: Update TypeScript paths
   if (normalizedOptions.importPath) {

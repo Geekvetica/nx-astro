@@ -3,19 +3,26 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { vol } from 'memfs';
 import { importGenerator } from './generator';
 import { ImportGeneratorSchema } from './schema';
+import { withWorkspaceAstrojsDependencies } from '../../utils/sync-astrojs-deps';
 
 // Mock the fs module for source filesystem operations
 jest.mock('fs', () => require('memfs').fs);
 jest.mock('fs/promises', () => require('memfs').fs.promises);
 
-// Mock formatFiles and addDependenciesToPackageJson since we don't need to test Nx's formatting and package installation
-jest.mock('@nx/devkit', () => ({
-  ...jest.requireActual('@nx/devkit'),
-  formatFiles: jest.fn().mockResolvedValue(undefined),
-  addDependenciesToPackageJson: jest
-    .fn()
-    .mockReturnValue(() => Promise.resolve()),
-}));
+// Mock formatFiles, and the install task of addDependenciesToPackageJson, since we
+// don't need to test Nx's formatting and package installation. The root
+// package.json is still updated in the tree, which the import reads back.
+jest.mock('@nx/devkit', () => {
+  const actual = jest.requireActual('@nx/devkit');
+  return {
+    ...actual,
+    formatFiles: jest.fn().mockResolvedValue(undefined),
+    addDependenciesToPackageJson: jest.fn((...args: unknown[]) => {
+      actual.addDependenciesToPackageJson(...args);
+      return () => Promise.resolve();
+    }),
+  };
+});
 
 describe('importGenerator', () => {
   let tree: Tree;
@@ -119,6 +126,27 @@ describe('importGenerator', () => {
 
       // Verify devDependencies is not included (all deps are in dependencies)
       expect(packageJson.devDependencies).toBeUndefined();
+    });
+
+    it("[266] keeps the workspace's newer Astro versions in the project package.json so the first build leaves it unchanged", async () => {
+      tree.write(
+        'package.json',
+        JSON.stringify({
+          name: 'workspace',
+          dependencies: { astro: '^7.4.0' },
+        }),
+      );
+
+      await importGenerator(tree, { source: sourcePath, name: 'imported-app' });
+
+      const packageJson = readJson(tree, 'apps/imported-app/package.json');
+      const rootPackageJson = readJson(tree, 'package.json');
+      expect(packageJson.dependencies.astro).toBe(
+        rootPackageJson.dependencies.astro,
+      );
+      expect(
+        withWorkspaceAstrojsDependencies(packageJson, rootPackageJson),
+      ).toBeUndefined();
     });
 
     it('should create project.json with correct configuration', async () => {

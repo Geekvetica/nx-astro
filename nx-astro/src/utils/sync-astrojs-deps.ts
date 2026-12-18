@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from 'fs';
-import { logger } from '@nx/devkit';
+import { Tree, logger, readJson, writeJson } from '@nx/devkit';
 import { join } from 'path';
 
 /**
@@ -172,6 +172,35 @@ export function withWorkspaceAstrojsDependencies<
       ...rootAstrojsDeps,
     },
   };
+}
+
+/**
+ * Applies the same sync as {@link syncAstrojsDependencies} to the Nx tree,
+ * so a generated project's package.json is already in sync before its first
+ * build. That build then leaves the file, an input of the cached build
+ * target, unchanged, and the second build hits the cache.
+ *
+ * Does nothing when the project or the workspace has no package.json.
+ *
+ * @param tree - Nx virtual file system tree
+ * @param projectRoot - Project root relative to the workspace root
+ */
+export function syncAstrojsDependenciesInTree(
+  tree: Tree,
+  projectRoot: string,
+): void {
+  const projectPackageJsonPath = join(projectRoot, 'package.json');
+  if (!tree.exists(projectPackageJsonPath) || !tree.exists('package.json')) {
+    return;
+  }
+
+  const syncedPackageJson = withWorkspaceAstrojsDependencies(
+    readJson(tree, projectPackageJsonPath),
+    readJson(tree, 'package.json'),
+  );
+  if (syncedPackageJson !== undefined) {
+    writeJson(tree, projectPackageJsonPath, syncedPackageJson);
+  }
 }
 
 /**
