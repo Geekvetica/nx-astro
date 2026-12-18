@@ -109,4 +109,27 @@ describe('lint of the plugin registries', () => {
     expect(output).toContain('@nx/nx-plugin-checks');
     expect(status).toBe(1);
   });
+
+  it('should rerun when the ESLint config or packages it runs change', () => {
+    const project = JSON.parse(
+      readFileSync(join(__dirname, '..', 'project.json'), 'utf-8'),
+    );
+    const inputs: unknown[] = project.targets.test.inputs;
+    const externalDependencies = inputs.flatMap((input) =>
+      typeof input === 'object' &&
+      input !== null &&
+      'externalDependencies' in input
+        ? (input as { externalDependencies: string[] }).externalDependencies
+        : [],
+    );
+
+    expect(inputs).toContain('{workspaceRoot}/eslint.config.mjs');
+    expect(externalDependencies).toEqual(
+      expect.arrayContaining([
+        'eslint',
+        '@nx/eslint-plugin',
+        'jsonc-eslint-parser',
+      ]),
+    );
+  });
 });

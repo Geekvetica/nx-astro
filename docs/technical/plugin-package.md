@@ -1,6 +1,6 @@
 ---
 covers: ['nx-astro/package.json', 'nx-astro/project.json', 'nx-astro/eslint.config.mjs', 'nx-astro/generators.json', 'nx-astro/executors.json', 'nx-astro/tsconfig*.json', 'nx-astro/jest.config.ts', 'nx-astro/src/package-manifest.spec.ts', 'nx-astro/src/plugin-registry-lint.spec.ts']
-verified: 36219f2 2026-12-18
+verified: dbd1347 2026-12-18
 status: current
 ---
 
@@ -22,7 +22,7 @@ What users install as `@geekvetica/nx-astro`: its manifest, what the build puts 
 - The keywords `withastro` and `tooling` list the package in the Astro integrations library; `astro-integration` must not be added ([DEC-OPS-003](../decisions/maintenance/DEC-OPS-003-astro-catalog-keywords.md)).
 - A file that users need must match `assets`, and also `files` in the manifest when it is outside `src/`. Otherwise it works in this repository, where the plugin runs from source, and is missing from the package.
 - The ESLint rule `@nx/dependency-checks` fails the lint on an undeclared dependency, except `nx` and `astro`.
-- The ESLint rule `@nx/nx-plugin-checks` lints `package.json`, `generators.json` and `executors.json`. It fails the lint when a generator or executor entry has no schema or implementation, or a path that does not resolve to a file. The rule checks entries only in the files it lints, so a registry file left out of its `files` goes unchecked. [`plugin-registry-lint.spec.ts`](../../nx-astro/src/plugin-registry-lint.spec.ts) breaks entries and asserts that the lint fails.
+- The ESLint rule `@nx/nx-plugin-checks` lints `package.json`, `generators.json` and `executors.json`. It fails the lint when a generator or executor entry has no schema or implementation, or a path that does not resolve to a file. The rule checks entries only in the files it lints, so a registry file left out of its `files` goes unchecked. [`plugin-registry-lint.spec.ts`](../../nx-astro/src/plugin-registry-lint.spec.ts) breaks entries and asserts that the lint fails. The `test` target hashes the root `eslint.config.mjs` and the ESLint packages the spec runs, so a change to them reruns it instead of replaying a cached pass.
 
 ## Operating and changing it
 
