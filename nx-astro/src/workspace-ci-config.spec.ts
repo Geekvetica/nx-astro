@@ -411,6 +411,7 @@ describe('nx-astro test target', () => {
         '{workspaceRoot}/.github/workflows/site-image.yml',
         '{workspaceRoot}/apps/site/container/Dockerfile',
         '{workspaceRoot}/nx-astro-e2e/project.json',
+        '{workspaceRoot}/eslint.config.mjs',
       ]),
     );
   });
