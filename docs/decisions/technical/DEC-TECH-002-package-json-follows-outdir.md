@@ -5,7 +5,7 @@ area: build-executor
 covers: ['nx-astro/src/executors/build/**']
 ---
 
-# DEC-TECH-001
+# DEC-TECH-002
 
 **`generatePackageJson` writes to `outDir` from the Astro config when `outputPath` is not set**
 

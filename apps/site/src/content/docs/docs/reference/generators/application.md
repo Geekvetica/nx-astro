@@ -50,4 +50,4 @@ Register an Astro project that is already in `apps/handbook`:
 nx g @geekvetica/nx-astro:application handbook --importExisting
 ```
 
-With `--importExisting` the project needs its own `tsconfig.json`: the generator references the directory from the root `tsconfig.json`, and Astro builds in the workspace fail when that file is missing. Use the [import generator](/docs/reference/generators/import/) for a project outside the workspace.
+With `--importExisting` the generator adds the directory to the `references` of the root `tsconfig.json` only when the project has its own `tsconfig.json`. If you add that file later, add the reference yourself. Use the [import generator](/docs/reference/generators/import/) for a project outside the workspace.

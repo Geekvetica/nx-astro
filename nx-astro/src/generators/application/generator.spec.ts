@@ -352,6 +352,49 @@ describe('application generator', () => {
       const projectConfig = readProjectConfiguration(tree, 'tagged-import');
       expect(projectConfig.tags).toEqual(['imported', 'legacy']);
     });
+
+    it('should not reference a project without a tsconfig.json from the root tsconfig.json', async () => {
+      tree.write(
+        'tsconfig.json',
+        JSON.stringify({ files: [], references: [{ path: './apps/other' }] }),
+      );
+
+      await applicationGenerator(tree, {
+        name: 'existing-app',
+        directory: 'existing-project',
+        importExisting: true,
+      });
+
+      expect(readJson(tree, 'tsconfig.json').references).toEqual([
+        { path: './apps/other' },
+      ]);
+    });
+
+    it('should not create a root tsconfig.json for a project without a tsconfig.json', async () => {
+      tree.delete('tsconfig.json');
+
+      await applicationGenerator(tree, {
+        name: 'existing-app',
+        directory: 'existing-project',
+        importExisting: true,
+      });
+
+      expect(tree.exists('tsconfig.json')).toBe(false);
+    });
+
+    it('should reference an imported project that has a tsconfig.json', async () => {
+      tree.write('existing-project/tsconfig.json', '{}');
+
+      await applicationGenerator(tree, {
+        name: 'existing-app',
+        directory: 'existing-project',
+        importExisting: true,
+      });
+
+      expect(readJson(tree, 'tsconfig.json').references).toContainEqual({
+        path: './existing-project',
+      });
+    });
   });
 
   describe('edge cases', () => {

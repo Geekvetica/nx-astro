@@ -10,7 +10,7 @@ Astro finds integrations through the `package.json` next to the project, but in 
 
 ## How it works
 
-1. The [build executor](build-executor.md) calls `syncAstrojsDependencies` before every build, with the project root relative to the workspace. The [application and import generators](project-generators.md) call `syncAstrojsDependenciesInTree` on the Nx tree, so a new project starts in sync.
+1. The [build executor](build-executor.md) calls `syncAstrojsDependencies` before every build, with the project root relative to the workspace. The [application](application-generator.md) and [import](import-generator.md) generators call `syncAstrojsDependenciesInTree` on the Nx tree, so a new project starts in sync.
 2. Both use `withWorkspaceAstrojsDependencies`, which takes `astro` and every `@astrojs/*` package from the root's `dependencies` and `devDependencies`.
 3. When the project's set (from both of its fields) has the same names and versions, it returns nothing and nothing is written.
 4. Otherwise it removes those packages from the project's `dependencies` and adds the root's set there. The executor writes the file with two-space indentation and no final newline; the generators write it through the tree.
