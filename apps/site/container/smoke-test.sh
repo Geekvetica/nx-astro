@@ -69,6 +69,20 @@ expect_header / '^referrer-policy: strict-origin-when-cross-origin$'
 expect_header / '^cache-control: no-cache$'
 expect_header /does-not-exist/ '^x-content-type-options: nosniff$'
 
+# [271-S04] The policy carries the build's inline script hashes and never
+# allows inline scripts wholesale; the hash snippet itself is not served.
+for path in / /docs/guides/getting-started/ /does-not-exist/; do
+  expect_header "$path" "^content-security-policy: default-src 'self'; script-src 'self' 'sha256-[^;]+ 'wasm-unsafe-eval';"
+  expect_header "$path" "^content-security-policy: .*connect-src 'self' https://stats\.geekvetica\.cloud;"
+  expect_header "$path" "^content-security-policy: .*frame-ancestors 'self'$"
+  expect_header "$path" '^permissions-policy: .*camera=\(\).*microphone=\(\)'
+done
+csp=$(curl -s -o /dev/null -D - "$base_url/" | tr -d '\r' | grep -i '^content-security-policy:' || true)
+if grep -qiE "script-src[^;]*'unsafe-inline'" <<<"$csp"; then
+  fail "script-src allows 'unsafe-inline'"
+fi
+expect_status /_nginx/csp-script-hashes.conf 404
+
 landing_page=$(curl -s "$base_url/" || true)
 asset=$(grep -oE '/_astro/[^"]+\.css' <<<"$landing_page" | head -n 1 || true)
 if [[ -n "$asset" ]]; then

@@ -3,6 +3,7 @@ import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import { trackerHeadEntry } from './src/analytics.mjs';
 import { codeThemes } from './src/code-themes.mjs';
+import { cspHashes } from './src/csp-hashes.mjs';
 import { REPOSITORY, REPOSITORY_LABEL } from './src/links.mjs';
 import { rehypeScrollableTables } from './src/rehype-scrollable-tables.mjs';
 
@@ -96,5 +97,7 @@ export default defineConfig({
         'docs/help',
       ],
     }),
+    // After Starlight, so its pages are final when the hashes are taken.
+    cspHashes(),
   ],
 });
