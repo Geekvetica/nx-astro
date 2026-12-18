@@ -1,7 +1,7 @@
 ---
 covers: ['package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', '.npmrc', 'nx.json', 'project.json', 'tsconfig.base.json', 'tsconfig.json', 'eslint.config.mjs', 'jest.config.ts', 'jest.preset.js', '.prettierrc', '.prettierignore', '.husky/**', '.verdaccio/**']
-verified: 1e9a98e 2026-12-16
-status: as-found
+verified: dbd1347 2026-12-18
+status: current
 ---
 
 # Setup
@@ -26,7 +26,7 @@ Checks: `pnpm exec nx format:check --all`, then `lint`, `test` and `build` throu
 
 ## Operating and changing it
 
-- `nx-astro:test` reads files outside its project, such as workflows and `nx.json`. A spec that reads a new one needs it in the target's `inputs` in `nx-astro/project.json`. Otherwise Nx returns the cached result of the old file. `site-image.yml`, the site's Dockerfile and `nx-astro-e2e/project.json` are missing there today, so run `pnpm exec nx test nx-astro --skip-nx-cache` after changing them.
+- `nx-astro:test` reads files outside its project, such as workflows and `nx.json`. A spec that reads a new one needs it in the target's `inputs` in `nx-astro/project.json`. Otherwise Nx returns the cached result of the old file. `workspace-ci-config.spec.ts` checks that the files read today are listed; add a new one to both.
 - Nx packages require each other's exact version: update them together.
 - Prettier and ESLint skip `apps/site/public/umami`, because that script must stay byte for byte.
 - `nx reset` clears the cache and the project graph when a target or an import is not picked up.
