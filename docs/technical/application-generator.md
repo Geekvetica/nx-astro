@@ -1,7 +1,7 @@
 ---
 covers: ['nx-astro/src/generators/application/**']
 verified: dbd1347 2026-12-18
-status: as-found
+status: current
 ---
 
 # Application generator
@@ -15,17 +15,17 @@ status: as-found
 3. Create mode renders [`files/`](../../nx-astro/src/generators/application/files) into the project root. The project's `tsconfig.base.json` extends the root config that [`getRootTsconfigToExtend`](../../nx-astro/src/generators/application/utils/update-root-tsconfig.ts) picks, and its `tsconfig.json` gets the workspace aliases from [`workspace-aliases.ts`](../../nx-astro/src/generators/application/utils/workspace-aliases.ts), rebased to the project directory, plus `@/*`.
 4. Import mode only checks that an `astro.config.{mjs,js,ts}` exists ([`validate-project.ts`](../../nx-astro/src/generators/application/utils/validate-project.ts)). It writes no file in the project.
 5. Both modes add `project.json` through the import generator's `createProjectConfig`, so created and imported projects get the same targets.
-6. Both modes then call `updateRootTsconfig`: it creates the root `tsconfig.base.json` when the project config should extend it, creates a solution-style root `tsconfig.json` when there is none, and adds `./<project root>` to its `references`. Import mode adds that reference even when the project has no `tsconfig.json`.
+6. When the project has a `tsconfig.json` (always in create mode), the generator calls `updateRootTsconfig`: it creates the root `tsconfig.base.json` when the project config should extend it, creates a solution-style root `tsconfig.json` when there is none, and adds `./<project root>` to its `references`. An imported project without a `tsconfig.json` gets no reference, and no root tsconfig file is created for it.
 7. `formatFiles` runs unless `--skipFormat`.
 
 ## Invariants and contracts
 
 - A root `tsconfig.base.json` is never created next to a root `tsconfig.json` that holds the workspace options and does not extend `./tsconfig.base.json`: Nx reads aliases from `tsconfig.base.json` when it exists, so a new empty one would hide them.
 - A project `tsconfig.json` with its own `paths` replaces the workspace `paths`, so the aliases are copied when the app is created. Aliases added to the workspace later are not.
-- Every entry in the root `references` must point to a directory with a `tsconfig.json`; TypeScript fails on a reference it cannot read.
+- Every entry in the root `references` must point to a directory with a `tsconfig.json`; TypeScript fails on a reference it cannot read, which breaks the builds of the other apps in the workspace ([#265](https://github.com/Geekvetica/nx-astro/issues/265)).
 
 ## Operating and changing it
 
 - Tests live next to each file; [`generator.spec.ts`](../../nx-astro/src/generators/application/generator.spec.ts) covers both modes on an empty Nx tree.
 - The schema offers only the `minimal` template. Other values can still arrive programmatically and are rejected.
-- Importing a project without a `tsconfig.json` leaves a root reference to a missing file, which breaks TypeScript builds of the other apps in the workspace ([#265](https://github.com/Geekvetica/nx-astro/issues/265)).
+- A user who adds a `tsconfig.json` to such a project later adds its reference to the root `tsconfig.json` too; the generator does not run again.
