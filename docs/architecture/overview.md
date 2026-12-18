@@ -1,6 +1,6 @@
 ---
 covers: ['nx-astro/**', 'nx-astro-e2e/**', 'apps/**', 'tools/**']
-verified: ee73fea 2026-12-18
+verified: 4f9db10 2026-12-19
 status: current
 ---
 

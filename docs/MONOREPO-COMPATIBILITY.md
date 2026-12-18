@@ -90,7 +90,8 @@ The import generator:
 }
 ```
 
-4. Logs the number of dependencies added
+4. Adds all of the source's dependencies to the workspace root `package.json`, then replaces the project's `astro` and `@astrojs/*` entries with the workspace root's whole Astro set, so the project also lists every other `@astrojs/*` package of the workspace, and a root version that is newer than the source's stays. The first build then leaves the file unchanged.
+5. Logs the number of dependencies added
 
 **Location**: `nx-astro/src/generators/import/utils/create-minimal-package-json.ts`
 
