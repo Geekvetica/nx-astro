@@ -76,8 +76,15 @@
         "{workspaceRoot}/.github/dependabot.yml",
         "{workspaceRoot}/.github/workflows/ci.yml",
         "{workspaceRoot}/.github/workflows/release.yml",
+        "{workspaceRoot}/eslint.config.mjs",
         {
-          "externalDependencies": ["jest", "ts-jest"]
+          "externalDependencies": [
+            "jest",
+            "ts-jest",
+            "eslint",
+            "@nx/eslint-plugin",
+            "jsonc-eslint-parser"
+          ]
         }
       ],
       "configurations": {
