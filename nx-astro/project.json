@@ -76,6 +76,9 @@
         "{workspaceRoot}/.github/dependabot.yml",
         "{workspaceRoot}/.github/workflows/ci.yml",
         "{workspaceRoot}/.github/workflows/release.yml",
+        "{workspaceRoot}/.github/workflows/site-image.yml",
+        "{workspaceRoot}/apps/site/container/Dockerfile",
+        "{workspaceRoot}/nx-astro-e2e/project.json",
         {
           "externalDependencies": ["jest", "ts-jest"]
         }

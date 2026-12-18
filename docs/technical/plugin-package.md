@@ -1,6 +1,6 @@
 ---
 covers: ['nx-astro/package.json', 'nx-astro/project.json', 'nx-astro/eslint.config.mjs', 'nx-astro/generators.json', 'nx-astro/executors.json', 'nx-astro/tsconfig*.json', 'nx-astro/jest.config.ts', 'nx-astro/src/package-manifest.spec.ts']
-verified: 1e9a98e 2026-12-16
+verified: dbd1347 2026-12-18
 status: as-found
 ---
 
