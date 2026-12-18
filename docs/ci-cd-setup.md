@@ -371,7 +371,7 @@ The `Push the tested image` step summary shows the image ID and the pushed diges
 
 ### Image
 
-`apps/site/container/` holds the image: an `nginxinc/nginx-unprivileged` base (non-root, port 8080), `nginx.conf` and `Dockerfile.dockerignore`, which limits the build context to the config and `dist/apps/site`. nginx serves the site's `404.html` (also for the base image's own `50x.html`), keeps redirects relative because TLS ends at the ingress, caches `/_astro/` (hashed names) as immutable and everything else as `no-cache`, and sets the nosniff, frame and referrer headers.
+`apps/site/container/` holds the image: an `nginxinc/nginx-unprivileged` base (non-root, port 8080), `nginx.conf` and `Dockerfile.dockerignore`, which limits the build context to the config and `dist/apps/site`. nginx serves the site's `404.html` (also for the base image's own `50x.html`), keeps redirects relative because TLS ends at the ingress, caches `/_astro/` (hashed names) as immutable and everything else as `no-cache`, and sets the nosniff, frame, referrer, Content-Security-Policy and Permissions-Policy headers. The CSP's script hashes come from `dist/apps/site/_nginx/csp-script-hashes.conf`, which the site build writes ([Site](technical/site.md#security-headers)).
 
 To test the image locally:
 

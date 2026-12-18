@@ -29,6 +29,17 @@ The Nx range is that of `@nx/devkit`, not of `nx`, which the package does not de
 - Pages load no script, style or font from another origin. Only the analytics counts leave the site (`tests/output.test.mjs`).
 - Every internal link and anchor resolves.
 - Text contrast is checked from `tokens.css` itself, so a token change can fail `tests/contrast.test.mjs`.
+- Every inline script of every built page has its hash in `dist/apps/site/_nginx/csp-script-hashes.conf`, and that file lists no other hashes (`tests/csp.test.mjs`).
+- Each security header in `nginx.conf` stays on one `add_header <Name> "<value>" always;` line, because `tools/security-headers.mjs` reads it from there.
+
+### Security headers
+
+The image's [`nginx.conf`](../../apps/site/container/nginx.conf) sends nosniff, `X-Frame-Options`, `Referrer-Policy`, a `Content-Security-Policy` and a `Permissions-Policy` on every response.
+
+- **Script hashes:** Starlight and the landing page render inline scripts whose bodies change with every Astro or Starlight release. After each build, the integration in [`src/csp-hashes.mjs`](../../apps/site/src/csp-hashes.mjs) hashes the inline scripts of every built page and writes `_nginx/csp-script-hashes.conf`, which sets `$csp_script_hashes`. `nginx.conf` includes that file into `script-src`. nginx does not start without it and answers 404 for `/_nginx/`. Why: [DEC-OPS-007](../decisions/maintenance/DEC-OPS-007-csp-script-hashes.md).
+- **Policy:** `script-src` has `'self'`, the hashes and `'wasm-unsafe-eval'` (Pagefind's WebAssembly), and never `'unsafe-inline'`. `style-src` keeps `'unsafe-inline'`, because Expressive Code and Starlight write `style` attributes. `img-src` and `font-src` allow `data:` (inlined images and the smallest Fontsource subsets). `connect-src` names the stats host ([Site analytics](../maintenance/site-analytics.md#content-security-policy)). `frame-ancestors 'self'` matches `X-Frame-Options`.
+- **Permissions-Policy:** turns off camera, microphone, geolocation, payment, USB, sensors, fullscreen and similar features. It leaves `clipboard-write` at its default, because the copy buttons need it. List only features that Chromium knows, or the browser logs errors that fail the browser tests.
+- **Browser tests:** [`tools/serve.mjs`](../../apps/site/tools/serve.mjs), behind `site:browser-test` and `site:qa-start`, sends the same headers through [`tools/security-headers.mjs`](../../apps/site/tools/security-headers.mjs), which reads `nginx.conf` and the snippet. It refuses to start when the snippet is missing or a header uses another nginx variable. `e2e/csp.spec.ts` fails on any CSP violation on the landing page, a docs page, search and the 404 page. The container smoke test checks the headers on the image itself.
 
 ## Why it is built this way
 
@@ -39,4 +50,5 @@ The Nx range is that of `@nx/devkit`, not of `nx`, which the package does not de
 
 - Commands and their side effects are in [Project structure](../maintenance/project-structure.md#project-site); browser QA has [its own page](../maintenance/browser-qa.md).
 - After a change of the code block settings, delete `apps/site/node_modules/.astro`. Cached pages still point at the old stylesheet.
+- A new resource type or origin (a font host, an embed) needs a matching CSP directive in `nginx.conf` and in `[271-S03]`. `site:browser-test` shows the blocked request.
 - A change to the plugin's options needs the matching reference page in the same pull request.
