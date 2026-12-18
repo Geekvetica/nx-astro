@@ -2,11 +2,12 @@ import { ExecutorContext, detectPackageManager, logger } from '@nx/devkit';
 import { createLockFile, createPackageJson, getLockFileName } from '@nx/js';
 import { exec } from 'child_process';
 import { promisify } from 'util';
-import { mkdirSync, writeFileSync } from 'fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import * as path from 'path';
 import { BuildExecutorSchema } from './schema';
 import { buildAstroCommandString } from '../../utils/command-builder';
 import { syncAstrojsDependencies } from '../../utils/sync-astrojs-deps';
+import { parseAstroConfig } from '../../utils/astro-config-parser';
 
 const execAsync = promisify(exec);
 
@@ -15,11 +16,47 @@ export interface BuildExecutorOutput {
   error?: string;
 }
 
+// The files Astro looks for, in its own order, when --config is not given
+const ASTRO_CONFIG_FILES = [
+  'astro.config.mjs',
+  'astro.config.js',
+  'astro.config.ts',
+  'astro.config.mts',
+];
+
+/**
+ * Reads outDir from the Astro config file as Astro would find it.
+ * Returns undefined when there is no config file or outDir is not a string literal.
+ */
+function readAstroOutDir(
+  projectRoot: string,
+  configFile?: string,
+): string | undefined {
+  const candidates = configFile ? [configFile] : ASTRO_CONFIG_FILES;
+  for (const candidate of candidates) {
+    let content: string;
+    try {
+      // Astro joins --config to the project root, even an absolute path
+      content = readFileSync(path.join(projectRoot, candidate), 'utf-8');
+    } catch {
+      continue;
+    }
+    return parseAstroConfig(content).outDir;
+  }
+  return undefined;
+}
+
+/**
+ * Resolves the directory Astro writes the build to: outputPath when given,
+ * else outDir from the Astro config, else Astro's default dist.
+ */
 function resolveBuildOutputPath(
   projectRoot: string,
   outputPath?: string,
+  configFile?: string,
 ): string {
-  const astroOutputPath = outputPath || 'dist';
+  const astroOutputPath =
+    outputPath || readAstroOutDir(projectRoot, configFile) || 'dist';
   return path.isAbsolute(astroOutputPath)
     ? astroOutputPath
     : path.resolve(projectRoot, astroOutputPath);
@@ -111,6 +148,7 @@ export default async function buildExecutor(
       const resolvedOutputPath = resolveBuildOutputPath(
         projectRoot,
         options.outputPath,
+        options.config,
       );
       const packageJson = createPackageJson(projectName, context.projectGraph, {
         target: context.targetName,
