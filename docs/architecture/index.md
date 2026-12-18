@@ -4,4 +4,4 @@ How the projects of this repository fit together and what leaves it, for anyone 
 
 | Doc                     | Covers                                                  | Summary                                                                        | Verified           |
 | ----------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------ |
-| [overview](overview.md) | `nx-astro/**`, `nx-astro-e2e/**`, `apps/**`, `tools/**` | The three projects, how they depend on each other, and what is published where | dbd1347 2026-12-18 |
+| [overview](overview.md) | `nx-astro/**`, `nx-astro-e2e/**`, `apps/**`, `tools/**` | The three projects, how they depend on each other, and what is published where | a932f07 2026-12-18 |
