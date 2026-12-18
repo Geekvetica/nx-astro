@@ -141,9 +141,8 @@ describe('importGenerator', () => {
 
       const packageJson = readJson(tree, 'apps/imported-app/package.json');
       const rootPackageJson = readJson(tree, 'package.json');
-      expect(packageJson.dependencies.astro).toBe(
-        rootPackageJson.dependencies.astro,
-      );
+      expect(packageJson.dependencies.astro).toBe('^7.4.0');
+      expect(rootPackageJson.dependencies.astro).toBe('^7.4.0');
       expect(
         withWorkspaceAstrojsDependencies(packageJson, rootPackageJson),
       ).toBeUndefined();
