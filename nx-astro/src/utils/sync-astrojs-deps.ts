@@ -100,54 +100,78 @@ export function syncAstrojsDependencies(
 
   // Read workspace root package.json
   const rootPackageJsonPath = join(workspaceRoot, 'package.json');
-  const rootContent = readFileSync(rootPackageJsonPath, 'utf-8');
-  const rootPackageJson = JSON.parse(rootContent);
+  const rootPackageJson = JSON.parse(
+    readFileSync(rootPackageJsonPath, 'utf-8'),
+  );
 
-  // Extract astro and @astrojs/* dependencies from root
-  const rootAstrojsDeps = extractAstrojsDependencies(rootPackageJson);
-
-  // Parse project package.json
-  const projectPackageJson = JSON.parse(projectContent);
-
-  // Get current project dependencies AND devDependencies
-  const currentDeps = projectPackageJson.dependencies || {};
-  const currentDevDeps = projectPackageJson.devDependencies || {};
-
-  // Extract current astro and @astrojs/* dependencies from project (both deps and devDeps)
-  const currentAstrojsDeps = extractAstrojsDependencies({
-    dependencies: currentDeps,
-    devDependencies: currentDevDeps,
-  });
-
-  // Check if already in sync
-  if (areAstrojsDepsEqual(currentAstrojsDeps, rootAstrojsDeps)) {
+  const syncedPackageJson = withWorkspaceAstrojsDependencies(
+    JSON.parse(projectContent),
+    rootPackageJson,
+  );
+  if (syncedPackageJson === undefined) {
     logger.info(
       `Astro-related dependencies already in sync for ${projectRoot}/package.json`,
     );
     return;
   }
 
-  // Merge dependencies: remove old astro/@astrojs/*, keep non-Astro deps, add new astro/@astrojs/*
-  const updatedDeps = removeAstrojsDependencies(currentDeps);
-
-  // Add new astro and @astrojs/* dependencies from root
-  Object.assign(updatedDeps, rootAstrojsDeps);
-
-  // Update project package.json
-  projectPackageJson.dependencies = updatedDeps;
-
   // Write back to filesystem
   writeFileSync(
     projectPackageJsonPath,
-    JSON.stringify(projectPackageJson, null, 2),
+    JSON.stringify(syncedPackageJson, null, 2),
   );
 
   // Log success
+  const rootAstrojsDeps = extractAstrojsDependencies(rootPackageJson);
   const count = Object.keys(rootAstrojsDeps).length;
   const word = count === 1 ? 'dependency' : 'dependencies';
   logger.info(
     `Synced ${count} Astro-related ${word} to ${projectRoot}/package.json`,
   );
+}
+
+/**
+ * Returns the project package.json with the workspace's astro and @astrojs/*
+ * dependencies, or undefined when it already has exactly those.
+ *
+ * The comparison covers both dependency fields of the project; the synced
+ * versions go to "dependencies", and other dependencies are kept.
+ *
+ * @param projectPackageJson - Parsed project package.json (not modified)
+ * @param rootPackageJson - Parsed workspace root package.json
+ * @returns The updated package.json, or undefined when nothing changes
+ */
+export function withWorkspaceAstrojsDependencies<
+  T extends {
+    dependencies?: DependencyRecord;
+    devDependencies?: DependencyRecord;
+  },
+>(
+  projectPackageJson: T,
+  rootPackageJson: {
+    dependencies?: DependencyRecord;
+    devDependencies?: DependencyRecord;
+  },
+): T | undefined {
+  const rootAstrojsDeps = extractAstrojsDependencies(rootPackageJson);
+  const currentDeps = projectPackageJson.dependencies || {};
+  const currentAstrojsDeps = extractAstrojsDependencies({
+    dependencies: currentDeps,
+    devDependencies: projectPackageJson.devDependencies || {},
+  });
+
+  if (areAstrojsDepsEqual(currentAstrojsDeps, rootAstrojsDeps)) {
+    return undefined;
+  }
+
+  // Remove old astro/@astrojs/*, keep non-Astro deps, add the root's
+  return {
+    ...projectPackageJson,
+    dependencies: {
+      ...removeAstrojsDependencies(currentDeps),
+      ...rootAstrojsDeps,
+    },
+  };
 }
 
 /**
