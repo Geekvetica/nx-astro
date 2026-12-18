@@ -134,8 +134,12 @@ function addProjectToWorkspace(
 
   addProjectConfiguration(tree, options.projectName, projectConfig);
 
-  // Add project reference to root tsconfig.json for Nx TypeScript sync
-  updateRootTsconfig(tree, options.projectRoot);
+  // Add project reference to root tsconfig.json for Nx TypeScript sync.
+  // An imported project without its own tsconfig.json gets none: TypeScript
+  // fails on a reference it cannot read, which breaks the other apps' builds.
+  if (tree.exists(join(options.projectRoot, 'tsconfig.json'))) {
+    updateRootTsconfig(tree, options.projectRoot);
+  }
 }
 
 function getTemplateSubstitutions(

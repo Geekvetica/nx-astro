@@ -191,6 +191,8 @@ nx g @geekvetica/nx-astro:application legacy-site --importExisting
 # exists in the project directory and registers the project.
 ```
 
+The root `tsconfig.json` gets a reference to the project only when the project has its own `tsconfig.json`. If you add that file later, add the reference to the root `references` yourself.
+
 ### After Generation
 
 Once the application is generated, you can:
