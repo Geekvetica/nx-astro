@@ -459,6 +459,57 @@ describe('nx-astro e2e', () => {
     });
   });
 
+  describe('[266] generatePackageJson and the build cache of a new application', () => {
+    // Generated after the workspace has all its Astro packages, and built
+    // without a warm-up build, so the first build is the one users run
+    const cacheAppName = 'cache-app';
+    const cacheAppDir = `apps/${cacheAppName}`;
+    const buildCommand = `build ${cacheAppName} --generatePackageJson`;
+    let generatedPackageJson: string;
+
+    beforeAll(() => {
+      logStep('Generating an application for the cache test...');
+      runNxCommand(
+        `g @geekvetica/nx-astro:app ${cacheAppName} --directory=${cacheAppDir} --no-interactive`,
+        projectDirectory,
+      );
+      runNxCommand('reset', projectDirectory);
+      generatedPackageJson = readFile(
+        `${cacheAppDir}/package.json`,
+        projectDirectory,
+      );
+    });
+
+    it('[266] writes the generated package.json to the workspace dist output', () => {
+      logStep('Building with --generatePackageJson...');
+      runNxCommand(buildCommand, projectDirectory, { silent: true });
+
+      expect(
+        fileExists(`dist/${cacheAppDir}/package.json`, projectDirectory),
+      ).toBe(true);
+      expect(
+        fileExists(`dist/${cacheAppDir}/index.html`, projectDirectory),
+      ).toBe(true);
+      expect(fileExists(`${cacheAppDir}/dist`, projectDirectory)).toBe(false);
+    });
+
+    it('[266] leaves the app package.json unchanged, so the second build hits the cache', () => {
+      expect(readFile(`${cacheAppDir}/package.json`, projectDirectory)).toBe(
+        generatedPackageJson,
+      );
+
+      logStep('Building again without a change...');
+      const output = runNxCommand(buildCommand, projectDirectory, {
+        silent: true,
+      });
+
+      // Nx 22 and 23 name the cached task; Nx 24 counts it in the summary
+      expect(output).toMatch(
+        /\[local cache\]|\[existing outputs match the cache|Nx read the output from the cache|1 task: 1 succeeded, 1 cached/,
+      );
+    });
+  });
+
   describe('test executor', () => {
     beforeAll(() => {
       // Create a simple test file
