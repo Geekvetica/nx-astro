@@ -80,4 +80,4 @@ jobs:
 
 ## Commit the synced package.json
 
-The build copies Astro versions from the root `package.json` into the one of each app. Commit that change. If your apps are pnpm, npm or yarn workspace packages, also run the install command once, so that the lock file matches and `--frozen-lockfile` passes in CI.
+The build copies the Astro versions of the root `package.json` into the one of each app when they differ, for example after you add an integration or upgrade Astro. The application and import generators already write the current versions. Commit the change the build makes. If your apps are pnpm, npm or yarn workspace packages, also run the install command once, so that the lock file matches and `--frozen-lockfile` passes in CI.

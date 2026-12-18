@@ -1,7 +1,7 @@
 ---
 covers: ['nx-astro-e2e/**']
 verified: dbd1347 2026-12-18
-status: as-found
+status: current
 ---
 
 # End-to-end suite
@@ -21,4 +21,4 @@ Tests the published package as a user installs it. The long guide is [e2e-testin
 
 ## Failure modes
 
-- The build cache test pre-warms the build first, because the first build changes the app's `package.json` and only the third build hits the cache.
+- The `test-app` build cache test pre-warms the build first, because `@astrojs/check` is added to the workspace after that app was generated, so its first build changes the app's `package.json`. The `[266]` tests generate `cache-app` after every package is installed and check that its second build hits the cache with no warm-up.
