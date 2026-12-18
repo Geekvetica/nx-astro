@@ -13,7 +13,7 @@ status: current
 1. It takes the project root from `options.root`, or else from the project configuration.
 2. It copies the workspace's Astro versions into the project's `package.json` ([Astro dependency sync](astro-dependency-sync.md)).
 3. It runs `astro build --root <project>` through the workspace's package manager ([`command-builder.ts`](../../nx-astro/src/utils/command-builder.ts)), from the workspace root, passing `outputPath` as `--outDir` and the other flags as given.
-4. With `generatePackageJson`, and only after a successful build, it writes `package.json` (from `createPackageJson` of `@nx/js`) and a lock file (`createLockFile`, none for Bun) to the directory Astro built to: `outputPath`, else `outDir` from the Astro config, else `dist`, each resolved against the project root. It finds the config as Astro does: the `config` option joined to the project root, or the first of `astro.config.{mjs,js,ts,mts}`, and reads `outDir` with the plugin's [config parser](../../nx-astro/src/utils/astro-config-parser.ts).
+4. With `generatePackageJson`, and only after a successful build, it writes `package.json` (from `createPackageJson` of `@nx/js`) and a lock file (`createLockFile`, none for Bun) to the directory Astro built to: `outputPath`, else `outDir` from the Astro config, else `dist`, each resolved against the project root. It finds the config as Astro does: the `config` option joined to the project root, or the first of `astro.config.{mjs,js,ts,mts,cjs,cts}`, and reads a top-level `outDir` with the plugin's [config parser](../../nx-astro/src/utils/astro-config-parser.ts), which accepts `export default` and `module.exports`. Why it follows `outDir` instead of requiring `outputPath`: [DEC-TECH-001](../decisions/technical/DEC-TECH-001-package-json-follows-outdir.md).
 
 ## Invariants and contracts
 
@@ -23,5 +23,5 @@ status: current
 
 ## Failure modes
 
-- The parser reads only a string literal. An `outDir` computed in code is not found, so the artifacts go to `<project>/dist` while Astro builds elsewhere; set `outputPath` for such a config.
+- The parser reads only a top-level string literal; `vite.build.outDir` and an `outDir` computed in code are not found, so the artifacts go to `<project>/dist` while Astro builds elsewhere; set `outputPath` for such a config.
 - The dependency sync changes `package.json` when the workspace's Astro versions differ from the project's, for example after an integration was added, and the next build misses the cache once ([Astro dependency sync](astro-dependency-sync.md)).
