@@ -73,6 +73,13 @@ describe('lint of the plugin registries', () => {
     },
     {
       registry: 'generators' as const,
+      problem: 'a missing factory',
+      change: (entry: Record<string, string>) => {
+        delete entry.factory;
+      },
+    },
+    {
+      registry: 'generators' as const,
       problem: 'a wrong factory path',
       change: (entry: Record<string, string>) => {
         entry.factory = './src/generators/application/missing';
@@ -83,6 +90,13 @@ describe('lint of the plugin registries', () => {
       problem: 'a wrong schema path',
       change: (entry: Record<string, string>) => {
         entry.schema = './src/executors/build/missing.json';
+      },
+    },
+    {
+      registry: 'executors' as const,
+      problem: 'a missing schema',
+      change: (entry: Record<string, string>) => {
+        delete entry.schema;
       },
     },
     {
