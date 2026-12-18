@@ -54,7 +54,7 @@ The events serve the site's two goals: adoption (`install-copy`, `repo-click`, `
 
 - `apps/site/tests` (`site:verify`): `[273-S01]` to `[273-S05]`, `[273-S08]` and `[278-S01]` to `[278-S03]` check the built output; `[273-S08]` pins the vendored script's hash. `[255-S04]` and `[273-S04]` allow no asset or script from another origin, the tracker included.
 - `apps/site/e2e/fixtures.ts` aborts every request to `stats.geekvetica.cloud` as a safety net; `data-domains` already keeps the tracker from sending on the QA host. `[273-S06]` proves the same-origin tracker loads, the copy works and nothing is sent to the stats host. `apps/site/e2e/privacy.spec.ts` follows the Privacy links from the landing and docs footers (`[273-S05]`) and checks the help page credit (`[273-S03]`). `apps/site/e2e/docs.spec.ts` opens the repository from the docs header in a new tab, with GitHub stubbed (`[278-S04]`).
-- After a deploy, open https://nx-astro.geekveti.ca/, click a copy button and check that `https://stats.geekvetica.cloud/api/send` returns 2xx (`[273-S07]`, done by hand).
+- After a deploy, open https://nx-astro.geekveti.ca/, click a copy button and check that `https://stats.geekvetica.cloud/api/send` returns 2xx and the console shows no Content-Security-Policy violation (`[273-S07]`, done by hand).
 
 ## Why there is no consent banner
 
@@ -66,4 +66,4 @@ Sign in at https://stats.geekvetica.cloud and open the website of nx-astro. Even
 
 ## Content-Security-Policy
 
-Issue #271 adds the CSP headers. `script-src` needs only `'self'` for the tracker; `connect-src` must allow `https://stats.geekvetica.cloud` for `/api/send`. Whichever of the two changes merges second keeps the tracker working.
+The site image sends a CSP (`apps/site/container/nginx.conf`, see [Site](../technical/site.md#security-headers)). `script-src 'self'` covers the vendored tracker. `connect-src` must keep `https://stats.geekvetica.cloud`, or the CSP blocks `/api/send` with no visible error on the page. `[271-S03]` checks that `connect-src` names `STATS_HOST` from `analytics.mjs`, and `[271-S07]` checks that the browser may post there. If the stats host moves, change `analytics.mjs` and `nginx.conf` together.
