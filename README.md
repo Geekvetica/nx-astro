@@ -337,7 +337,7 @@ The plugin adds metadata to sync targets to prevent `@nx/js:typescript-sync` fro
 
 **Root Configuration:**
 
-The plugin automatically creates and maintains a root `tsconfig.json` file when generating or importing projects:
+The plugin automatically creates and maintains a root `tsconfig.json` file when generating or importing projects. An app registered with `--importExisting` gets a reference only when it has its own `tsconfig.json`:
 
 ```json
 {
