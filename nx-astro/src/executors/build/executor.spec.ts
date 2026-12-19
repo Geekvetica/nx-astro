@@ -681,6 +681,24 @@ describe('Build Executor', () => {
       );
     });
 
+    it('[266] falls back to dist in the project when outDir is computed, never the project root', async () => {
+      virtualFiles['/workspace/apps/my-app/astro.config.mjs'] =
+        "export default { outDir: './' + 'build' };\n";
+
+      await buildExecutor({ generatePackageJson: true }, context);
+
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/workspace/apps/my-app/dist/package.json',
+        expect.any(String),
+        expect.any(Object),
+      );
+      expect(mockWriteFileSync).not.toHaveBeenCalledWith(
+        '/workspace/apps/my-app/package.json',
+        expect.any(String),
+        expect.any(Object),
+      );
+    });
+
     it('[266] prefers outputPath over outDir from the config', async () => {
       virtualFiles['/workspace/apps/my-app/astro.config.mjs'] =
         "export default { outDir: '../../dist/apps/my-app' };\n";

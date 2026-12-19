@@ -507,8 +507,10 @@ function extractTopLevelLiteral(
   }
 
   const value = content.slice(keyMatch.index + keyMatch[0].length);
+  // The whole value must be the literal: a literal followed by an operator,
+  // such as './' + dir, or a template literal with ${...}, is computed
   const literalMatch = value.match(
-    /^(?:'([^']*)'|"([^"]*)"|`([^`]*)`|(true|false|null)\b)/,
+    /^(?:'([^']*)'|"([^"]*)"|`((?:(?!\$\{)[^`])*)`|(true|false|null)\b)\s*(?:$|[,}]|\/\/|\/\*)/,
   );
   if (!literalMatch) {
     return undefined;

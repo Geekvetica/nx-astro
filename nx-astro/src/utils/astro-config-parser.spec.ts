@@ -32,6 +32,39 @@ describe('astro-config-parser', () => {
       expect(config.outDir).toBeUndefined();
     });
 
+    it('[266] ignores an outDir built by string concatenation', () => {
+      const config = parseAstroConfig(
+        "export default { outDir: './' + 'build' };\n",
+      );
+
+      expect(config.outDir).toBeUndefined();
+    });
+
+    it('[266] ignores an outDir in an interpolated template literal', () => {
+      const config = parseAstroConfig(
+        'const name = "build";\nexport default { outDir: `./${name}` };\n',
+      );
+
+      expect(config.outDir).toBeUndefined();
+    });
+
+    it('[266] ignores a computed outDir followed by other keys', () => {
+      const config = parseAstroConfig(
+        "export default { outDir: './' + dir, site: 'https://example.com' };\n",
+      );
+
+      expect(config.outDir).toBeUndefined();
+      expect(config.site).toBe('https://example.com');
+    });
+
+    it('[266] reads a literal outDir followed by a comment and other keys', () => {
+      const config = parseAstroConfig(
+        "export default {\n  outDir: './build', // build output\n  site: 'https://example.com',\n};\n",
+      );
+
+      expect(config.outDir).toBe('./build');
+    });
+
     it('should parse config with defineConfig wrapper', () => {
       const configContent = `
         import { defineConfig } from 'astro/config';

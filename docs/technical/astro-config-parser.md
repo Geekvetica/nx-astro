@@ -1,6 +1,6 @@
 ---
 covers: ['nx-astro/src/utils/astro-config-parser.ts', 'nx-astro/src/utils/astro-config-parser.spec.ts']
-verified: ee73fea 2026-12-19
+verified: 4f9db10 2026-12-19
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 ## How it works
 
 - It strips comments, finds the object after `export default` or `module.exports =`, unwraps `defineConfig({ … })`, and reads keys with regular expressions. Only literal values are found.
-- Most string keys match the first `key:` anywhere in the object body. `outDir`, `compressHTML` and `fetchFile` are read only as top-level keys, so `vite: { build: { outDir } }` is not taken for Astro's `outDir`.
+- Most string keys match the first `key:` anywhere in the object body. `outDir`, `compressHTML` and `fetchFile` are read only as top-level keys, so `vite: { build: { outDir } }` is not taken for Astro's `outDir`. For these keys the whole value must be the literal: `'./' + dir` or a template literal with `${…}` is not read as its leading string.
 - Users: target inference reads `srcDir` for the project's `sourceRoot` ([`plugin.ts`](../../nx-astro/src/plugin.ts)); the [build executor](build-executor.md) reads `outDir` for where `generatePackageJson` writes.
 
 ## Invariants and contracts
