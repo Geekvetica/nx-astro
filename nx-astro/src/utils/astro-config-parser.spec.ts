@@ -48,6 +48,14 @@ describe('astro-config-parser', () => {
       expect(config.site).toBe('https://example.com');
     });
 
+    it("[266] ignores a computed outDir split by a comment with a quoted '//'", () => {
+      const config = parseAstroConfig(
+        "export default {\n  outDir: './' // see 'http://x'\n    + dir,\n};\n",
+      );
+
+      expect(config.outDir).toBeUndefined();
+    });
+
     it('[266] ignores an outDir that is only in a comment', () => {
       const config = parseAstroConfig(
         "export default {\n  site: 'https://example.com', // outDir: './old'\n};\n",
@@ -373,6 +381,22 @@ describe('astro-config-parser', () => {
         parseWithin(
           `export default { output: 'static' };\n${'//'.repeat(300_000)}\r`,
         );
+      });
+
+      it('[266] should handle many comment lines kept after a quoted //', () => {
+        parseWithin(
+          `export default { site: 'https://a.b', ${"// x 'y\n".repeat(100_000)} outDir: './build' };`,
+        );
+      });
+
+      it('[266] should handle many unclosed block comments after a quoted //', () => {
+        parseWithin(
+          `export default { site: 'https://a.b', ${'/* '.repeat(100_000)}`,
+        );
+      });
+
+      it('[266] should handle many quoted top-level keys and colons', () => {
+        parseWithin(`export default { ${"'a' : ".repeat(100_000)} }`);
       });
 
       it('should handle long whitespace after export default', () => {

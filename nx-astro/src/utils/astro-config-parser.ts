@@ -544,20 +544,27 @@ function extractTopLevelLiteral(
   key: string,
 ): string | boolean | null | undefined {
   const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const masked = maskNonTopLevelContent(content);
   const keyMatch = new RegExp(
     `(?:^|,)\\s*(['"]?)${escapedKey}\\1\\s*:\\s*`,
-  ).exec(maskNonTopLevelContent(content));
+  ).exec(masked);
   if (!keyMatch) {
     return undefined;
   }
 
-  const value = content.slice(keyMatch.index + keyMatch[0].length);
+  const valueStart = keyMatch.index + keyMatch[0].length;
+  const literalMatch = content
+    .slice(valueStart)
+    .match(
+      /^(?:'([^']*)'|"([^"]*)"|`((?:(?!\$\{)[^`])*)`|(true|false|null)\b)/,
+    );
   // The whole value must be the literal: a literal followed by an operator,
-  // such as './' + dir, or a template literal with ${...}, is computed
-  const literalMatch = value.match(
-    /^(?:'([^']*)'|"([^"]*)"|`((?:(?!\$\{)[^`])*)`|(true|false|null)\b)\s*(?:$|[,}]|\/\/|\/\*)/,
-  );
-  if (!literalMatch) {
+  // such as './' + dir, or a template literal with ${...}, is computed. The
+  // masked text has comments blanked, so a comment can't hide the operator.
+  if (
+    !literalMatch ||
+    !/^\s*(?:$|[,}])/.test(masked.slice(valueStart + literalMatch[0].length))
+  ) {
     return undefined;
   }
 
