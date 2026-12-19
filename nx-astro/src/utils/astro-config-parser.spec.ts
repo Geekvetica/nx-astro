@@ -384,14 +384,18 @@ describe('astro-config-parser', () => {
       });
 
       it('[266] should handle many comment lines kept after a quoted //', () => {
-        parseWithin(
-          `export default { site: 'https://a.b', ${"// x 'y\n".repeat(100_000)} outDir: './build' };`,
+        // Each line holds a quoted '//', so the line stripper keeps its
+        // comment and the top-level masker has to blank all of them
+        const config = parseWithin(
+          `export default { site: 'https://a.b',\n${"// '//' x\n".repeat(100_000)} outDir: './build' };`,
         );
+
+        expect(config.outDir).toBe('./build');
       });
 
       it('[266] should handle many unclosed block comments after a quoted //', () => {
         parseWithin(
-          `export default { site: 'https://a.b', ${'/* '.repeat(100_000)}`,
+          `export default { site: 'https://a.b', ${'/* '.repeat(100_000)} };`,
         );
       });
 
