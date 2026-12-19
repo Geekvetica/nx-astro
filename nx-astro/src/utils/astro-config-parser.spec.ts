@@ -32,6 +32,21 @@ describe('astro-config-parser', () => {
       expect(config.outDir).toBeUndefined();
     });
 
+    it.each([
+      ["export default { 'outDir': './build' };\n"],
+      ['export default { "outDir": "./build" };\n'],
+    ])('[266] reads a quoted outDir key: %s', (content) => {
+      expect(parseAstroConfig(content).outDir).toBe('./build');
+    });
+
+    it('[266] ignores outDir: inside a string value', () => {
+      const config = parseAstroConfig(
+        "export default { site: 'outDir: x', base: '/docs' };\n",
+      );
+
+      expect(config.outDir).toBeUndefined();
+    });
+
     it('[266] ignores an outDir built by string concatenation', () => {
       const config = parseAstroConfig(
         "export default { outDir: './' + 'build' };\n",

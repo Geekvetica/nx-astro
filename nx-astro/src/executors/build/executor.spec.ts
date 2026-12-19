@@ -699,6 +699,19 @@ describe('Build Executor', () => {
       );
     });
 
+    it('[266] writes package artifacts to a quoted outDir key from the config', async () => {
+      virtualFiles['/workspace/apps/my-app/astro.config.mjs'] =
+        "export default { 'outDir': '../../dist/apps/my-app' };\n";
+
+      await buildExecutor({ generatePackageJson: true }, context);
+
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/workspace/dist/apps/my-app/package.json',
+        expect.any(String),
+        expect.any(Object),
+      );
+    });
+
     it('[266] prefers outputPath over outDir from the config', async () => {
       virtualFiles['/workspace/apps/my-app/astro.config.mjs'] =
         "export default { outDir: '../../dist/apps/my-app' };\n";

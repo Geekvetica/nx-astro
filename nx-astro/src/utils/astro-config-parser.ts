@@ -436,15 +436,26 @@ function extractBalancedBraceContent(
 }
 
 /**
+ * Tells whether the next character after whitespace at index start is a colon
+ */
+function isFollowedByColon(content: string, start: number): boolean {
+  let i = start;
+  while (i < content.length && /\s/.test(content[i])) i++;
+  return content[i] === ':';
+}
+
+/**
  * Returns a copy of an object body where everything except top-level
- * property syntax is blanked out with spaces: string literal contents and the
- * contents of nested objects, arrays and calls. Character positions are
- * preserved so matches can be mapped back to the original text.
+ * property syntax is blanked out with spaces: string literal contents (except
+ * quoted top-level keys) and the contents of nested objects, arrays and calls.
+ * Character positions are preserved so matches can be mapped back to the
+ * original text.
  */
 function maskNonTopLevelContent(content: string): string {
   const masked = content.split('');
   let depth = 0;
   let quote: string | null = null;
+  let quoteStart = 0;
 
   for (let i = 0; i < content.length; i++) {
     const char = content[i];
@@ -459,6 +470,10 @@ function maskNonTopLevelContent(content: string): string {
       if (char === quote) {
         quote = null;
         if (depth > 0) masked[i] = ' ';
+        else if (isFollowedByColon(content, i + 1)) {
+          // A quoted top-level key, such as 'outDir':, stays readable
+          for (let j = quoteStart; j < i; j++) masked[j] = content[j];
+        }
       } else {
         masked[i] = ' ';
       }
@@ -467,6 +482,7 @@ function maskNonTopLevelContent(content: string): string {
 
     if (char === '"' || char === "'" || char === '`') {
       quote = char;
+      quoteStart = i + 1;
       if (depth > 0) masked[i] = ' ';
       continue;
     }
@@ -499,9 +515,9 @@ function extractTopLevelLiteral(
   key: string,
 ): string | boolean | null | undefined {
   const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const keyMatch = new RegExp(`(?:^|,)\\s*${escapedKey}\\s*:\\s*`).exec(
-    maskNonTopLevelContent(content),
-  );
+  const keyMatch = new RegExp(
+    `(?:^|,)\\s*(['"]?)${escapedKey}\\1\\s*:\\s*`,
+  ).exec(maskNonTopLevelContent(content));
   if (!keyMatch) {
     return undefined;
   }
