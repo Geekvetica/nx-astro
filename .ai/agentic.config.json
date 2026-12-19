@@ -13,7 +13,10 @@
     "mediumMode": "live"
   },
   "externalReview": {
-    "reviewers": [{ "id": "codex", "runs": "local-cli" }],
+    "reviewers": [
+      { "id": "codex", "runs": "local-cli" },
+      { "id": "antigravity", "runs": "local-cli", "model": "gemini-4-neon" }
+    ],
     "waitMinutes": 30
   },
   "review": {
