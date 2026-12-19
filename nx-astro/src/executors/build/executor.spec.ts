@@ -712,6 +712,19 @@ describe('Build Executor', () => {
       );
     });
 
+    it('[266] writes package artifacts to outDir after a commented URL line', async () => {
+      virtualFiles['/workspace/apps/my-app/astro.config.mjs'] =
+        "export default {\n  site: 'https://example.com', // deployment URL\n  outDir: './build',\n};\n";
+
+      await buildExecutor({ generatePackageJson: true }, context);
+
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/workspace/apps/my-app/build/package.json',
+        expect.any(String),
+        expect.any(Object),
+      );
+    });
+
     it('[266] prefers outputPath over outDir from the config', async () => {
       virtualFiles['/workspace/apps/my-app/astro.config.mjs'] =
         "export default { outDir: '../../dist/apps/my-app' };\n";

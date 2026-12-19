@@ -39,6 +39,23 @@ describe('astro-config-parser', () => {
       expect(parseAstroConfig(content).outDir).toBe('./build');
     });
 
+    it("[266] reads outDir after a line comment on a line with a quoted '//'", () => {
+      const config = parseAstroConfig(
+        "export default {\n  site: 'https://example.com', // deployment URL\n  outDir: './build',\n};\n",
+      );
+
+      expect(config.outDir).toBe('./build');
+      expect(config.site).toBe('https://example.com');
+    });
+
+    it('[266] ignores an outDir that is only in a comment', () => {
+      const config = parseAstroConfig(
+        "export default {\n  site: 'https://example.com', // outDir: './old'\n};\n",
+      );
+
+      expect(config.outDir).toBeUndefined();
+    });
+
     it('[266] ignores outDir: inside a string value', () => {
       const config = parseAstroConfig(
         "export default { site: 'outDir: x', base: '/docs' };\n",

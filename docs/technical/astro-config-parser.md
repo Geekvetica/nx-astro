@@ -11,7 +11,7 @@ status: current
 ## How it works
 
 - It strips comments, finds the object after `export default` or `module.exports =`, unwraps `defineConfig({ … })`, and reads keys with regular expressions. Only literal values are found.
-- Most string keys match the first `key:` anywhere in the object body. `outDir`, `compressHTML` and `fetchFile` are read only as top-level keys, so `vite: { build: { outDir } }` is not taken for Astro's `outDir`. A quoted key, `'outDir': …`, counts too. For these keys the whole value must be the literal: `'./' + dir` or a template literal with `${…}` is not read as its leading string.
+- Most string keys match the first `key:` anywhere in the object body. `outDir`, `compressHTML` and `fetchFile` are read only as top-level keys, so `vite: { build: { outDir } }` is not taken for Astro's `outDir`. A quoted key, `'outDir': …`, counts too. Comments are ignored when looking for these keys, also one the line-based comment stripper kept because its line holds a quoted `//`, such as `site: 'https://example.com', // URL`. For these keys the whole value must be the literal: `'./' + dir` or a template literal with `${…}` is not read as its leading string.
 - Users: target inference reads `srcDir` for the project's `sourceRoot` ([`plugin.ts`](../../nx-astro/src/plugin.ts)); the [build executor](build-executor.md) reads `outDir` for where `generatePackageJson` writes.
 
 ## Invariants and contracts

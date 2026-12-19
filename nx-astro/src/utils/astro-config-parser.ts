@@ -444,6 +444,29 @@ function isFollowedByColon(content: string, start: number): boolean {
   return content[i] === ':';
 }
 
+// Every JavaScript line terminator ends a line comment
+const LINE_TERMINATORS = '\n\r\u2028\u2029';
+
+/**
+ * Blanks out the comment starting at index start and returns the index of its
+ * last character: a line comment up to its line end, a block comment up to its
+ * closing star-slash or the end of the content
+ */
+function maskComment(content: string, masked: string[], start: number): number {
+  const isLineComment = content[start + 1] === '/';
+  let end = start + 2;
+  if (isLineComment) {
+    while (end < content.length && !LINE_TERMINATORS.includes(content[end])) {
+      end++;
+    }
+  } else {
+    const close = content.indexOf('*/', start + 2);
+    end = close === -1 ? content.length : close + 2;
+  }
+  for (let j = start; j < end; j++) masked[j] = ' ';
+  return end - 1;
+}
+
 /**
  * Returns a copy of an object body where everything except top-level
  * property syntax is blanked out with spaces: string literal contents (except
@@ -477,6 +500,12 @@ function maskNonTopLevelContent(content: string): string {
       } else {
         masked[i] = ' ';
       }
+      continue;
+    }
+
+    if (char === '/' && (content[i + 1] === '/' || content[i + 1] === '*')) {
+      // A comment the line-based stripper kept, after a quoted '//'
+      i = maskComment(content, masked, i);
       continue;
     }
 
