@@ -50,12 +50,23 @@ jest.mock('@nx/js', () => ({
 // Mock file system writes for generated artifacts
 const mockWriteFileSync = jest.fn();
 const mockMkdirSync = jest.fn();
+// Files the executor reads, by absolute path; other paths are read from disk
+const virtualFiles: Record<string, string> = {};
 
-jest.mock('fs', () => ({
-  ...jest.requireActual('fs'),
-  writeFileSync: mockWriteFileSync,
-  mkdirSync: mockMkdirSync,
-}));
+jest.mock('fs', () => {
+  const actual = jest.requireActual('fs');
+  return {
+    ...actual,
+    writeFileSync: mockWriteFileSync,
+    mkdirSync: mockMkdirSync,
+    readFileSync: jest.fn((filePath: string, ...rest: unknown[]) => {
+      if (typeof filePath === 'string' && filePath in virtualFiles) {
+        return virtualFiles[filePath];
+      }
+      return actual.readFileSync(filePath, ...rest);
+    }),
+  };
+});
 
 // Mock util with proper promisify implementation
 jest.mock('util', () => {
@@ -121,6 +132,9 @@ describe('Build Executor', () => {
     mockDetectPackageManager.mockClear();
     mockWriteFileSync.mockClear();
     mockMkdirSync.mockClear();
+    for (const filePath of Object.keys(virtualFiles)) {
+      delete virtualFiles[filePath];
+    }
 
     // Default mock implementation - returns a command string
     mockBuildAstroCommandString.mockReturnValue(
@@ -603,6 +617,155 @@ describe('Build Executor', () => {
       expect(mockWriteFileSync).toHaveBeenCalledWith(
         '/virtual/build-output/pnpm-lock.yaml',
         'lockfile-content',
+        expect.any(Object),
+      );
+    });
+
+    it('[266] writes package artifacts to outDir from astro.config.mjs when outputPath is not set', async () => {
+      virtualFiles['/workspace/apps/my-app/astro.config.mjs'] =
+        "import { defineConfig } from 'astro/config';\n" +
+        "export default defineConfig({ outDir: '../../dist/apps/my-app' });\n";
+
+      const result = await buildExecutor(
+        { generatePackageJson: true },
+        context,
+      );
+
+      expect(result.success).toBe(true);
+      expect(mockMkdirSync).toHaveBeenCalledWith(
+        '/workspace/dist/apps/my-app',
+        {
+          recursive: true,
+        },
+      );
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/workspace/dist/apps/my-app/package.json',
+        expect.any(String),
+        expect.any(Object),
+      );
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/workspace/dist/apps/my-app/pnpm-lock.yaml',
+        'lockfile-content',
+        expect.any(Object),
+      );
+    });
+
+    it('[266] reads outDir from the config file given in config', async () => {
+      virtualFiles['/workspace/apps/my-app/astro.config.mjs'] =
+        "export default { outDir: '../../ignored' };\n";
+      virtualFiles['/workspace/apps/my-app/config/astro.prod.mjs'] =
+        "export default { outDir: './build' };\n";
+
+      await buildExecutor(
+        { generatePackageJson: true, config: 'config/astro.prod.mjs' },
+        context,
+      );
+
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/workspace/apps/my-app/build/package.json',
+        expect.any(String),
+        expect.any(Object),
+      );
+    });
+
+    it('[266] falls back to dist in the project when the config has no outDir', async () => {
+      virtualFiles['/workspace/apps/my-app/astro.config.ts'] =
+        "export default { site: 'https://example.com' };\n";
+
+      await buildExecutor({ generatePackageJson: true }, context);
+
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/workspace/apps/my-app/dist/package.json',
+        expect.any(String),
+        expect.any(Object),
+      );
+    });
+
+    it('[266] falls back to dist in the project when outDir is computed, never the project root', async () => {
+      virtualFiles['/workspace/apps/my-app/astro.config.mjs'] =
+        "export default { outDir: './' + 'build' };\n";
+
+      await buildExecutor({ generatePackageJson: true }, context);
+
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/workspace/apps/my-app/dist/package.json',
+        expect.any(String),
+        expect.any(Object),
+      );
+      expect(mockWriteFileSync).not.toHaveBeenCalledWith(
+        '/workspace/apps/my-app/package.json',
+        expect.any(String),
+        expect.any(Object),
+      );
+    });
+
+    it('[266] writes package artifacts to a quoted outDir key from the config', async () => {
+      virtualFiles['/workspace/apps/my-app/astro.config.mjs'] =
+        "export default { 'outDir': '../../dist/apps/my-app' };\n";
+
+      await buildExecutor({ generatePackageJson: true }, context);
+
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/workspace/dist/apps/my-app/package.json',
+        expect.any(String),
+        expect.any(Object),
+      );
+    });
+
+    it('[266] writes package artifacts to outDir after a commented URL line', async () => {
+      virtualFiles['/workspace/apps/my-app/astro.config.mjs'] =
+        "export default {\n  site: 'https://example.com', // deployment URL\n  outDir: './build',\n};\n";
+
+      await buildExecutor({ generatePackageJson: true }, context);
+
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/workspace/apps/my-app/build/package.json',
+        expect.any(String),
+        expect.any(Object),
+      );
+    });
+
+    it('[266] prefers outputPath over outDir from the config', async () => {
+      virtualFiles['/workspace/apps/my-app/astro.config.mjs'] =
+        "export default { outDir: '../../dist/apps/my-app' };\n";
+
+      await buildExecutor(
+        { generatePackageJson: true, outputPath: 'out' },
+        context,
+      );
+
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/workspace/apps/my-app/out/package.json',
+        expect.any(String),
+        expect.any(Object),
+      );
+    });
+
+    it.each(['astro.config.cjs', 'astro.config.cts'])(
+      '[266] reads outDir from %s',
+      async (configFile) => {
+        virtualFiles[`/workspace/apps/my-app/${configFile}`] =
+          "module.exports = { outDir: '../../dist/apps/my-app' };\n";
+
+        await buildExecutor({ generatePackageJson: true }, context);
+
+        expect(mockWriteFileSync).toHaveBeenCalledWith(
+          '/workspace/dist/apps/my-app/package.json',
+          expect.any(String),
+          expect.any(Object),
+        );
+      },
+    );
+
+    it('[266] ignores an outDir nested under another key', async () => {
+      virtualFiles['/workspace/apps/my-app/astro.config.mjs'] =
+        "export default { vite: { build: { outDir: 'vite-out' } } };\n";
+
+      await buildExecutor({ generatePackageJson: true }, context);
+
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        '/workspace/apps/my-app/dist/package.json',
+        expect.any(String),
         expect.any(Object),
       );
     });

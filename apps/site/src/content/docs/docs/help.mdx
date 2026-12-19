@@ -35,7 +35,7 @@ If the target reports a cache hit, remove `"cache": true` from it in `project.js
 
 ### The build never comes from the cache
 
-The first build changes `package.json` of the app, so the second one runs as well. [Commit that change](/docs/guides/ci-and-caching/#commit-the-synced-packagejson).
+A build changes `package.json` of the app when the Astro packages of the workspace differ from the ones listed there, for example after you add an integration, so the next build runs as well. [Commit that change](/docs/guides/ci-and-caching/#commit-the-synced-packagejson).
 
 ### The build comes from the cache, but the output is missing
 

@@ -20,6 +20,7 @@ import {
 } from './utils/workspace-aliases';
 import { createProjectConfig } from '../import/utils/create-project-config';
 import { NormalizedImportOptions } from '../import/utils/normalize-options';
+import { syncAstrojsDependenciesInTree } from '../../utils/sync-astrojs-deps';
 
 /**
  * Generates a new Astro application in an Nx workspace.
@@ -181,6 +182,7 @@ async function createNewProject(
   );
 
   generateFiles(tree, templatePath, options.projectRoot, substitutions);
+  syncAstrojsDependenciesInTree(tree, options.projectRoot);
 }
 
 export default applicationGenerator;

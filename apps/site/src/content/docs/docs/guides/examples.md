@@ -103,7 +103,7 @@ HOST=127.0.0.1 PORT=4321 node dist/apps/api/server/entry.mjs
 To run the server outside the workspace, write a `package.json` and a lock file next to it:
 
 ```sh
-nx build api --generatePackageJson --outputPath=../../dist/apps/api
+nx build api --generatePackageJson
 ```
 
 ## Shared component library

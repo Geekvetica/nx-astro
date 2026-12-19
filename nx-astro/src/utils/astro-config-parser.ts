@@ -121,9 +121,11 @@ export function parseAstroConfig(configContent: string): Partial<AstroConfig> {
       .join('\n');
 
     // Extract the config object (everything between { and })
-    // Handle both direct export and defineConfig wrapper
+    // Handle both direct export and defineConfig wrapper, in ESM or CommonJS
     // Find the last opening brace before the closing
-    const exportMatch = /export\s+default\s/.exec(content);
+    const exportMatch = /export\s+default\s|module\.exports\s*=\s*/.exec(
+      content,
+    );
     if (!exportMatch) {
       return config;
     }
@@ -155,7 +157,7 @@ export function parseAstroConfig(configContent: string): Partial<AstroConfig> {
       'static' | 'server' | 'hybrid' | undefined;
     config.srcDir = extractStringValue(configBody, 'srcDir');
     config.publicDir = extractStringValue(configBody, 'publicDir');
-    config.outDir = extractStringValue(configBody, 'outDir');
+    config.outDir = extractTopLevelString(configBody, 'outDir');
     config.cacheDir = extractStringValue(configBody, 'cacheDir');
     config.site = extractStringValue(configBody, 'site');
     config.base = extractStringValue(configBody, 'base');
@@ -434,15 +436,49 @@ function extractBalancedBraceContent(
 }
 
 /**
+ * Tells whether the next character after whitespace at index start is a colon
+ */
+function isFollowedByColon(content: string, start: number): boolean {
+  let i = start;
+  while (i < content.length && /\s/.test(content[i])) i++;
+  return content[i] === ':';
+}
+
+// Every JavaScript line terminator ends a line comment
+const LINE_TERMINATORS = '\n\r\u2028\u2029';
+
+/**
+ * Blanks out the comment starting at index start and returns the index of its
+ * last character: a line comment up to its line end, a block comment up to its
+ * closing star-slash or the end of the content
+ */
+function maskComment(content: string, masked: string[], start: number): number {
+  const isLineComment = content[start + 1] === '/';
+  let end = start + 2;
+  if (isLineComment) {
+    while (end < content.length && !LINE_TERMINATORS.includes(content[end])) {
+      end++;
+    }
+  } else {
+    const close = content.indexOf('*/', start + 2);
+    end = close === -1 ? content.length : close + 2;
+  }
+  for (let j = start; j < end; j++) masked[j] = ' ';
+  return end - 1;
+}
+
+/**
  * Returns a copy of an object body where everything except top-level
- * property syntax is blanked out with spaces: string literal contents and the
- * contents of nested objects, arrays and calls. Character positions are
- * preserved so matches can be mapped back to the original text.
+ * property syntax is blanked out with spaces: string literal contents (except
+ * quoted top-level keys) and the contents of nested objects, arrays and calls.
+ * Character positions are preserved so matches can be mapped back to the
+ * original text.
  */
 function maskNonTopLevelContent(content: string): string {
   const masked = content.split('');
   let depth = 0;
   let quote: string | null = null;
+  let quoteStart = 0;
 
   for (let i = 0; i < content.length; i++) {
     const char = content[i];
@@ -457,14 +493,25 @@ function maskNonTopLevelContent(content: string): string {
       if (char === quote) {
         quote = null;
         if (depth > 0) masked[i] = ' ';
+        else if (isFollowedByColon(content, i + 1)) {
+          // A quoted top-level key, such as 'outDir':, stays readable
+          for (let j = quoteStart; j < i; j++) masked[j] = content[j];
+        }
       } else {
         masked[i] = ' ';
       }
       continue;
     }
 
+    if (char === '/' && (content[i + 1] === '/' || content[i + 1] === '*')) {
+      // A comment the line-based stripper kept, after a quoted '//'
+      i = maskComment(content, masked, i);
+      continue;
+    }
+
     if (char === '"' || char === "'" || char === '`') {
       quote = char;
+      quoteStart = i + 1;
       if (depth > 0) masked[i] = ' ';
       continue;
     }
@@ -497,18 +544,27 @@ function extractTopLevelLiteral(
   key: string,
 ): string | boolean | null | undefined {
   const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const keyMatch = new RegExp(`(?:^|,)\\s*${escapedKey}\\s*:\\s*`).exec(
-    maskNonTopLevelContent(content),
-  );
+  const masked = maskNonTopLevelContent(content);
+  const keyMatch = new RegExp(
+    `(?:^|,)\\s*(['"]?)${escapedKey}\\1\\s*:\\s*`,
+  ).exec(masked);
   if (!keyMatch) {
     return undefined;
   }
 
-  const value = content.slice(keyMatch.index + keyMatch[0].length);
-  const literalMatch = value.match(
-    /^(?:'([^']*)'|"([^"]*)"|`([^`]*)`|(true|false|null)\b)/,
-  );
-  if (!literalMatch) {
+  const valueStart = keyMatch.index + keyMatch[0].length;
+  const literalMatch = content
+    .slice(valueStart)
+    .match(
+      /^(?:'([^']*)'|"([^"]*)"|`((?:(?!\$\{)[^`])*)`|(true|false|null)\b)/,
+    );
+  // The whole value must be the literal: a literal followed by an operator,
+  // such as './' + dir, or a template literal with ${...}, is computed. The
+  // masked text has comments blanked, so a comment can't hide the operator.
+  if (
+    !literalMatch ||
+    !/^\s*(?:$|[,}])/.test(masked.slice(valueStart + literalMatch[0].length))
+  ) {
     return undefined;
   }
 
@@ -517,6 +573,17 @@ function extractTopLevelLiteral(
   if (keyword === 'false') return false;
   if (keyword === 'null') return null;
   return single ?? double ?? backtick;
+}
+
+/**
+ * Extracts a string literal of a top-level key, never one nested under another key
+ */
+function extractTopLevelString(
+  content: string,
+  key: string,
+): string | undefined {
+  const value = extractTopLevelLiteral(content, key);
+  return typeof value === 'string' ? value : undefined;
 }
 
 /**

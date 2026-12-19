@@ -2,6 +2,7 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { Tree, readJson, readProjectConfiguration } from '@nx/devkit';
 import { applicationGenerator } from './generator';
 import { ApplicationGeneratorSchema } from './schema';
+import { withWorkspaceAstrojsDependencies } from '../../utils/sync-astrojs-deps';
 
 describe('application generator', () => {
   let tree: Tree;
@@ -183,6 +184,40 @@ describe('application generator', () => {
 
       const packageJson = readJson(tree, 'apps/template-test/package.json');
       expect(packageJson.name).toBe('template-test');
+    });
+  });
+
+  describe('create mode - Astro dependencies', () => {
+    it("[266] writes the workspace's Astro versions so the first build leaves package.json unchanged", async () => {
+      tree.write(
+        'package.json',
+        JSON.stringify({
+          name: 'workspace',
+          dependencies: { astro: '^7.4.0', react: '^19.0.0' },
+          devDependencies: { '@astrojs/check': '^0.9.12' },
+        }),
+      );
+
+      await applicationGenerator(tree, { name: 'my-app' });
+
+      const packageJson = readJson(tree, 'apps/my-app/package.json');
+      expect(packageJson.dependencies).toEqual({
+        astro: '^7.4.0',
+        '@astrojs/check': '^0.9.12',
+      });
+      expect(
+        withWorkspaceAstrojsDependencies(
+          packageJson,
+          readJson(tree, 'package.json'),
+        ),
+      ).toBeUndefined();
+    });
+
+    it('[266] writes no dependencies when the workspace has no Astro package', async () => {
+      await applicationGenerator(tree, { name: 'my-app' });
+
+      const packageJson = readJson(tree, 'apps/my-app/package.json');
+      expect(packageJson.dependencies).toBeUndefined();
     });
   });
 

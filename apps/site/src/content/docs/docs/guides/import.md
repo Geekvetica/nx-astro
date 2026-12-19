@@ -28,7 +28,7 @@ All files of the source, except:
 | File                                  | Change                                                                                                                                                                        |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `astro.config.mjs`                    | `outDir` is set to `dist/<project root>` in the workspace, if the config is written as `defineConfig({ … })` or `export default { … }` and the file does not mention `outDir` |
-| `package.json`                        | Replaced by a minimal one with `astro` and the `@astrojs/*` packages                                                                                                          |
+| `package.json`                        | Replaced by a minimal one with `astro` and every `@astrojs/*` package of the workspace, in the versions of the workspace                                                      |
 | `tsconfig.json`, `tsconfig.base.json` | Replaced. The aliases of the project are kept, and the aliases of the workspace are added                                                                                     |
 | `project.json`                        | Created, with the targets `dev`, `build`, `preview`, `check` and `sync`                                                                                                       |
 

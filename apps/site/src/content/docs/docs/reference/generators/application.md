@@ -11,14 +11,14 @@ nx g @geekvetica/nx-astro:application my-app
 
 The generator has the alias `@geekvetica/nx-astro:app`. It creates a minimal Astro project in `apps/my-app`, or in the directory you choose:
 
-| File                 | Content                                                                  |
-| -------------------- | ------------------------------------------------------------------------ |
-| `astro.config.mjs`   | Static output, with `outDir` at `dist/apps/my-app` in the workspace root |
-| `project.json`       | The targets `dev`, `build`, `preview`, `check` and `sync`                |
-| `package.json`       | Name, version and `"type": "module"`                                     |
-| `tsconfig.base.json` | Extends the TypeScript config of the workspace                           |
-| `tsconfig.json`      | `@/*` for `src`, plus a copy of the workspace aliases                    |
-| `src/`, `public/`    | One page with a layout and a component, and a favicon                    |
+| File                 | Content                                                                   |
+| -------------------- | ------------------------------------------------------------------------- |
+| `astro.config.mjs`   | Static output, with `outDir` at `dist/apps/my-app` in the workspace root  |
+| `project.json`       | The targets `dev`, `build`, `preview`, `check` and `sync`                 |
+| `package.json`       | Name, version, `"type": "module"` and the Astro packages of the workspace |
+| `tsconfig.base.json` | Extends the TypeScript config of the workspace                            |
+| `tsconfig.json`      | `@/*` for `src`, plus a copy of the workspace aliases                     |
+| `src/`, `public/`    | One page with a layout and a component, and a favicon                     |
 
 It also adds the project to the references of the root `tsconfig.json`, and creates a root `tsconfig.base.json` when the workspace has no TypeScript config to extend.
 

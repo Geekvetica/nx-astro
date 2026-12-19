@@ -550,7 +550,7 @@ nx g @geekvetica/nx-astro:import --source=../my-astro-app --name=my-app --direct
 - Validates the source (it needs an Astro config file and a `package.json` that lists `astro`) and copies the project files
 - Adds `outDir` to `astro.config.mjs` so builds go to `dist/<project root>`, but only if the file does not already mention `outDir`. `astro.config.ts` and `.js` are not changed
 - Replaces `tsconfig.json` with a generated one that extends a new `tsconfig.base.json`. Only the project's own `paths` are kept (merged with the workspace aliases); other options such as `extends` and `strict` are dropped
-- Replaces `package.json` with a minimal one that lists `astro` and `@astrojs/*` dependencies
+- Replaces `package.json` with a minimal one that lists `astro` and `@astrojs/*` dependencies, in the versions of the workspace root: every `@astrojs/*` package of the workspace, and the root's version where it is newer than the source's
 - Adds all of the source project's dependencies (optional ones are merged into `devDependencies`) to the workspace root `package.json`, except `workspace:`, `file:` and `link:` ones
 - Creates `project.json` with `dev`, `build`, `preview`, `check` and `sync` targets. `test` is inferred by the plugin when `vitest` is in a `package.json`
 - Adds the path alias to `tsconfig.base.json` (only if that file exists; it points to `<project root>/src/index.ts`) and a reference to the root `tsconfig.json`

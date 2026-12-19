@@ -16,6 +16,95 @@ describe('astro-config-parser', () => {
       expect(config.outDir).toBe('./dist');
     });
 
+    it('[266] reads outDir from a CommonJS config', () => {
+      const config = parseAstroConfig(
+        "module.exports = { outDir: './build' };\n",
+      );
+
+      expect(config.outDir).toBe('./build');
+    });
+
+    it('[266] ignores an outDir nested under another key', () => {
+      const config = parseAstroConfig(
+        "export default { vite: { build: { outDir: 'vite-out' } } };\n",
+      );
+
+      expect(config.outDir).toBeUndefined();
+    });
+
+    it.each([
+      ["export default { 'outDir': './build' };\n"],
+      ['export default { "outDir": "./build" };\n'],
+    ])('[266] reads a quoted outDir key: %s', (content) => {
+      expect(parseAstroConfig(content).outDir).toBe('./build');
+    });
+
+    it("[266] reads outDir after a line comment on a line with a quoted '//'", () => {
+      const config = parseAstroConfig(
+        "export default {\n  site: 'https://example.com', // deployment URL\n  outDir: './build',\n};\n",
+      );
+
+      expect(config.outDir).toBe('./build');
+      expect(config.site).toBe('https://example.com');
+    });
+
+    it("[266] ignores a computed outDir split by a comment with a quoted '//'", () => {
+      const config = parseAstroConfig(
+        "export default {\n  outDir: './' // see 'http://x'\n    + dir,\n};\n",
+      );
+
+      expect(config.outDir).toBeUndefined();
+    });
+
+    it('[266] ignores an outDir that is only in a comment', () => {
+      const config = parseAstroConfig(
+        "export default {\n  site: 'https://example.com', // outDir: './old'\n};\n",
+      );
+
+      expect(config.outDir).toBeUndefined();
+    });
+
+    it('[266] ignores outDir: inside a string value', () => {
+      const config = parseAstroConfig(
+        "export default { site: 'outDir: x', base: '/docs' };\n",
+      );
+
+      expect(config.outDir).toBeUndefined();
+    });
+
+    it('[266] ignores an outDir built by string concatenation', () => {
+      const config = parseAstroConfig(
+        "export default { outDir: './' + 'build' };\n",
+      );
+
+      expect(config.outDir).toBeUndefined();
+    });
+
+    it('[266] ignores an outDir in an interpolated template literal', () => {
+      const config = parseAstroConfig(
+        'const name = "build";\nexport default { outDir: `./${name}` };\n',
+      );
+
+      expect(config.outDir).toBeUndefined();
+    });
+
+    it('[266] ignores a computed outDir followed by other keys', () => {
+      const config = parseAstroConfig(
+        "export default { outDir: './' + dir, site: 'https://example.com' };\n",
+      );
+
+      expect(config.outDir).toBeUndefined();
+      expect(config.site).toBe('https://example.com');
+    });
+
+    it('[266] reads a literal outDir followed by a comment and other keys', () => {
+      const config = parseAstroConfig(
+        "export default {\n  outDir: './build', // build output\n  site: 'https://example.com',\n};\n",
+      );
+
+      expect(config.outDir).toBe('./build');
+    });
+
     it('should parse config with defineConfig wrapper', () => {
       const configContent = `
         import { defineConfig } from 'astro/config';
@@ -292,6 +381,26 @@ describe('astro-config-parser', () => {
         parseWithin(
           `export default { output: 'static' };\n${'//'.repeat(300_000)}\r`,
         );
+      });
+
+      it('[266] should handle many comment lines kept after a quoted //', () => {
+        // Each line holds a quoted '//', so the line stripper keeps its
+        // comment and the top-level masker has to blank all of them
+        const config = parseWithin(
+          `export default { site: 'https://a.b',\n${"// '//' x\n".repeat(100_000)} outDir: './build' };`,
+        );
+
+        expect(config.outDir).toBe('./build');
+      });
+
+      it('[266] should handle many unclosed block comments after a quoted //', () => {
+        parseWithin(
+          `export default { site: 'https://a.b', ${'/* '.repeat(100_000)} };`,
+        );
+      });
+
+      it('[266] should handle many quoted top-level keys and colons', () => {
+        parseWithin(`export default { ${"'a' : ".repeat(100_000)} }`);
       });
 
       it('should handle long whitespace after export default', () => {
