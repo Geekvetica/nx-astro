@@ -48,7 +48,7 @@ function recordCopy(source: unknown): void {
 function opensForReading(flags: unknown): boolean {
   return typeof flags === 'number'
     ? (flags & fs.constants.O_WRONLY) === 0
-    : typeof flags !== 'string' || flags.includes('r');
+    : typeof flags !== 'string' || /r|\+/.test(flags);
 }
 
 const restore: (() => void)[] = [];
@@ -88,6 +88,7 @@ watch(fs, 'cp', recordCp);
 watch(fs, 'cpSync', recordCp);
 watch(fs.promises, 'cp', recordCp);
 
+// `test-environment.ts` moves this hook after those of the spec file
 afterAll(() => {
   // The worker shares these functions with the next spec file
   restore.forEach((undo) => undo());

@@ -21,6 +21,11 @@ import { pathToFileURL } from 'url';
 const workspaceRoot = join(__dirname, '..', '..');
 const unhashed = process.env.UNHASHED_READS_DIR as string;
 
+// Jest runs the root hooks in the order of their definition
+afterAll(() => {
+  readFileSync(join(unhashed, 'after-all.txt'));
+});
+
 describe('a spec that reads workspace files', () => {
   let outside: string;
 
@@ -36,6 +41,7 @@ describe('a spec that reads workspace files', () => {
     readFileSync(join(unhashed, 'read-sync.txt'), 'utf-8');
     await readFile(pathToFileURL(join(unhashed, 'read-promise.txt')));
     closeSync(openSync(join(unhashed, 'open-sync.txt'), 'r'));
+    closeSync(openSync(join(unhashed, 'open-append.txt'), 'a+'));
     for await (const chunk of createReadStream(join(unhashed, 'stream.txt'))) {
       expect(chunk).toBeDefined();
     }

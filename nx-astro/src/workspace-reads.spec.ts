@@ -47,10 +47,12 @@ describe('workspace files the specs read', () => {
   // spec depend on files that the test target does not hash.
   const ignored = join(workspaceRoot, 'tmp');
   const files = [
+    'after-all.txt',
     'copy-file.txt',
     'cp-directory/nested/file.txt',
     'cp-file.txt',
     'import.json',
+    'open-append.txt',
     'open-promise.txt',
     'open-sync.txt',
     'read-promise.txt',

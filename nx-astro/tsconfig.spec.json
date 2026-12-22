@@ -8,6 +8,7 @@
   },
   "include": [
     "jest.config.ts",
+    "test-environment.ts",
     "test-setup.ts",
     "test-fixtures/**/*.ts",
     "src/**/*.test.ts",
