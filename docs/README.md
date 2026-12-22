@@ -4,13 +4,13 @@
 
 Using the plugin? Start with the [documentation site](https://nx-astro.geekveti.ca/docs/guides/getting-started/) or the guides under Other documents. Changing this repository? Read this map first, then only the section indexes whose Covers match the paths you work on.
 
-| Section         | Index                                             | Covers                                                  | Purpose                                            |
-| --------------- | ------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------- |
-| Architecture    | [architecture/index.md](architecture/index.md)    | `**`                                                    | System shape, boundaries and cross-project flows   |
-| Technical       | [technical/index.md](technical/index.md)          | `apps/**`, `nx-astro/**`, `nx-astro-e2e/**`, `tools/**` | How each project works and why                     |
-| Maintenance     | [maintenance/index.md](maintenance/index.md)      | `.github/**`, `.ai/**`, workspace config at the root    | Setup, checks, CI, release, hosting and browser QA |
-| Decisions       | [decisions/index.md](decisions/index.md)          | `**`                                                    | Every decision by function and area                |
-| Decision briefs | [nx-astro-site](decision-briefs/nx-astro-site.md) | -                                                       | Confirmed product choices for the site             |
+| Section         | Index                                             | Covers                                                                                                                                                         | Purpose                                            |
+| --------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Architecture    | [architecture/index.md](architecture/index.md)    | `**`                                                                                                                                                           | System shape, boundaries and cross-project flows   |
+| Technical       | [technical/index.md](technical/index.md)          | `apps/**`, `nx-astro/**`, `nx-astro-e2e/**`, `tools/**`                                                                                                        | How each project works and why                     |
+| Maintenance     | [maintenance/index.md](maintenance/index.md)      | `.github/**`, `.ai/**`, workspace config at the root, `apps/site/src/analytics.mjs`, `apps/site/public/umami/**`, `apps/site/src/content/docs/docs/privacy.md` | Setup, checks, CI, release, hosting and browser QA |
+| Decisions       | [decisions/index.md](decisions/index.md)          | `**`                                                                                                                                                           | Every decision by function and area                |
+| Decision briefs | [nx-astro-site](decision-briefs/nx-astro-site.md) | -                                                                                                                                                              | Confirmed product choices for the site             |
 
 ## Other documents
 

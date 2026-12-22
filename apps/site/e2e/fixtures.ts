@@ -84,6 +84,28 @@ export const test = base.extend<{
 
 export { expect };
 
+/** Records every CSP violation and console error of the page. */
+export async function watch(page: Page): Promise<string[]> {
+  const problems: string[] = [];
+  await page.exposeFunction('reportCspViolation', (text: string) =>
+    problems.push(text),
+  );
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (event) =>
+      (
+        window as unknown as { reportCspViolation(text: string): void }
+      ).reportCspViolation(
+        `CSP: ${event.violatedDirective} blocked ${event.blockedURI || 'inline'} (${event.sample})`,
+      ),
+    );
+  });
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(`console: ${message.text()}`);
+  });
+  page.on('pageerror', (error) => problems.push(`page: ${error.message}`));
+  return problems;
+}
+
 /** Opens a docs page with a stored theme, as a returning reader does. */
 export async function openDocs(
   page: Page,

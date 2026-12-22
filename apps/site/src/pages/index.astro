@@ -1,5 +1,5 @@
 ---
-import { trackerAttributes } from '../analytics.mjs';
+import { privacyGuard, trackerAttributes } from '../analytics.mjs';
 import mark from '../assets/mark-dark.svg?url';
 import GeekveticaLink from '../components/GeekveticaLink.astro';
 import { PACKAGE, REPOSITORY, REPOSITORY_LABEL } from '../links.mjs';
@@ -118,6 +118,7 @@ const steps = [
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="nx-astro: Add Astro to your Nx monorepo." />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline set:html={privacyGuard} />
     <script is:inline {...trackerAttributes}></script>
     <script is:inline>
       document.documentElement.classList.add('js');

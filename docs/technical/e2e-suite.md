@@ -1,6 +1,6 @@
 ---
 covers: ['nx-astro-e2e/**']
-verified: dbd1347 2026-12-18
+verified: 5c0a522 2026-12-22
 status: current
 ---
 
@@ -16,9 +16,11 @@ Tests the published package as a user installs it. The long guide is [e2e-testin
 
 ## Invariants and contracts
 
-- The suite never changes the repository's files; everything happens in the temporary workspace, which `afterAll` deletes.
-- Commands run through [`test-utils.ts`](../../nx-astro-e2e/src/helpers/test-utils.ts), which return the command output for assertions.
+- The suite never changes the repository's tracked files. The global teardown removes the tarball from `dist/nx-astro` and the setup's temporary directory (the package copy and the pinned pnpm). Everything else happens in the temporary workspace, which `afterAll` deletes.
+- The pnpm suite runs its Nx commands through [`test-utils.ts`](../../nx-astro-e2e/src/helpers/test-utils.ts); the Bun suite has its own `bunx` wrapper. `runNxCommand` and `runPnpmCommand` throw when the command fails, and return its output only with `silent`; otherwise the output goes to the test log and they return an empty string.
 
 ## Failure modes
 
 - The `test-app` build cache test pre-warms the build first, because `@astrojs/check` is added to the workspace after that app was generated, so its first build changes the app's `package.json`. The `[266]` tests generate `cache-app` after every package is installed and check that its second build hits the cache with no warm-up.
+- The `[309]` tests import an app without a `tsconfig.json` and build a neighbour app. The build alone would not catch a root reference to the missing file: rolldown 1.4.0 fails on it with `Tsconfig not found`, 1.5.1 ignores it, and a new workspace gets the newest version. `tsc -b --dry` fails on it with both, so keep that check. Why there is no such reference: [DEC-TECH-001](../decisions/technical/DEC-TECH-001-no-root-reference-without-project-tsconfig.md).
+- Running the suite with `--skip-nx-cache` fails the `[266]` cache test, because the flag also reaches the Nx commands in the temporary workspace.

@@ -41,6 +41,29 @@ test('[273-S01] loads the Umami tracker on every page', () => {
   }
 });
 
+test('[277-AC1] checks Global Privacy Control before every send, on every page', () => {
+  for (const page of pages) {
+    const html = read(page);
+    const [tracker] = tags(html, 'script').filter(({ src }) => src === TRACKER);
+    const guard = tracker['data-before-send'];
+    assert.ok(guard, `${page}: the tracker has no before-send guard`);
+    const defined = html.indexOf(`window.${guard}=`);
+    assert.ok(
+      defined >= 0 && defined < html.indexOf(TRACKER),
+      `${page}: the guard is not defined before the tracker`,
+    );
+  }
+});
+
+test('[277-AC2] keeps query strings out of the statistics on every page', () => {
+  for (const page of pages) {
+    const [tracker] = tags(read(page), 'script').filter(
+      ({ src }) => src === TRACKER,
+    );
+    assert.equal(tracker['data-exclude-search'], 'true', page);
+  }
+});
+
 test('[273-S08] serves the pinned Umami tracker from the site itself', () => {
   for (const page of pages) {
     const trackers = tags(read(page), 'script').filter(({ src }) =>
@@ -141,6 +164,8 @@ test('[273-S05] explains what is counted on a Privacy page that every footer lin
     'cookies',
     'ip address',
     'do not track',
+    'global privacy control',
+    'query string',
     'page views',
     'install',
     'credit',

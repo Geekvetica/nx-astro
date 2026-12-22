@@ -5,6 +5,7 @@ import * as net from 'net';
 
 /**
  * Execute an Nx command in the test project directory
+ * @throws when the command fails
  */
 export function runNxCommand(
   command: string,
@@ -13,29 +14,18 @@ export function runNxCommand(
 ): string {
   const { silent = false, env = process.env } = options || {};
 
-  try {
-    const output = execSync(`pnpm exec nx ${command}`, {
-      cwd,
-      env,
-      encoding: 'utf-8',
-      stdio: silent ? 'pipe' : 'inherit',
-    });
-    return typeof output === 'string' ? output : '';
-  } catch (error: unknown) {
-    if (error instanceof Error && 'stdout' in error && 'stderr' in error) {
-      const execError = error as { stdout?: string; stderr?: string };
-      return (execError.stdout || '') + (execError.stderr || '');
-    }
-    if (error instanceof Error) {
-      console.error(`Command failed: pnpm exec nx ${command}`);
-      console.error(error.message);
-    }
-    throw error;
-  }
+  const output = execSync(`pnpm exec nx ${command}`, {
+    cwd,
+    env,
+    encoding: 'utf-8',
+    stdio: silent ? 'pipe' : 'inherit',
+  });
+  return typeof output === 'string' ? output : '';
 }
 
 /**
  * Execute a pnpm command in the test project directory
+ * @throws when the command fails
  */
 export function runPnpmCommand(
   command: string,
@@ -44,21 +34,13 @@ export function runPnpmCommand(
 ): string {
   const { silent = false, env = process.env } = options || {};
 
-  try {
-    const output = execSync(`pnpm ${command}`, {
-      cwd,
-      env,
-      encoding: 'utf-8',
-      stdio: silent ? 'pipe' : 'inherit',
-    });
-    return typeof output === 'string' ? output : '';
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      console.error(`Command failed: pnpm ${command}`);
-      console.error(error.message);
-    }
-    throw error;
-  }
+  const output = execSync(`pnpm ${command}`, {
+    cwd,
+    env,
+    encoding: 'utf-8',
+    stdio: silent ? 'pipe' : 'inherit',
+  });
+  return typeof output === 'string' ? output : '';
 }
 
 /**

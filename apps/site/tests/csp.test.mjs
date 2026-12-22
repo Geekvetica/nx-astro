@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { ServerResponse, createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -14,6 +15,7 @@ import {
 } from '../src/csp-hashes.mjs';
 import { STATS_HOST } from '../src/analytics.mjs';
 import {
+  alwaysSend,
   readSecurityHeaders,
   securityHeaders,
 } from '../tools/security-headers.mjs';
@@ -76,10 +78,15 @@ test('[271-S02] the snippet allows exactly the inline scripts of every page', ()
   assert.deepEqual(allowed, [...used].sort(), 'the snippet lists stale hashes');
 });
 
-const NGINX_CONF = `add_header Cache-Control $site_cache_control always;
+const NGINX_CONF = `server {
+    add_header Cache-Control $site_cache_control always;
     add_header X-Frame-Options "SAMEORIGIN" always;
     add_header Content-Security-Policy "script-src 'self' $csp_script_hashes" always;
+}
 `;
+/** The headers of a config whose server block holds `body`. */
+const serverHeaders = (body) =>
+  securityHeaders(`server {\n${body}\n}\n`, snippet(["'sha256-a'"]));
 
 test('[271-S08] resolves the nginx security headers with the built hashes', () => {
   assert.deepEqual(securityHeaders(NGINX_CONF, snippet(["'sha256-a'"])), {
@@ -112,27 +119,188 @@ test('[271-S08] refuses a snippet that holds anything but the hash line', () => 
 
 test('[271-S08] refuses a header with an nginx variable it cannot resolve', () => {
   assert.throws(
-    () =>
-      securityHeaders(
-        'add_header X-Test "$unknown" always;',
-        snippet(["'sha256-a'"]),
-      ),
+    () => serverHeaders('add_header X-Test "$unknown" always;'),
     /X-Test uses \$unknown/,
+  );
+  assert.throws(
+    () => serverHeaders('add_header X-Test "${unknown}" always;'),
+    /X-Test uses \$\{unknown/,
   );
 });
 
-test('[271-S08] refuses an add_header line it would otherwise skip', () => {
+test('[271-S08] refuses an add_header it cannot read exactly', () => {
   for (const line of [
     'add_header X-Test "a";',
-    'add_header X-Test "a"\n      always;',
-    'location / { add_header X-Test "a" always; }',
-    'add_header X-A "a" always; add_header X-B "b" always;',
+    'add_header X-Test "a" always',
+    'add_header X-Test always;',
+    'add_header X-Test "" always;',
+    'add_header X-Test "a\\"b" always;',
+    'add_header X-Test "a\nb" always;',
   ]) {
+    assert.throws(() => serverHeaders(line), /add_header/, line);
+  }
+});
+
+test('reads add_header in any layout that nginx accepts', () => {
+  assert.deepEqual(
+    serverHeaders(
+      `add_header X-A "a"\n  always; add_header X-B 'b' always; add_header X-C c always;`,
+    ),
+    { 'X-A': 'a', 'X-B': 'b', 'X-C': 'c' },
+  );
+});
+
+test('refuses an add_header in a one-line block', () => {
+  assert.throws(
+    () => serverHeaders('location / { add_header X-Test "a" always; }'),
+    /add_header in server > location/,
+  );
+});
+
+test('refuses an add_header in a multi-line block', () => {
+  for (const block of ['location /docs/', 'location ~ "^/v\\d{1}/"', 'if ($x)'])
     assert.throws(
-      () => securityHeaders(line, snippet(["'sha256-a'"])),
-      /is not one add_header <Name> "<value>" always; line/,
-      line,
+      () =>
+        serverHeaders(
+          `add_header X-A "a" always;\n${block} {\n  add_header X-B "b" always;\n}`,
+        ),
+      /add_header in server > (location|if)/,
+      block,
     );
+});
+
+test('refuses an add_header in a nested block', () => {
+  assert.throws(
+    () =>
+      serverHeaders(
+        'location / {\n  limit_except GET {\n    deny all;\n  }\n  add_header X-A "a" always;\n}',
+      ),
+    /add_header in server > location/,
+  );
+});
+
+test('refuses an add_header outside the server block', () => {
+  assert.throws(
+    () =>
+      securityHeaders(
+        'add_header X-A "a" always;\nserver {\n}\n',
+        snippet(["'sha256-a'"]),
+      ),
+    /add_header in the top level/,
+  );
+});
+
+test('refuses a directive that changes how add_header is inherited', () => {
+  assert.throws(
+    () => serverHeaders('location / {\n  add_header_inherit off;\n}'),
+    /add_header_inherit/,
+  );
+});
+
+test('refuses an add_header that a missing semicolon hides', () => {
+  for (const body of [
+    'add_header X-A "a" always\nlocation / {\n}',
+    'server_tokens off\nadd_header X-A "a" always;',
+  ])
+    assert.throws(() => serverHeaders(body), /no ; .*add_header/, body);
+});
+
+test('reads quoted directive and header names as nginx does', () => {
+  assert.deepEqual(
+    serverHeaders(`"add_header" "X-A" "a" always;\nadd_header 'X-B' b always;`),
+    { 'X-A': 'a', 'X-B': 'b' },
+  );
+  assert.throws(
+    () => serverHeaders(`location / {\n  'add_header' X-A "a" always;\n}`),
+    /add_header in server > location/,
+  );
+  assert.throws(
+    () => serverHeaders('add_header "X A" "a" always;'),
+    /is not add_header <Name>/,
+  );
+});
+
+test('refuses a second server block', () => {
+  assert.throws(
+    () =>
+      securityHeaders(
+        'server {\n  add_header X-A "a" always;\n}\nserver {\n  add_header X-B "b" always;\n}\n',
+        snippet(["'sha256-a'"]),
+      ),
+    /more than one server block/,
+  );
+});
+
+test('refuses a header that is set twice', () => {
+  assert.throws(
+    () =>
+      serverHeaders('add_header X-A "a" always;\nadd_header x-a "b" always;'),
+    /x-a twice/,
+  );
+});
+
+test('refuses an include other than the hash snippet', () => {
+  assert.throws(
+    () => serverHeaders('include /etc/nginx/more.conf;'),
+    /includes \/etc\/nginx\/more\.conf/,
+  );
+  assert.deepEqual(
+    serverHeaders(
+      'include /usr/share/nginx/html/_nginx/csp-script-hashes.conf;',
+    ),
+    {},
+  );
+});
+
+test('keeps a # inside a quoted value', () => {
+  assert.deepEqual(
+    serverHeaders(
+      `add_header X-A "a # b" always; # add_header X-No "no" always;\nadd_header X-B 'b#c' always;\nadd_header X-C c#d always;`,
+    ),
+    { 'X-A': 'a # b', 'X-B': 'b#c', 'X-C': 'c#d' },
+  );
+});
+
+test('ignores braces, semicolons and add_header in comments and strings', () => {
+  assert.deepEqual(
+    serverHeaders(
+      `# } add_header X-No "no" always;\nadd_header X-A "a; } b {" always;\nadd_header X-B "add_header" always;`,
+    ),
+    { 'X-A': 'a; } b {', 'X-B': 'add_header' },
+  );
+});
+
+test('sends the nginx values over headers that the server sets itself', async () => {
+  class Response extends ServerResponse {}
+  alwaysSend(Response.prototype, { 'X-A': 'nginx' });
+  const own = { 'x-a': 'own', 'X-Own': 'kept' };
+  const responders = {
+    setHeader: (response) => {
+      response.setHeader('x-a', 'own');
+      response.setHeader('X-Own', 'kept');
+      response.end();
+    },
+    object: (response) => response.writeHead(200, own).end(),
+    reason: (response) => response.writeHead(200, 'Fine', own).end(),
+    array: (response) =>
+      response.writeHead(200, Object.entries(own).flat()).end(),
+  };
+  let respond;
+  const server = createServer({ ServerResponse: Response }, (_, response) =>
+    respond(response),
+  );
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    for (const [form, responder] of Object.entries(responders)) {
+      respond = responder;
+      const response = await fetch(
+        `http://127.0.0.1:${server.address().port}/`,
+      );
+      assert.equal(response.headers.get('x-a'), 'nginx', form);
+      assert.equal(response.headers.get('x-own'), 'kept', form);
+    }
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
   }
 });
 
