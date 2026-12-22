@@ -38,7 +38,8 @@ const unquote = (word) => word.replace(/^(["'])(.*)\1$/, '$2');
 /**
  * Every directive that ends with a semicolon, with the names of the blocks
  * around it, outermost first. Its own name is unquoted, the other words are
- * as written. Throws where a missing semicolon would hide an `add_header`.
+ * as written. Throws where a missing semicolon would hide an `add_header`,
+ * and on a second `server` block.
  *
  * @param {string} nginxConf
  * @returns {{ words: string[], blocks: string[] }[]}
@@ -47,6 +48,7 @@ function directives(nginxConf) {
   const found = [];
   /** @type {string[]} */
   const blocks = [];
+  let servers = 0;
   /** @type {string[]} */
   let words = [];
   const refuseUnfinished = () => {
@@ -68,6 +70,9 @@ function directives(nginxConf) {
       words = [];
     } else if (token === '{') {
       refuseHidden(0);
+      // Each server sends only its own headers; the preview server is one.
+      if (words[0] === 'server' && servers++ > 0)
+        throw new Error('nginx.conf has more than one server block');
       blocks.push(words[0]);
       words = [];
     } else if (token === '}') {

@@ -219,6 +219,17 @@ test('reads quoted directive and header names as nginx does', () => {
   );
 });
 
+test('refuses a second server block', () => {
+  assert.throws(
+    () =>
+      securityHeaders(
+        'server {\n  add_header X-A "a" always;\n}\nserver {\n  add_header X-B "b" always;\n}\n',
+        snippet(["'sha256-a'"]),
+      ),
+    /more than one server block/,
+  );
+});
+
 test('refuses a header that is set twice', () => {
   assert.throws(
     () =>
@@ -262,29 +273,30 @@ test('sends the nginx values over headers that the server sets itself', async ()
   class Response extends ServerResponse {}
   alwaysSend(Response.prototype, { 'X-A': 'nginx' });
   const own = { 'x-a': 'own', 'X-Own': 'kept' };
-  const respond = {
-    '/setHeader': (response) => {
+  const responders = {
+    setHeader: (response) => {
       response.setHeader('x-a', 'own');
       response.setHeader('X-Own', 'kept');
       response.end();
     },
-    '/object': (response) => response.writeHead(200, own).end(),
-    '/reason': (response) => response.writeHead(200, 'Fine', own).end(),
-    '/array': (response) =>
+    object: (response) => response.writeHead(200, own).end(),
+    reason: (response) => response.writeHead(200, 'Fine', own).end(),
+    array: (response) =>
       response.writeHead(200, Object.entries(own).flat()).end(),
   };
-  const server = createServer(
-    { ServerResponse: Response },
-    (request, response) => respond[request.url](response),
+  let respond;
+  const server = createServer({ ServerResponse: Response }, (_, response) =>
+    respond(response),
   );
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   try {
-    for (const path of Object.keys(respond)) {
+    for (const [form, responder] of Object.entries(responders)) {
+      respond = responder;
       const response = await fetch(
-        `http://127.0.0.1:${server.address().port}${path}`,
+        `http://127.0.0.1:${server.address().port}/`,
       );
-      assert.equal(response.headers.get('x-a'), 'nginx', path);
-      assert.equal(response.headers.get('x-own'), 'kept', path);
+      assert.equal(response.headers.get('x-a'), 'nginx', form);
+      assert.equal(response.headers.get('x-own'), 'kept', form);
     }
   } finally {
     await new Promise((resolve) => server.close(resolve));
