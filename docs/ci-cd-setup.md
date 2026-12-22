@@ -364,7 +364,7 @@ Invariants, checked by `nx-astro/src/workspace-ci-config.spec.ts` (269-S03 to 26
 
 - Only the publish job has write permissions (packages, attestations and the OIDC token that signs the attestation), and it runs no package manager; the Dockerfile only copies files.
 - The registry receives the exact image the smoke test ran against: the publish job loads it from the image job's artifact and refuses an image ID other than the tested one. It sets up no Buildx and runs no `docker build`, `pull` or `run`, so the token-holding job pulls no image, not even a BuildKit container, and it checks out no code. Why: [DEC-OPS-005](decisions/maintenance/DEC-OPS-005-publish-the-tested-site-image.md).
-- The attestation names the digest that the push reported. The job fails when the two tags were not pushed as one digest, or when the attestation fails. Why an attestation and not cosign: [DEC-OPS-008](decisions/maintenance/DEC-OPS-008-attest-the-site-image.md).
+- The attestation names the digest that the push reported. The job fails when the two tags were not pushed as one digest, or when the attestation fails. A newer push never cancels a run that started on `main`, so no run stops between the push and the attestation. Why an attestation and not cosign: [DEC-OPS-008](decisions/maintenance/DEC-OPS-008-attest-the-site-image.md).
 - No `pull_request_target` or `workflow_run` trigger, so pull requests from forks never get a write token.
 - Every action is pinned to a commit SHA and the nginx base image to a digest. Dependabot updates both.
 

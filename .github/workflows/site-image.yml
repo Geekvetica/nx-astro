@@ -45,9 +45,11 @@ on:
     paths: *site-paths
   workflow_dispatch:
 
+# A run on main is never cancelled once it started: cancelled between the push
+# and the attestation, it would leave an unattested image on GHCR.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read

@@ -282,6 +282,15 @@ describe('site image workflow', () => {
     expect(attestStep).not.toMatch(/^ {8}(?:if|continue-on-error):/m);
   });
 
+  it('cancels superseded runs only outside main, so a pushed image always gets its attestation', () => {
+    const concurrency = readBlock(siteImage, 'concurrency', 0);
+
+    expect(concurrency?.trim().split(/\n */)).toEqual([
+      'group: ${{ github.workflow }}-${{ github.ref }}',
+      "cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}",
+    ]);
+  });
+
   it('fails the publish job unless both tags were pushed as one digest', () => {
     const push = publish.indexOf('- name: Push the tested image\n');
     const output = publish.indexOf('echo "digest=$digest"');
