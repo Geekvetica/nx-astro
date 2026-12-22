@@ -1,39 +1,52 @@
 import {
   closeSync,
   copyFileSync,
+  cpSync,
   createReadStream,
   mkdtempSync,
   openSync,
   readFileSync,
   rmSync,
 } from 'fs';
-import { open, readFile } from 'fs/promises';
+import { cp, open, readFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 /**
  * Not part of the suite: `workspace-reads.spec.ts` runs it in its own jest
- * and expects `test-setup.ts` to fail it. Each file is read in another way.
+ * and expects `test-setup.ts` to fail it. That spec also creates the files
+ * read here, and each one is read in another way.
  */
 const workspaceRoot = join(__dirname, '..', '..');
+const unhashed = process.env.UNHASHED_READS_DIR as string;
 
 describe('a spec that reads workspace files', () => {
+  let outside: string;
+
+  beforeEach(() => {
+    outside = mkdtempSync(join(tmpdir(), 'unhashed-reads-'));
+  });
+
+  afterEach(() => {
+    rmSync(outside, { recursive: true });
+  });
+
   it('reads files that are not inputs', async () => {
-    readFileSync(join(workspaceRoot, 'LICENSE'), 'utf-8');
-    await readFile(pathToFileURL(join(workspaceRoot, 'README.md')));
-    closeSync(openSync(join(workspaceRoot, 'RELEASING.md'), 'r'));
-    for await (const chunk of createReadStream(
-      join(workspaceRoot, 'CONTRIBUTING.md'),
-    )) {
+    readFileSync(join(unhashed, 'read-sync.txt'), 'utf-8');
+    await readFile(pathToFileURL(join(unhashed, 'read-promise.txt')));
+    closeSync(openSync(join(unhashed, 'open-sync.txt'), 'r'));
+    for await (const chunk of createReadStream(join(unhashed, 'stream.txt'))) {
       expect(chunk).toBeDefined();
     }
-    await (await open(join(workspaceRoot, 'SUPPORT.md'))).close();
-    const outside = mkdtempSync(join(tmpdir(), 'unhashed-reads-'));
-    copyFileSync(join(workspaceRoot, 'SECURITY.md'), join(outside, 'copy.md'));
-    rmSync(outside, { recursive: true });
+    await (await open(join(unhashed, 'open-promise.txt'))).close();
+    copyFileSync(join(unhashed, 'copy-file.txt'), join(outside, 'copy.txt'));
+    cpSync(join(unhashed, 'cp-file.txt'), join(outside, 'cp.txt'));
+    await cp(join(unhashed, 'cp-directory'), join(outside, 'cp-directory'), {
+      recursive: true,
+    });
     // An import does not go through the fs functions a spec can call
-    jest.requireActual('../../tsconfig.json');
+    jest.requireActual(join(unhashed, 'import.json'));
   });
 
   it('reads files that need no new input', () => {
@@ -41,7 +54,7 @@ describe('a spec that reads workspace files', () => {
     readFileSync(join(__dirname, '..', 'package.json'), 'utf-8');
     readFileSync(join(workspaceRoot, 'node_modules', 'nx', 'package.json'));
     expect(() => readFileSync(join(workspaceRoot, 'missing.txt'))).toThrow();
-    // Opened only to write, and left as it is
-    closeSync(openSync(join(workspaceRoot, 'CHANGELOG.md'), 'a'));
+    // Opened only to write
+    closeSync(openSync(join(unhashed, 'written.txt'), 'a'));
   });
 });

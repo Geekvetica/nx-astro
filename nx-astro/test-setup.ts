@@ -10,9 +10,8 @@ import { fileURLToPath } from 'node:url';
 
 // require() returns the object the specs and the plugin call through; an
 // import would give this file a copy, and replacing its functions no effect
- 
 const fs = require('node:fs') as typeof import('node:fs');
-const { readFileSync, statSync } = fs;
+const { readdirSync, readFileSync, statSync } = fs;
 
 const workspaceRoot = resolve(__dirname, '..');
 const unhashedDirectories = ['.git', '.nx', 'node_modules'];
@@ -31,6 +30,19 @@ function recordRead(path: unknown): void {
   }
 }
 
+/** `cp` also copies directories, and need not call the functions below. */
+function recordCopy(source: unknown): void {
+  recordRead(source);
+  const directory = source as string | URL;
+  if (statSync(directory, { throwIfNoEntry: false })?.isDirectory()) {
+    const root =
+      directory instanceof URL ? fileURLToPath(directory) : directory;
+    readdirSync(root, { encoding: 'utf-8', recursive: true }).forEach((name) =>
+      recordRead(join(root, name)),
+    );
+  }
+}
+
 function opensForReading(flags: unknown): boolean {
   return typeof flags === 'number'
     ? (flags & fs.constants.O_WRONLY) === 0
@@ -42,12 +54,12 @@ const restore: (() => void)[] = [];
 function watch(
   target: object,
   name: string,
-  isRead: (args: unknown[]) => boolean = () => true,
+  record: (args: unknown[]) => void = ([path]) => recordRead(path),
 ): void {
   const functions = target as Record<string, (...args: unknown[]) => unknown>;
   const original = functions[name];
   functions[name] = function (this: unknown, ...args: unknown[]) {
-    if (isRead(args)) recordRead(args[0]);
+    record(args);
     return original.apply(this, args);
   };
   restore.push(() => {
@@ -62,10 +74,17 @@ for (const name of ['readFile', 'copyFile']) {
 }
 watch(fs, 'createReadStream');
 
-const opensToRead = ([, flags]: unknown[]) => opensForReading(flags);
-watch(fs, 'open', opensToRead);
-watch(fs, 'openSync', opensToRead);
-watch(fs.promises, 'open', opensToRead);
+const recordOpen = ([path, flags]: unknown[]) => {
+  if (opensForReading(flags)) recordRead(path);
+};
+watch(fs, 'open', recordOpen);
+watch(fs, 'openSync', recordOpen);
+watch(fs.promises, 'open', recordOpen);
+
+const recordCp = ([source]: unknown[]) => recordCopy(source);
+watch(fs, 'cp', recordCp);
+watch(fs, 'cpSync', recordCp);
+watch(fs.promises, 'cp', recordCp);
 
 afterAll(() => {
   // The worker shares these functions with the next spec file
