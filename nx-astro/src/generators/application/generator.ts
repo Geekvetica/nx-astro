@@ -17,6 +17,7 @@ import {
 import {
   getWorkspaceAliasesForProject,
   renderProjectPaths,
+  rootTsconfigSetsBaseUrl,
 } from './utils/workspace-aliases';
 import { createProjectConfig } from '../import/utils/create-project-config';
 import { NormalizedImportOptions } from '../import/utils/normalize-options';
@@ -147,12 +148,13 @@ function getTemplateSubstitutions(
   tree: Tree,
   projectName: string,
   projectRoot: string,
-): Record<string, string> {
+): Record<string, string | boolean> {
   return {
     projectName,
     projectRoot,
     offsetFromRoot: offsetFromRoot(projectRoot),
     rootTsconfig: getRootTsconfigToExtend(tree),
+    rootSetsBaseUrl: rootTsconfigSetsBaseUrl(tree),
     paths: renderProjectPaths(getWorkspaceAliasesForProject(tree, projectRoot)),
     className: projectName
       .split('-')

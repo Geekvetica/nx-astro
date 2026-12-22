@@ -360,6 +360,35 @@ describe('nx-astro e2e', () => {
     });
   });
 
+  // Before the check executor tests, which replace the TypeScript version that
+  // create-nx-workspace installed: 6.0 rejects options that 5.9 accepts.
+  describe('[318] plain tsc -b in the workspace', () => {
+    it('[318] passes for a new application', () => {
+      logStep('Type checking the workspace with tsc -b...');
+      expect(() => {
+        runPnpmCommand('exec tsc -b', projectDirectory);
+      }).not.toThrow();
+    });
+
+    it('[318] reports a type error in the application', () => {
+      const brokenFile = `${testAppDir}/src/broken.ts`;
+      writeFile(
+        brokenFile,
+        `export const count: number = 'one';\n`,
+        projectDirectory,
+      );
+
+      try {
+        logStep('Type checking a type error with tsc -b...');
+        expect(() => {
+          runPnpmCommand('exec tsc -b', projectDirectory, { silent: true });
+        }).toThrow();
+      } finally {
+        rmSync(join(projectDirectory, brokenFile));
+      }
+    });
+  });
+
   describe('check executor', () => {
     beforeAll(() => {
       // Install @astrojs/check as a prerequisite.
@@ -780,7 +809,7 @@ export default defineConfig({});
     it('[309] leaves every root tsconfig reference readable for TypeScript', () => {
       // The build below no longer proves this alone: rolldown 1.4.0 fails on a
       // reference it cannot read, 1.5.1 ignores it, and tsc fails on it. --dry
-      // skips the type check, which a generated app does not pass under tsc.
+      // skips the type check, which the app imported above does not pass.
       logStep('Resolving the root project references with tsc...');
       expect(() => {
         runPnpmCommand('exec tsc -b --dry', projectDirectory);

@@ -1,6 +1,7 @@
 import { Tree, joinPathFragments, readJson } from '@nx/devkit';
 import { posix } from 'path';
 import {
+  EffectivePaths,
   TsconfigPaths,
   TsconfigReader,
   readEffectivePaths,
@@ -17,7 +18,8 @@ interface RootPaths {
 
 /**
  * Returns the workspace's path aliases, rebased so that they are valid in a
- * tsconfig.json located in `projectRoot` whose `baseUrl` is that directory.
+ * tsconfig.json located in `projectRoot` that resolves `paths` from its own
+ * directory (see `rootTsconfigSetsBaseUrl`).
  *
  * A project tsconfig that declares its own `paths` replaces the inherited
  * ones, so the workspace aliases have to be copied into it to stay usable.
@@ -84,14 +86,21 @@ function isUnrebasable(path: string): boolean {
   );
 }
 
-function readRootPaths(tree: Tree): RootPaths | undefined {
-  const rootConfig = getRootTsconfigToExtend(tree);
-  if (!tree.exists(rootConfig)) return undefined;
+/**
+ * Whether projects inherit a `baseUrl` from the workspace. TypeScript resolves
+ * `paths` against it, so a project with its own `paths` must then set its own
+ * `baseUrl`. Otherwise it should set none: TypeScript 6 deprecates the option.
+ */
+export function rootTsconfigSetsBaseUrl(tree: Tree): boolean {
+  return readRootTsconfig(tree).baseUrl !== undefined;
+}
 
-  const { paths, pathsDir, baseUrl } = readEffectivePaths(
-    treeReader(tree),
-    rootConfig,
-  );
+function readRootTsconfig(tree: Tree): EffectivePaths {
+  return readEffectivePaths(treeReader(tree), getRootTsconfigToExtend(tree));
+}
+
+function readRootPaths(tree: Tree): RootPaths | undefined {
+  const { paths, pathsDir, baseUrl } = readRootTsconfig(tree);
   return paths && pathsDir
     ? { paths, baseDir: baseUrl ?? pathsDir }
     : undefined;

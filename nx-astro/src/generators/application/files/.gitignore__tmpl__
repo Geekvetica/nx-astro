@@ -1,6 +1,7 @@
 # build output
 dist/
 .astro/
+*.tsbuildinfo
 
 # dependencies
 node_modules/

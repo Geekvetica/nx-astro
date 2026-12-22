@@ -1,6 +1,6 @@
 ---
 covers: ['apps/site/**']
-verified: 750526b 2026-12-22
+verified: b2968fd 2026-12-22
 status: current
 ---
 

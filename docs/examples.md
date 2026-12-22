@@ -471,10 +471,9 @@ Configure imports in `tsconfig.base.json`:
 ```json
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
-      "@my-org/shared-ui": ["libs/shared-ui/src/index.ts"],
-      "@my-org/shared-ui/*": ["libs/shared-ui/src/*"]
+      "@my-org/shared-ui": ["./libs/shared-ui/src/index.ts"],
+      "@my-org/shared-ui/*": ["./libs/shared-ui/src/*"]
     }
   }
 }
