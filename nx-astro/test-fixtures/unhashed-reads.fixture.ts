@@ -51,7 +51,17 @@ describe('a spec that reads workspace files', () => {
     await cp(join(unhashed, 'cp-directory'), join(outside, 'cp-directory'), {
       recursive: true,
     });
-    // An import does not go through the fs functions a spec can call
+  });
+
+  // Jest drops the first two module registries before the check runs
+  it('imports files that are not inputs', () => {
+    jest.isolateModules(() => {
+      jest.requireActual(join(unhashed, 'import-isolated.js'));
+      jest.requireActual(join(unhashed, 'import-isolated.json'));
+    });
+    jest.requireActual(join(unhashed, 'import-reset.js'));
+    jest.requireActual(join(unhashed, 'import-reset.json'));
+    jest.resetModules();
     jest.requireActual(join(unhashed, 'import.json'));
   });
 
@@ -60,7 +70,7 @@ describe('a spec that reads workspace files', () => {
     readFileSync(join(__dirname, '..', 'package.json'), 'utf-8');
     readFileSync(join(workspaceRoot, 'node_modules', 'nx', 'package.json'));
     expect(() => readFileSync(join(workspaceRoot, 'missing.txt'))).toThrow();
-    // Opened only to write
+    // Exists, but is opened only to write
     closeSync(openSync(join(unhashed, 'written.txt'), 'a'));
   });
 });

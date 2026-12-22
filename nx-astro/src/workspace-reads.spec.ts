@@ -51,6 +51,10 @@ describe('workspace files the specs read', () => {
     'copy-file.txt',
     'cp-directory/nested/file.txt',
     'cp-file.txt',
+    'import-isolated.js',
+    'import-isolated.json',
+    'import-reset.js',
+    'import-reset.json',
     'import.json',
     'open-append.txt',
     'open-promise.txt',
@@ -64,7 +68,7 @@ describe('workspace files the specs read', () => {
   beforeEach(() => {
     mkdirSync(ignored, { recursive: true });
     unhashed = mkdtempSync(join(ignored, 'unhashed-reads-'));
-    for (const file of files) {
+    for (const file of [...files, 'written.txt']) {
       mkdirSync(dirname(join(unhashed, file)), { recursive: true });
       writeFileSync(join(unhashed, file), '{}');
     }
@@ -81,7 +85,7 @@ describe('workspace files the specs read', () => {
     const named = output.match(/^ +- \{workspaceRoot\}\/.+$/gm) ?? [];
 
     // The reads fail the spec file, not a test in it
-    expect(output).toMatch(/2 passed, 2 total/);
+    expect(output).toMatch(/3 passed, 3 total/);
     expect(status).toBe(1);
     expect([...new Set(named.map((line) => line.trim()))]).toEqual(
       files.map(
