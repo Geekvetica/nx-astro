@@ -120,7 +120,7 @@ apps/my-app/
 ├── public/                       # Static assets
 │   └── favicon.svg
 ├── astro.config.mjs              # Astro configuration (static output)
-├── tsconfig.base.json            # Extends the workspace base config
+├── tsconfig.base.json            # Extends the workspace base config and Astro's strict preset
 ├── tsconfig.json                 # Astro TypeScript configuration
 ├── package.json
 ├── project.json                  # Nx targets
@@ -129,7 +129,7 @@ apps/my-app/
 
 ### Workspace TypeScript Configuration
 
-The generated project extends the root `tsconfig.base.json`. If the workspace has none, the generator creates it, unless a root `tsconfig.json` already holds the workspace options; then the project extends that file.
+The generated project extends the root `tsconfig.base.json`. If the workspace has none, the generator creates it, unless a root `tsconfig.json` already holds the workspace options; then the project extends that file. It also extends `astro/tsconfigs/strict`, which wins over the workspace options, so a new app passes a plain `tsc -b`. `tsc` does not check the code inside `.astro` files; `nx check` does.
 
 The generator also copies the workspace's path aliases into the app's own `tsconfig.json` `paths` at generation time. The app's `paths` replaces the workspace's `paths`, so an alias for a library created later must be added to the app's `tsconfig.json` by hand.
 

@@ -485,7 +485,6 @@ Configure TypeScript for Astro projects using `tsconfig.json`.
     "noEmit": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }
@@ -546,7 +545,7 @@ In a monorepo, extend the workspace `tsconfig.base.json`:
     "module": "ESNext",
     "lib": ["ESNext"],
     "paths": {
-      "@shared/*": ["libs/shared/src/*"]
+      "@shared/*": ["./libs/shared/src/*"]
     }
   }
 }
@@ -653,7 +652,6 @@ Configure path aliases for cleaner imports.
 ```json
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
       "@components/*": ["./src/components/*"],
@@ -688,10 +686,9 @@ In workspace root `tsconfig.base.json`:
 ```json
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
-      "@my-org/shared-ui": ["libs/shared-ui/src/index.ts"],
-      "@my-org/utils": ["libs/utils/src/index.ts"]
+      "@my-org/shared-ui": ["./libs/shared-ui/src/index.ts"],
+      "@my-org/utils": ["./libs/utils/src/index.ts"]
     }
   }
 }
@@ -1012,7 +1009,7 @@ nx show project my-app --web
 If imports fail:
 
 1. Check `tsconfig.json` has correct paths
-2. Ensure `baseUrl` is set
+2. Check whether the workspace config sets `baseUrl`: TypeScript resolves `paths` against it. Remove it there, because TypeScript 6 deprecates the option, or set `"baseUrl": "."` in the project while the workspace keeps it. Without a `baseUrl`, write paths that start with `./` or `../`
 3. Restart TypeScript server in your IDE
 4. Clear Nx cache: `nx reset`
 

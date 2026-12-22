@@ -9,7 +9,7 @@ sidebar:
 nx check my-app
 ```
 
-Runs `astro check`. The `check` target depends on `sync`, so the generated types are up to date, and it is cached.
+Runs `astro check`, which checks `.astro` files as well as `.ts` files. A plain `tsc -b` skips the code inside `.astro` files. The `check` target depends on `sync`, so the generated types are up to date, and it is cached.
 
 The workspace needs `@astrojs/check` and `typescript`. When `@astrojs/check` is missing, the executor stops and prints the install command for your package manager.
 

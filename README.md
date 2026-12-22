@@ -264,11 +264,11 @@ nx-astro uses a **hybrid TypeScript configuration** approach that provides the b
 
 #### Hybrid Configuration Structure
 
-Generated projects include two TypeScript configuration files:
+Generated projects include two TypeScript configuration files. The examples show an app from the application generator:
 
 ```
 project-root/
-├── tsconfig.base.json   # Extends workspace base, adds Astro-specific JSX settings
+├── tsconfig.base.json   # Extends the workspace base and, in generated apps, Astro's strict preset
 └── tsconfig.json        # Extends local base, adds Astro-specific configuration
 ```
 
@@ -276,7 +276,7 @@ project-root/
 
 ```json
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": ["../../tsconfig.base.json", "astro/tsconfigs/strict"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react"
@@ -292,13 +292,16 @@ project-root/
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist"],
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }
   }
 }
 ```
+
+Astro's preset comes last, so its module settings and `strict` win over the workspace's. A new app passes a plain `tsc -b` in the workspace root. `tsc` does not check the code inside `.astro` files, so keep running `nx check` as the full type check. When the workspace's own config sets `baseUrl`, the app sets `"baseUrl": "."` too, because TypeScript resolves `paths` against it; TypeScript 6 then reports the option as deprecated (`TS5101`) until you remove it from both.
+
+The import generator does not add Astro's preset, and it always sets `baseUrl`, so an imported project may not pass `tsc -b`.
 
 When the application generator creates an app, it copies the workspace's path aliases into the app's own `tsconfig.json` `paths`, next to `@/*`. The import generator does the same and merges them with the project's own `paths` (including those it inherits through `extends`). The project's own alias wins, except that a workspace alias or `@/*` is kept when the project's own alias for the same name points outside the project folder. The app's `paths` replaces the workspace's `paths` instead of merging with it, so an alias for a library created later is not visible to the app until you add it to the app's `tsconfig.json` by hand. See [Sharing Code Between Apps](#how-do-i-share-components-between-astro-apps).
 

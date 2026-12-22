@@ -47,7 +47,7 @@ src/env.d.ts
 astro.config.mjs     outDir: '../../dist/apps/marketing'
 package.json
 project.json         dev, build, preview, check, sync
-tsconfig.base.json   extends the workspace config
+tsconfig.base.json   extends the workspace and Astro's strict
 tsconfig.json        copies the workspace aliases`;
 
 const importOptions = `--source       path to the existing project (required)
@@ -82,7 +82,6 @@ const tsconfig = `{
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist"],
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@acme/ui/*": ["../../libs/ui/src/*"],
       "@/*": ["./src/*"]

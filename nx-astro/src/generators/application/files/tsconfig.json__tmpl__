@@ -2,8 +2,8 @@
   "extends": "./tsconfig.base.json",
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist"],
-  "compilerOptions": {
-    "baseUrl": ".",
+  "compilerOptions": {<% if (rootSetsBaseUrl) { %>
+    "baseUrl": ".",<% } %>
     "paths": <%- paths %>
   }
 }

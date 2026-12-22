@@ -120,7 +120,6 @@ cat tsconfig.base.json
 cat apps/my-app/tsconfig.json
 # {
 #   "compilerOptions": {
-#     "baseUrl": ".",
 #     "paths": {
 #       "@/*": ["./src/*"],
 #       "@my-org/shared": ["../../libs/shared/src/index.ts"]
@@ -406,7 +405,6 @@ cat apps/my-app/tsconfig.json
 # Verify tsconfig.json has paths configured
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }

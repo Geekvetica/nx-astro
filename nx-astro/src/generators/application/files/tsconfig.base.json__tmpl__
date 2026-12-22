@@ -1,5 +1,8 @@
 {
-  "extends": "<%= offsetFromRoot %><%= rootTsconfig %>",
+  "extends": [
+    "<%= offsetFromRoot %><%= rootTsconfig %>",
+    "astro/tsconfigs/strict"
+  ],
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react"

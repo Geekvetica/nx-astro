@@ -45,13 +45,12 @@ Give it an alias for the whole workspace:
 
 The `paths` of a `tsconfig.json` replace inherited ones. The application and import generators therefore copy the aliases of the workspace into each new app. An app that existed before the library needs the alias by hand:
 
-```json title="apps/my-app/tsconfig.json" {3,9}
+```json title="apps/my-app/tsconfig.json" {3,8}
 {
   "extends": "./tsconfig.base.json",
   "include": [".astro/types.d.ts", "**/*", "../../libs/ui/src/**/*"],
   "exclude": ["dist"],
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
       "@acme/ui/*": ["../../libs/ui/src/*"]

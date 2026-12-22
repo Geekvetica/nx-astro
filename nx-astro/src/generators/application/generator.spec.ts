@@ -50,7 +50,10 @@ describe('application generator', () => {
       expect(tsConfig.extends).toBe('./tsconfig.base.json');
 
       const tsBaseConfig = readJson(tree, 'apps/test-app/tsconfig.base.json');
-      expect(tsBaseConfig.extends).toBe('../../tsconfig.base.json');
+      expect(tsBaseConfig.extends).toEqual([
+        '../../tsconfig.base.json',
+        'astro/tsconfigs/strict',
+      ]);
       expect(tsBaseConfig.compilerOptions.jsx).toBe('react-jsx');
 
       // Verify root tsconfig.json has project reference
@@ -658,10 +661,41 @@ describe('application generator', () => {
 
     await applicationGenerator(tree, { name: 'my-app' });
 
-    expect(readJson(tree, 'apps/my-app/tsconfig.base.json').extends).toBe(
+    expect(readJson(tree, 'apps/my-app/tsconfig.base.json').extends).toEqual([
       '../../tsconfig.json',
-    );
+      'astro/tsconfigs/strict',
+    ]);
     expect(tree.exists('tsconfig.base.json')).toBe(false);
+  });
+
+  describe('type checking with tsc -b', () => {
+    const appBaseUrl = () =>
+      readJson(tree, 'apps/my-app/tsconfig.json').compilerOptions.baseUrl;
+
+    it('should set no baseUrl, which TypeScript 6 rejects as deprecated', async () => {
+      await applicationGenerator(tree, { name: 'my-app' });
+
+      expect(appBaseUrl()).toBeUndefined();
+    });
+
+    it('should override a baseUrl of the workspace, because paths are relative to it', async () => {
+      tree.write(
+        'tsconfig.base.json',
+        JSON.stringify({ compilerOptions: { baseUrl: '.' } }),
+      );
+
+      await applicationGenerator(tree, { name: 'my-app' });
+
+      expect(appBaseUrl()).toBe('.');
+    });
+
+    it('should ignore the build info file that tsc -b writes', async () => {
+      await applicationGenerator(tree, { name: 'my-app' });
+
+      expect(
+        tree.read('apps/my-app/.gitignore', 'utf-8')?.split('\n'),
+      ).toContain('*.tsbuildinfo');
+    });
   });
 
   describe('workspace path aliases', () => {

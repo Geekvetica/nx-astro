@@ -1,6 +1,6 @@
 ---
 covers: ['nx-astro-e2e/**']
-verified: 5c0a522 2026-12-22
+verified: 4488c21 2026-12-23
 status: current
 ---
 
@@ -22,5 +22,7 @@ Tests the published package as a user installs it. The long guide is [e2e-testin
 ## Failure modes
 
 - The `test-app` build cache test pre-warms the build first, because `@astrojs/check` is added to the workspace after that app was generated, so its first build changes the app's `package.json`. The `[266]` tests generate `cache-app` after every package is installed and check that its second build hits the cache with no warm-up.
-- The `[309]` tests import an app without a `tsconfig.json` and build a neighbour app. The build alone would not catch a root reference to the missing file: rolldown 1.4.0 fails on it with `Tsconfig not found`, 1.5.1 ignores it, and a new workspace gets the newest version. `tsc -b --dry` fails on it with both, so keep that check. Why there is no such reference: [DEC-TECH-001](../decisions/technical/DEC-TECH-001-no-root-reference-without-project-tsconfig.md).
+- The `[309]` tests import an app without a `tsconfig.json` and build a neighbour app. The build alone would not catch a root reference to the missing file: rolldown 1.4.0 fails on it with `Tsconfig not found`, 1.5.1 ignores it, and a new workspace gets the newest version. `tsc -b --dry` fails on it with both, so keep that check. `--dry` stays, because the app that the suite imported earlier does not pass a real `tsc -b`. Why there is no such reference: [DEC-TECH-001](../decisions/technical/DEC-TECH-001-no-root-reference-without-project-tsconfig.md).
+- The `[318]` tests run a plain `tsc -b` while the generated app is the only root reference, and before the check executor tests pin TypeScript 5.9, so they use the version the new workspace came with. Keep them there: imported projects fail `tsc -b`, and 5.9 accepts options that 6.0 rejects. One of them runs `sync` first, because the errors of #318 were in the types that Astro generates in `.astro`.
 - Running the suite with `--skip-nx-cache` fails the `[266]` cache test, because the flag also reaches the Nx commands in the temporary workspace.
+- Under an AI agent, run the suite with the agent's variables unset (`env -u CLAUDECODE -u AI_AGENT` for Claude Code). Nx detects them: `create-nx-workspace` then ignores `--preset apps` and creates a TypeScript workspace, so the suite tests another setup, and `nx show projects` prints JSON, which fails the affected-projects test.
