@@ -3,7 +3,7 @@ import { expect, expectNoHorizontalScroll, openDocs, test } from './fixtures';
 const SECTIONS = [
   'What is counted',
   'What is not stored',
-  'Do Not Track',
+  'Do Not Track and Global Privacy Control',
   'Where it is counted',
 ];
 
