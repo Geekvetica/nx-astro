@@ -15,6 +15,8 @@ export const NGINX_CONF = fileURLToPath(
 
 /** Set per path by nginx; the preview server keeps its own caching. */
 const SKIPPED = new Set(['cache-control']);
+/** The one file that nginx.conf includes, where the image holds it. */
+const INCLUDED = `/usr/share/nginx/html/${SNIPPET_PATH}`;
 /**
  * The tokens of an nginx config: quoted strings, comments, braces, semicolons
  * and bare words. As in nginx, a quote or a `#` inside a bare word is part of
@@ -26,8 +28,17 @@ const TOKEN =
 const VALUE = /^(?:"([^"\\\n]*)"|'([^'\\\n]*)'|([^"'\\]+))$/;
 
 /**
+ * A word as nginx compares it: `"add_header"` names the same directive as
+ * `add_header`.
+ *
+ * @param {string} word
+ */
+const unquote = (word) => word.replace(/^(["'])(.*)\1$/, '$2');
+
+/**
  * Every directive that ends with a semicolon, with the names of the blocks
- * around it, outermost first.
+ * around it, outermost first. Its own name is unquoted, the other words are
+ * as written. Throws where a missing semicolon would hide an `add_header`.
  *
  * @param {string} nginxConf
  * @returns {{ words: string[], blocks: string[] }[]}
@@ -42,19 +53,28 @@ function directives(nginxConf) {
     if (words.length > 0)
       throw new Error(`nginx.conf has no ; after "${words.join(' ')}"`);
   };
+  /** @param {number} from the first word that cannot be an add_header */
+  const refuseHidden = (from) => {
+    if (words.includes('add_header', from))
+      throw new Error(
+        `nginx.conf has no ; before or after the add_header in "${words.join(' ')}"`,
+      );
+  };
   for (const [token] of nginxConf.matchAll(TOKEN)) {
     if (token.startsWith('#')) continue;
     if (token === ';') {
+      refuseHidden(1);
       found.push({ words, blocks: [...blocks] });
       words = [];
     } else if (token === '{') {
+      refuseHidden(0);
       blocks.push(words[0]);
       words = [];
     } else if (token === '}') {
       refuseUnfinished();
       blocks.pop();
     } else {
-      words.push(token);
+      words.push(words.length === 0 ? unquote(token) : token);
     }
   }
   refuseUnfinished();
@@ -79,8 +99,14 @@ export function securityHeaders(nginxConf, snippetText) {
     );
   /** @type {Record<string, string>} */
   const headers = {};
+  const sent = new Set();
   for (const { words, blocks } of directives(nginxConf)) {
-    const [directive, name, raw, always] = words;
+    const [directive, first = '', raw = '', always] = words;
+    const name = unquote(first);
+    if (directive === 'include' && name !== INCLUDED)
+      throw new Error(
+        `nginx.conf includes ${name}, which this reader does not follow`,
+      );
     if (directive === 'add_header_inherit')
       throw new Error(
         'nginx.conf uses add_header_inherit, which this reader does not follow',
@@ -90,8 +116,13 @@ export function securityHeaders(nginxConf, snippetText) {
       throw new Error(
         `nginx.conf has an add_header in ${blocks.join(' > ') || 'the top level'}, not directly in the server block`,
       );
-    const match = VALUE.exec(raw ?? '');
-    if (!match || always !== 'always' || words.length !== 4)
+    const match = VALUE.exec(raw);
+    if (
+      !match ||
+      !/^[\w-]+$/.test(name) ||
+      always !== 'always' ||
+      words.length !== 4
+    )
       throw new Error(
         `nginx.conf has an add_header that is not add_header <Name> "<value>" always;`,
       );
@@ -103,6 +134,10 @@ export function securityHeaders(nginxConf, snippetText) {
     const unresolved = /\$\{?\w+/.exec(value);
     if (unresolved)
       throw new Error(`${name} uses ${unresolved[0]}, which only nginx knows`);
+    // nginx sends a repeated header twice, which this record cannot hold.
+    if (sent.has(name.toLowerCase()))
+      throw new Error(`nginx.conf sets ${name} twice`);
+    sent.add(name.toLowerCase());
     headers[name] = value;
   }
   return headers;

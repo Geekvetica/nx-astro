@@ -196,6 +196,50 @@ test('refuses a directive that changes how add_header is inherited', () => {
   );
 });
 
+test('refuses an add_header that a missing semicolon hides', () => {
+  for (const body of [
+    'add_header X-A "a" always\nlocation / {\n}',
+    'server_tokens off\nadd_header X-A "a" always;',
+  ])
+    assert.throws(() => serverHeaders(body), /no ; .*add_header/, body);
+});
+
+test('reads quoted directive and header names as nginx does', () => {
+  assert.deepEqual(
+    serverHeaders(`"add_header" "X-A" "a" always;\nadd_header 'X-B' b always;`),
+    { 'X-A': 'a', 'X-B': 'b' },
+  );
+  assert.throws(
+    () => serverHeaders(`location / {\n  'add_header' X-A "a" always;\n}`),
+    /add_header in server > location/,
+  );
+  assert.throws(
+    () => serverHeaders('add_header "X A" "a" always;'),
+    /is not add_header <Name>/,
+  );
+});
+
+test('refuses a header that is set twice', () => {
+  assert.throws(
+    () =>
+      serverHeaders('add_header X-A "a" always;\nadd_header x-a "b" always;'),
+    /x-a twice/,
+  );
+});
+
+test('refuses an include other than the hash snippet', () => {
+  assert.throws(
+    () => serverHeaders('include /etc/nginx/more.conf;'),
+    /includes \/etc\/nginx\/more\.conf/,
+  );
+  assert.deepEqual(
+    serverHeaders(
+      'include /usr/share/nginx/html/_nginx/csp-script-hashes.conf;',
+    ),
+    {},
+  );
+});
+
 test('keeps a # inside a quoted value', () => {
   assert.deepEqual(
     serverHeaders(
