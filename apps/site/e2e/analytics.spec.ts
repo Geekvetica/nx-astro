@@ -29,7 +29,10 @@ async function visitAsProduction(
   });
   await page.route('https://stats.geekvetica.cloud/**', async (route) => {
     hits.push(route.request().postDataJSON().payload);
-    await route.fulfill({ json: {} });
+    await route.fulfill({
+      json: {},
+      headers: { 'access-control-allow-origin': '*' },
+    });
   });
   return hits;
 }
@@ -86,11 +89,13 @@ test.describe('with clipboard access', () => {
     for (const width of [390, 1440]) {
       test(`[277-AC1] copies the install command at ${width} px with Global Privacy Control ${gpc ? 'on' : 'off'}`, async ({
         page,
+        baseURL,
       }) => {
         await page.setViewportSize({ width, height: 900 });
         const problems = await watch(page);
+        const hits = await visitAsProduction(page, baseURL);
         if (gpc) await sendGlobalPrivacyControl(page);
-        await page.goto('/');
+        await page.goto(`${PRODUCTION}/`);
         await copyInstallCommand(page);
 
         await expect(page.getByRole('status')).toHaveText(
@@ -99,6 +104,8 @@ test.describe('with clipboard access', () => {
         expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
           'pnpm add -Dw @geekvetica/nx-astro',
         );
+        await page.waitForLoadState('networkidle');
+        expect(hits).toHaveLength(gpc ? 0 : 2);
         expect(problems).toEqual([]);
       });
     }
