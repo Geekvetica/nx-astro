@@ -370,6 +370,19 @@ describe('nx-astro e2e', () => {
       }).not.toThrow();
     });
 
+    it('[318] passes with the types that Astro generates', () => {
+      logStep('Generating the Astro types...');
+      runNxCommand(`run ${testAppName}:sync`, projectDirectory);
+      expect(
+        fileExists(`${testAppDir}/.astro/content.d.ts`, projectDirectory),
+      ).toBe(true);
+
+      logStep('Type checking the generated types with tsc -b...');
+      expect(() => {
+        runPnpmCommand('exec tsc -b', projectDirectory);
+      }).not.toThrow();
+    });
+
     it('[318] reports a type error in the application', () => {
       const brokenFile = `${testAppDir}/src/broken.ts`;
       writeFile(
@@ -485,19 +498,6 @@ describe('nx-astro e2e', () => {
       }
 
       expect(hasCacheHit).toBe(true);
-    });
-
-    // The build generated the types in .astro, which the app's tsconfig.json
-    // includes and which the [318] tests above run without.
-    it('[318] leaves the application passing tsc -b with its generated types', () => {
-      expect(
-        fileExists(`${testAppDir}/.astro/content.d.ts`, projectDirectory),
-      ).toBe(true);
-
-      logStep('Type checking the built application with tsc -b...');
-      expect(() => {
-        runPnpmCommand('exec tsc -b', projectDirectory);
-      }).not.toThrow();
     });
   });
 

@@ -1009,7 +1009,7 @@ nx show project my-app --web
 If imports fail:
 
 1. Check `tsconfig.json` has correct paths
-2. Check that no `baseUrl` is inherited from the workspace config: `paths` are relative to it. Write paths that start with `./` or `../` instead of setting `baseUrl`, which TypeScript 6 deprecates
+2. Check whether the workspace config sets `baseUrl`: TypeScript resolves `paths` against it. Remove it there, because TypeScript 6 deprecates the option, or set `"baseUrl": "."` in the project while the workspace keeps it. Without a `baseUrl`, write paths that start with `./` or `../`
 3. Restart TypeScript server in your IDE
 4. Clear Nx cache: `nx reset`
 
