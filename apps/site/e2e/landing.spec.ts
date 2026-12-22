@@ -244,3 +244,27 @@ for (const width of [360, 1440]) {
     await expectNoHorizontalScroll(page);
   });
 }
+
+for (const [width, height] of [
+  [360, 800],
+  [1440, 900],
+]) {
+  test(`[318] shows the generated TypeScript config at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+
+    await expect(
+      page.getByRole('region', { name: 'created in apps/marketing' }),
+    ).toContainText(
+      /tsconfig\.base\.json\s+extends the workspace and Astro's strict/,
+    );
+    const tsconfig = page.getByRole('region', {
+      name: 'apps/marketing/tsconfig.json',
+    });
+    await expect(tsconfig).toContainText('"@/*": ["./src/*"]');
+    await expect(tsconfig).not.toContainText('baseUrl');
+    await expectNoHorizontalScroll(page);
+  });
+}

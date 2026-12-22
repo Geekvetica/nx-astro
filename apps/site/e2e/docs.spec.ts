@@ -268,3 +268,58 @@ for (const width of [390, 1440]) {
     await expectNoHorizontalScroll(page);
   });
 }
+
+for (const [width, height] of [
+  [390, 844],
+  [1440, 900],
+]) {
+  test(`[318] says at ${width} px that a new application passes tsc -b`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await openDocs(page, '/docs/reference/generators/application/', 'dark');
+    const main = page.locator('main');
+
+    await expect(
+      main.getByRole('row').filter({ hasText: 'tsconfig.base.json' }),
+    ).toContainText('astro/tsconfigs/strict');
+    await expect(
+      main
+        .getByRole('paragraph')
+        .filter({ hasText: 'A new application passes a plain tsc -b' })
+        .getByRole('link', { name: 'check executor' }),
+    ).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
+}
+
+test('[318] opens the check executor from the application generator', async ({
+  page,
+}) => {
+  await openDocs(page, '/docs/reference/generators/application/', 'dark');
+
+  await page
+    .locator('main')
+    .getByRole('link', { name: 'check executor' })
+    .click();
+
+  await expect(page).toHaveURL(/\/docs\/reference\/executors\/check\/$/);
+  await expect(page.locator('main')).toContainText(
+    'A plain tsc -b skips the code inside .astro files.',
+  );
+});
+
+test('[318] marks the lines that share code in the app tsconfig.json', async ({
+  page,
+}) => {
+  await openDocs(page, '/docs/guides/sharing-code/', 'dark');
+
+  const example = page
+    .locator('figure')
+    .filter({ hasText: 'apps/my-app/tsconfig.json' });
+  await expect(example).not.toContainText('baseUrl');
+  await expect(example.locator('.ec-line.mark')).toHaveText([
+    /"include": .*libs\/ui\/src/,
+    /"@acme\/ui\/\*"/,
+  ]);
+});
