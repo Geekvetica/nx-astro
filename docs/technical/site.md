@@ -1,6 +1,6 @@
 ---
 covers: ['apps/site/**']
-verified: 703224e 2026-12-22
+verified: fc762ee 2026-12-22
 status: current
 ---
 
@@ -30,7 +30,7 @@ The Nx range is that of `@nx/devkit`, not of `nx`, which the package does not de
 - Every internal link and anchor resolves.
 - Text contrast is checked from `tokens.css` itself, so a token change can fail `tests/contrast.test.mjs`.
 - Every inline script of every built page has its hash in `dist/apps/site/_nginx/csp-script-hashes.conf`, and that file is exactly the one `set` line of those hashes (`tests/csp.test.mjs`). nginx includes it as server config, so the image job runs [`tools/check-csp-snippet.mjs`](../../apps/site/tools/check-csp-snippet.mjs) on the downloaded build and stops before `docker build` when the file holds anything else.
-- Each security header in `nginx.conf` stays on one `add_header <Name> "<value>" always;` line, because `tools/security-headers.mjs` reads it from there and refuses any other `add_header` line.
+- Each security header in `nginx.conf` is an `add_header <Name> "<value>" always;` directly in the `server` block. nginx drops every inherited header in a block that has its own `add_header`, so `tools/security-headers.mjs`, which reads them from there, refuses one anywhere else.
 
 ### Security headers
 
@@ -39,7 +39,7 @@ The image's [`nginx.conf`](../../apps/site/container/nginx.conf) sends nosniff, 
 - **Script hashes:** Starlight and the landing page render inline scripts whose bodies change with every Astro or Starlight release. After each build, the integration in [`src/csp-hashes.mjs`](../../apps/site/src/csp-hashes.mjs) hashes the inline scripts of every built page and writes `_nginx/csp-script-hashes.conf`, which sets `$csp_script_hashes`. `nginx.conf` includes that file into `script-src`. nginx does not start without it and answers 404 for `/_nginx/`. Why: [DEC-OPS-007](../decisions/maintenance/DEC-OPS-007-csp-script-hashes.md).
 - **Policy:** `script-src` has `'self'`, the hashes and `'wasm-unsafe-eval'` (Pagefind's WebAssembly), and never `'unsafe-inline'`. `style-src` keeps `'unsafe-inline'`, because Expressive Code and Starlight write `style` attributes. `img-src` and `font-src` allow `data:` (inlined images and the smallest Fontsource subsets). `connect-src` names the stats host ([Site analytics](../maintenance/site-analytics.md#content-security-policy)). `frame-ancestors 'self'` matches `X-Frame-Options`.
 - **Permissions-Policy:** turns off camera, microphone, geolocation, payment, USB, sensors, fullscreen and similar features. It leaves `clipboard-write` at its default, because the copy buttons need it. List only features that Chromium knows, or the browser logs errors that fail the browser tests.
-- **Browser tests:** [`tools/serve.mjs`](../../apps/site/tools/serve.mjs), behind `site:browser-test` and `site:qa-start`, sends the same headers on every response, the 404 page included, through [`tools/security-headers.mjs`](../../apps/site/tools/security-headers.mjs), which reads `nginx.conf` and the snippet. It refuses to start when the snippet is missing or holds anything but the hash line, or when a header uses another nginx variable or is not on one `add_header … always;` line. `e2e/csp.spec.ts` fails on any CSP violation on the landing page (install tabs and copy), a docs page (theme toggle, table of contents, code copy, package-manager tabs, mobile menu), search and the 404 page. The container smoke test checks the headers on the image itself.
+- **Browser tests:** [`tools/serve.mjs`](../../apps/site/tools/serve.mjs), behind `site:browser-test` and `site:qa-start`, sends the same headers on every response, the 404 page included and over any same-named header of Astro's own, through [`tools/security-headers.mjs`](../../apps/site/tools/security-headers.mjs), which reads `nginx.conf` and the snippet. It refuses to start when the snippet is missing or holds anything but the hash line, or when an `add_header` is outside the `server` block, has no `always`, has an empty value, repeats a header, is hidden by a missing semicolon, or uses another nginx variable or a backslash escape. It also refuses a second `server` block, `add_header_inherit` and any `include` but the snippet, because it follows none of them. It reads quotes and comments as nginx does. `e2e/csp.spec.ts` fails on any CSP violation on the landing page (install tabs and copy), a docs page (theme toggle, table of contents, code copy, package-manager tabs, mobile menu), search and the 404 page. The container smoke test checks the headers on the image itself.
 
 ## Why it is built this way
 
