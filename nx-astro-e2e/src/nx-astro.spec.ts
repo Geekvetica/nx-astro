@@ -486,6 +486,19 @@ describe('nx-astro e2e', () => {
 
       expect(hasCacheHit).toBe(true);
     });
+
+    // The build generated the types in .astro, which the app's tsconfig.json
+    // includes and which the [318] tests above run without.
+    it('[318] leaves the application passing tsc -b with its generated types', () => {
+      expect(
+        fileExists(`${testAppDir}/.astro/content.d.ts`, projectDirectory),
+      ).toBe(true);
+
+      logStep('Type checking the built application with tsc -b...');
+      expect(() => {
+        runPnpmCommand('exec tsc -b', projectDirectory);
+      }).not.toThrow();
+    });
   });
 
   describe('[266] generatePackageJson and the build cache of a new application', () => {
