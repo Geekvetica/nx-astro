@@ -16,7 +16,7 @@ Tests the published package as a user installs it. The long guide is [e2e-testin
 
 ## Invariants and contracts
 
-- The suite never changes the repository's tracked files. The tarball sits in `dist/nx-astro` until the global teardown; everything else happens in the temporary workspace, which `afterAll` deletes.
+- The suite never changes the repository's tracked files. The global teardown removes the tarball from `dist/nx-astro` and the setup's temporary directory (the package copy and the pinned pnpm). Everything else happens in the temporary workspace, which `afterAll` deletes.
 - Commands run through [`test-utils.ts`](../../nx-astro-e2e/src/helpers/test-utils.ts). `runNxCommand` and `runPnpmCommand` throw when the command fails, and return its output only with `silent`; otherwise the output goes to the test log and they return an empty string.
 
 ## Failure modes
