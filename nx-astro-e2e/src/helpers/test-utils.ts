@@ -5,6 +5,7 @@ import * as net from 'net';
 
 /**
  * Execute an Nx command in the test project directory
+ * @throws when the command fails
  */
 export function runNxCommand(
   command: string,
@@ -22,10 +23,6 @@ export function runNxCommand(
     });
     return typeof output === 'string' ? output : '';
   } catch (error: unknown) {
-    if (error instanceof Error && 'stdout' in error && 'stderr' in error) {
-      const execError = error as { stdout?: string; stderr?: string };
-      return (execError.stdout || '') + (execError.stderr || '');
-    }
     if (error instanceof Error) {
       console.error(`Command failed: pnpm exec nx ${command}`);
       console.error(error.message);
