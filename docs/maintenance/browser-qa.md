@@ -19,6 +19,7 @@ Run these in a fresh checkout of the pull request's commit, in this order:
 - **Evidence:** every test writes a full-page screenshot to `apps/site/test-results/<test>/screenshot-<width>.png` (ignored by git). A failing test also attaches the page's console errors and failed requests.
 - **Cleanup:** the workflow removes the checkout only when nothing ignored is left outside `cleanup.generated` and `screenshotsDir` in that config. Add the path of any new byproduct of the install, build or tests to `cleanup.generated`: a named relative path, never a glob.
 - **Scenarios:** each test name carries the scenario ID it covers, for example `[256-S05]`.
+- **Real idle callbacks:** the `real-idle` project runs last, on its own, with one retry. A test that passes only on the retry is reported as flaky and does not fail the run. Why: [Site](../technical/site.md#idle-callbacks-in-the-browser-tests).
 - **Viewports:** the tests cover 360, 390, 768 and 1440 px, in the dark and light themes.
 
 Screenshots show only the public site, so they can be published on the pull request.
