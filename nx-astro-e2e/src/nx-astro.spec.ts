@@ -704,6 +704,99 @@ describe('Sample test', () => {
     }, 120000);
   });
 
+  describe('[309] --importExisting for an app without a tsconfig.json', () => {
+    // Built for the first time after the import, so neither the Nx cache nor
+    // an earlier dist output can hide a broken build
+    const neighbourAppName = 'neighbour-app';
+    const neighbourAppDir = `apps/${neighbourAppName}`;
+    const existingAppName = 'existing-app';
+    const existingAppDir = `apps/${existingAppName}`;
+
+    beforeAll(() => {
+      logStep('Generating the app that must keep building...');
+      runNxCommand(
+        `g @geekvetica/nx-astro:app ${neighbourAppName} --directory=${neighbourAppDir} --no-interactive`,
+        projectDirectory,
+      );
+
+      logStep('Creating an Astro app without a tsconfig.json...');
+      mkdirSync(join(projectDirectory, existingAppDir, 'src/pages'), {
+        recursive: true,
+      });
+      writeFile(
+        `${existingAppDir}/package.json`,
+        JSON.stringify(
+          { name: existingAppName, version: '0.0.0', type: 'module' },
+          null,
+          2,
+        ),
+        projectDirectory,
+      );
+      writeFile(
+        `${existingAppDir}/astro.config.mjs`,
+        `import { defineConfig } from 'astro/config';
+
+export default defineConfig({});
+`,
+        projectDirectory,
+      );
+      writeFile(
+        `${existingAppDir}/src/pages/index.astro`,
+        `<html lang="en">
+  <head><title>Existing app</title></head>
+  <body><h1>Existing app</h1></body>
+</html>
+`,
+        projectDirectory,
+      );
+
+      logStep('Registering it with --importExisting...');
+      runNxCommand(
+        `g @geekvetica/nx-astro:app ${existingAppName} --directory=${existingAppDir} --importExisting --no-interactive`,
+        projectDirectory,
+      );
+      runNxCommand('reset', projectDirectory);
+    });
+
+    it('[309] registers the app without creating a tsconfig.json or a root reference to it', () => {
+      const { name } = readJsonFile<{ name: string }>(
+        `${existingAppDir}/project.json`,
+        projectDirectory,
+      );
+      expect(name).toBe(existingAppName);
+      expect(
+        fileExists(`${existingAppDir}/tsconfig.json`, projectDirectory),
+      ).toBe(false);
+
+      const { references } = readJsonFile<{ references: { path: string }[] }>(
+        'tsconfig.json',
+        projectDirectory,
+      );
+      const paths = references.map((reference) => reference.path);
+      expect(paths).toContain(`./${neighbourAppDir}`);
+      expect(paths).not.toContain(`./${existingAppDir}`);
+    });
+
+    it('[309] leaves every root tsconfig reference readable for TypeScript', () => {
+      // The build below no longer proves this alone: rolldown 1.4.0 fails on a
+      // reference it cannot read, 1.5.1 ignores it, and tsc fails on it. --dry
+      // skips the type check, which a generated app does not pass under tsc.
+      logStep('Resolving the root project references with tsc...');
+      expect(() => {
+        runPnpmCommand('exec tsc -b --dry', projectDirectory);
+      }).not.toThrow();
+    });
+
+    it('[309] still builds the other app', () => {
+      logStep('Building the other app after the import...');
+      runNxCommand(`build ${neighbourAppName}`, projectDirectory);
+
+      expect(
+        fileExists(`dist/${neighbourAppDir}/index.html`, projectDirectory),
+      ).toBe(true);
+    });
+  });
+
   describe('imports inside .astro files', () => {
     const libName = 'shared-ui';
     const libDir = `libs/${libName}`;
