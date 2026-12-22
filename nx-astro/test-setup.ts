@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
  * Fails every spec file that reads a workspace file outside this project
  * which the `test` target does not hash: Nx would replay the cached result
  * after that file changes. It records the reads while the specs run, so no
- * list of files needs updating. Reads in a child process are not seen.
+ * list of files needs updating. Not seen: reads in a child process, and imports
+ * from before a spec calls `jest.resetModules()`.
  */
 
 // require() returns the object the specs and the plugin call through; an
