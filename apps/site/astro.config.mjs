@@ -1,7 +1,7 @@
 import { unified } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
-import { trackerHeadEntry } from './src/analytics.mjs';
+import { trackerHeadEntries } from './src/analytics.mjs';
 import { codeThemes } from './src/code-themes.mjs';
 import { cspHashes } from './src/csp-hashes.mjs';
 import { REPOSITORY, REPOSITORY_LABEL } from './src/links.mjs';
@@ -29,7 +29,7 @@ export default defineConfig({
         alt: '',
       },
       favicon: '/favicon.svg',
-      head: [trackerHeadEntry],
+      head: trackerHeadEntries,
       social: [
         {
           icon: 'github',

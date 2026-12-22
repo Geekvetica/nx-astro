@@ -1,34 +1,11 @@
 import { fileURLToPath } from 'node:url';
-import type { Page } from '@playwright/test';
-import { expect, openDocs, test, THEMES } from './fixtures';
+import { expect, openDocs, test, THEMES, watch } from './fixtures';
 import { readSecurityHeaders } from '../tools/security-headers.mjs';
 
 const outDir = fileURLToPath(
   new URL('../../../dist/apps/site/', import.meta.url),
 );
 const STATS_SEND = 'https://stats.geekvetica.cloud/api/send';
-
-/** Records every CSP violation and console error of the page. */
-async function watch(page: Page): Promise<string[]> {
-  const problems: string[] = [];
-  await page.exposeFunction('reportCspViolation', (text: string) =>
-    problems.push(text),
-  );
-  await page.addInitScript(() => {
-    document.addEventListener('securitypolicyviolation', (event) =>
-      (
-        window as unknown as { reportCspViolation(text: string): void }
-      ).reportCspViolation(
-        `CSP: ${event.violatedDirective} blocked ${event.blockedURI || 'inline'} (${event.sample})`,
-      ),
-    );
-  });
-  page.on('console', (message) => {
-    if (message.type() === 'error') problems.push(`console: ${message.text()}`);
-  });
-  page.on('pageerror', (error) => problems.push(`page: ${error.message}`));
-  return problems;
-}
 
 test('[271-S05] the preview server sends the image security headers', async ({
   page,
