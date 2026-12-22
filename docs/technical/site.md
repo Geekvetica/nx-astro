@@ -1,6 +1,6 @@
 ---
 covers: ['apps/site/**']
-verified: fc762ee 2026-12-22
+verified: 750526b 2026-12-22
 status: current
 ---
 
@@ -40,6 +40,12 @@ The image's [`nginx.conf`](../../apps/site/container/nginx.conf) sends nosniff, 
 - **Policy:** `script-src` has `'self'`, the hashes and `'wasm-unsafe-eval'` (Pagefind's WebAssembly), and never `'unsafe-inline'`. `style-src` keeps `'unsafe-inline'`, because Expressive Code and Starlight write `style` attributes. `img-src` and `font-src` allow `data:` (inlined images and the smallest Fontsource subsets). `connect-src` names the stats host ([Site analytics](../maintenance/site-analytics.md#content-security-policy)). `frame-ancestors 'self'` matches `X-Frame-Options`.
 - **Permissions-Policy:** turns off camera, microphone, geolocation, payment, USB, sensors, fullscreen and similar features. It leaves `clipboard-write` at its default, because the copy buttons need it. List only features that Chromium knows, or the browser logs errors that fail the browser tests.
 - **Browser tests:** [`tools/serve.mjs`](../../apps/site/tools/serve.mjs), behind `site:browser-test` and `site:qa-start`, sends the same headers on every response, the 404 page included and over any same-named header of Astro's own, through [`tools/security-headers.mjs`](../../apps/site/tools/security-headers.mjs), which reads `nginx.conf` and the snippet. It refuses to start when the snippet is missing or holds anything but the hash line, or when an `add_header` is outside the `server` block, has no `always`, has an empty value, repeats a header, is hidden by a missing semicolon, or uses another nginx variable or a backslash escape. It also refuses a second `server` block, `add_header_inherit` and any `include` but the snippet, because it follows none of them. It reads quotes and comments as nginx does. `e2e/csp.spec.ts` fails on any CSP violation on the landing page (install tabs and copy), a docs page (theme toggle, table of contents, code copy, package-manager tabs, mobile menu), search and the 404 page. The container smoke test checks the headers on the image itself.
+
+### Idle callbacks in the browser tests
+
+Starlight mounts its search input, and Expressive Code makes scrolling code blocks focusable, in `requestIdleCallback`. Headless Chromium under load can starve those callbacks for over a minute, so the fixture in [`e2e/fixtures.ts`](../../apps/site/e2e/fixtures.ts) runs them as short timeouts in every test but one file.
+
+[`e2e/real-idle.spec.ts`](../../apps/site/e2e/real-idle.spec.ts) keeps the browser's own callbacks and checks the search and the code blocks on one docs page. Its Playwright project, `real-idle`, starts after all other tests, on one worker, with long timeouts and one retry, so the load of the suite does not make it flaky. Keep tests that do not need the real timing out of that file. Its tests are skipped when any other test fails, because the project depends on them.
 
 ## Why it is built this way
 

@@ -22,6 +22,8 @@ const external = process.env['SITE_E2E_BASE_URL'];
 const port = external ? '' : await sitePort();
 const baseURL = external ?? `http://127.0.0.1:${port}`;
 
+const realIdleSpec = '**/real-idle.spec.ts';
+
 export default defineConfig({
   testDir: './e2e',
   outputDir: './test-results',
@@ -36,6 +38,20 @@ export default defineConfig({
     viewport: { width: 1440, height: 900 },
     baseURL,
   },
+  projects: [
+    { name: 'site', testIgnore: realIdleSpec },
+    // Load can starve real idle callbacks for over a minute, so these tests
+    // wait for the others to finish, one at a time, with time to spare
+    {
+      name: 'real-idle',
+      testMatch: realIdleSpec,
+      dependencies: ['site'],
+      workers: 1,
+      retries: 1,
+      timeout: 90_000,
+      expect: { timeout: 75_000 },
+    },
+  ],
   webServer: external
     ? undefined
     : {
