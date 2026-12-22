@@ -1,6 +1,6 @@
 ---
 covers: ['nx-astro/src/generators/import/**']
-verified: 4f9db10 2026-12-19
+verified: 5c0a522 2026-12-22
 status: current
 ---
 
@@ -10,7 +10,7 @@ status: current
 
 ## How it works
 
-- [`generator.ts`](../../nx-astro/src/generators/import/generator.ts) copies the source project and sets its `outDir` to `dist/<projectRoot>` in the workspace, as the application template does.
+- [`generator.ts`](../../nx-astro/src/generators/import/generator.ts) copies the source project and sets `outDir` to `dist/<projectRoot>` in the workspace, as the application template does. It does so only in an `astro.config.mjs` that does not mention `outDir`; any other config is copied as it is.
 - It writes a `package.json` holding only the source's `astro` and `@astrojs/*` versions ([`create-minimal-package-json.ts`](../../nx-astro/src/generators/import/utils/create-minimal-package-json.ts)), and adds all of the source's dependencies to the root `package.json`.
 - It then replaces the project's Astro packages with the root's whole set ([Astro dependency sync](astro-dependency-sync.md)). So the project also lists every other `@astrojs/*` package of the workspace, and a version the root already had stays when it is newer.
 - Its [`create-project-config.ts`](../../nx-astro/src/generators/import/utils/create-project-config.ts) builds the targets for both generators, so a generated project and an imported one cache the same way.
