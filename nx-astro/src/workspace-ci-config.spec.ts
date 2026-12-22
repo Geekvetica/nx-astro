@@ -388,31 +388,3 @@ describe('site image workflow', () => {
     }
   });
 });
-
-/**
- * Guards the cache of this project's own test target: every workspace file a
- * spec reads outside the project must be an input, or Nx replays the result
- * of the old file.
- */
-describe('nx-astro test target', () => {
-  const project = JSON.parse(
-    readFileSync(join(__dirname, '..', 'project.json'), 'utf-8'),
-  ) as { targets: { test: { inputs: unknown[] } } };
-
-  it('lists every workspace file the specs read among its inputs', () => {
-    expect(project.targets.test.inputs).toEqual(
-      expect.arrayContaining([
-        '{workspaceRoot}/nx.json',
-        '{workspaceRoot}/package.json',
-        '{workspaceRoot}/.ai/agentic.config.json',
-        '{workspaceRoot}/.github/dependabot.yml',
-        '{workspaceRoot}/.github/workflows/ci.yml',
-        '{workspaceRoot}/.github/workflows/release.yml',
-        '{workspaceRoot}/.github/workflows/site-image.yml',
-        '{workspaceRoot}/apps/site/container/Dockerfile',
-        '{workspaceRoot}/nx-astro-e2e/project.json',
-        '{workspaceRoot}/eslint.config.mjs',
-      ]),
-    );
-  });
-});

@@ -54,6 +54,7 @@ nx-astro/
 │   ├── tsconfig.lib.json          # Library-specific TS config
 │   ├── tsconfig.spec.json         # Test-specific TS config
 │   ├── jest.config.ts             # Jest configuration
+│   ├── test-setup.ts              # Fails specs that read unhashed files
 │   ├── package.json               # Package metadata
 │   └── README.md                  # Package README
 │
@@ -525,6 +526,7 @@ export default {
   transform: {
     '^.+\\.[tj]s$': 'ts-jest',
   },
+  setupFilesAfterEnv: ['<rootDir>/test-setup.ts'],
   coverageDirectory: '../coverage/nx-astro',
 };
 ```
