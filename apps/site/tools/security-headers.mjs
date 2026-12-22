@@ -24,8 +24,11 @@ const INCLUDED = `/usr/share/nginx/html/${SNIPPET_PATH}`;
  */
 const TOKEN =
   /"(?:\\[^]|[^"\\])*"|'(?:\\[^]|[^'\\])*'|#.*|[{};]|(?:\\[^]|\$\{|[^\s;{\\])+/g;
-/** A header value without escapes, which this reader does not resolve. */
-const VALUE = /^(?:"([^"\\\n]*)"|'([^'\\\n]*)'|([^"'\\]+))$/;
+/**
+ * A header value without escapes, which this reader does not resolve, and not
+ * empty, because nginx sends no header then.
+ */
+const VALUE = /^(?:"([^"\\\n]+)"|'([^'\\\n]+)'|([^"'\\]+))$/;
 
 /**
  * A word as nginx compares it: `"add_header"` names the same directive as

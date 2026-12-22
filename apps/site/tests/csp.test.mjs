@@ -133,6 +133,7 @@ test('[271-S08] refuses an add_header it cannot read exactly', () => {
     'add_header X-Test "a";',
     'add_header X-Test "a" always',
     'add_header X-Test always;',
+    'add_header X-Test "" always;',
     'add_header X-Test "a\\"b" always;',
     'add_header X-Test "a\nb" always;',
   ]) {
