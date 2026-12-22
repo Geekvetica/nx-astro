@@ -26,7 +26,7 @@ Checks: `pnpm exec nx format:check --all`, then `lint`, `test` and `build` throu
 
 ## Operating and changing it
 
-- `nx-astro:test` reads files outside its project, such as workflows and `nx.json`. Each one must be in the target's `inputs` in `nx-astro/project.json`, or Nx returns the cached result of the old file. [`test-setup.ts`](../../nx-astro/test-setup.ts) records what every spec file reads and fails the file with the missing inputs, so add the paths it names. It does not see imports from before a `jest.resetModules()` call, or reads in a child process: a spec that starts one checks its own inputs, as `plugin-registry-lint.spec.ts` does.
+- `nx-astro:test` reads files outside its project, such as workflows and `nx.json`. Each one must be in the target's `inputs` in `nx-astro/project.json`, or Nx returns the cached result of the old file. [`test-setup.ts`](../../nx-astro/test-setup.ts) records what every spec file reads and fails the file with the missing inputs, so add the paths it names. It does not see imports into a module registry that Jest drops (`jest.resetModules()`, `jest.isolateModules()`), or reads in a child process: a spec that starts one checks its own inputs, as `plugin-registry-lint.spec.ts` does.
 - Nx packages require each other's exact version: update them together.
 - Prettier and ESLint skip `apps/site/public/umami`, because that script must stay byte for byte.
 - `nx reset` clears the cache and the project graph when a target or an import is not picked up.
