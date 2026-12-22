@@ -11,11 +11,23 @@
  * `data-domains` limits collection to the production host, so dev, preview,
  * browser QA and CI never send events. Clicks are counted through
  * `data-umami-event*` attributes, with no tracking code of our own.
+ * `data-exclude-search` keeps query strings out of the recorded addresses.
  */
 export const TRACKER_SRC = '/umami/script.js';
 export const STATS_HOST = 'https://stats.geekvetica.cloud';
 export const WEBSITE_ID = 'f9f07bf4-3394-4fd6-b5ef-ad76cacb9b5d';
 export const TRACKED_DOMAIN = 'nx-astro.geekveti.ca';
+
+/** The global function that the tracker calls before every send. */
+const BEFORE_SEND = 'analyticsBeforeSend';
+
+/**
+ * Umami has no setting for Global Privacy Control, so this guard drops every
+ * send when the browser signals it. The tracker sends as usual when this
+ * function is missing, so it is inline and comes before the tracker: it cannot
+ * fail to load separately.
+ */
+export const privacyGuard = `window.${BEFORE_SEND}=(type,payload)=>navigator.globalPrivacyControl?null:payload;`;
 
 export const trackerAttributes = {
   defer: true,
@@ -24,10 +36,12 @@ export const trackerAttributes = {
   'data-host-url': STATS_HOST,
   'data-domains': TRACKED_DOMAIN,
   'data-do-not-track': 'true',
+  'data-exclude-search': 'true',
+  'data-before-send': BEFORE_SEND,
 };
 
-/** The tracker as an entry of Starlight's `head`. */
-export const trackerHeadEntry = {
-  tag: 'script',
-  attrs: trackerAttributes,
-};
+/** The guard and the tracker as entries of Starlight's `head`. */
+export const trackerHeadEntries = [
+  { tag: 'script', content: privacyGuard },
+  { tag: 'script', attrs: trackerAttributes },
+];

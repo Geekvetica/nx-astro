@@ -213,7 +213,7 @@ describe('site image workflow', () => {
     expect(check).toBeLessThan(image.indexOf('- name: Build the image'));
   });
 
-  it('[269-S04] lets only the publish job write packages, with a read-only default token', () => {
+  it('[269-S04] lets only the publish job write packages and attestations, with a read-only default token', () => {
     const jobNames = [...jobs.matchAll(/^ {2}([\w-]+):$/gm)].map(
       ([, name]) => name,
     );
@@ -226,9 +226,11 @@ describe('site image workflow', () => {
       'contents: read',
     );
     expect(writers).toEqual(['publish']);
-    expect(readBlock(publish, 'permissions', 4)?.trim()).toBe(
+    expect(readBlock(publish, 'permissions', 4)?.trim().split(/\n */)).toEqual([
       'packages: write',
-    );
+      'id-token: write',
+      'attestations: write',
+    ]);
     expect(others.length).toBeGreaterThan(0);
     for (const name of others) {
       const job = readBlock(jobs, name, 2) ?? '';
@@ -252,7 +254,52 @@ describe('site image workflow', () => {
     expect(publish).toContain(
       'docker tag nx-astro-site:test "$IMAGE_NAME:$tag"\n',
     );
-    expect(publish).toContain('docker push "$IMAGE_NAME:$tag"\n');
+    expect(publish).toContain('docker push "$IMAGE_NAME:$tag" |');
+  });
+
+  it('attests the provenance of the digest that the push reported, on GitHub and on GHCR', () => {
+    const push = publish.indexOf('- name: Push the tested image\n');
+    const attest = publish.indexOf(
+      '- name: Attest the provenance of the pushed image\n',
+    );
+    const pushStep = publish.slice(push, attest);
+    const attestStep = publish.slice(attest);
+
+    expect(push).toBeGreaterThan(-1);
+    expect(attest).toBeGreaterThan(push);
+    expect(pushStep).toContain('        id: push\n');
+    expect(pushStep).toContain('set -o pipefail\n');
+    expect(pushStep).toContain('echo "digest=$digest" >> "$GITHUB_OUTPUT"\n');
+    expect(attestStep).toMatch(
+      /^ {8}uses: actions\/attest@[0-9a-f]{40} # v\d/m,
+    );
+    expect(readBlock(attestStep, 'with', 8)?.trim().split(/\n */)).toEqual([
+      'subject-name: ${{ env.IMAGE_NAME }}',
+      'subject-digest: ${{ steps.push.outputs.digest }}',
+      'push-to-registry: true',
+      'create-storage-record: false',
+    ]);
+    expect(attestStep).not.toMatch(/^ {8}(?:if|continue-on-error):/m);
+  });
+
+  it('cancels superseded runs only outside main, so a pushed image always gets its attestation', () => {
+    const concurrency = readBlock(siteImage, 'concurrency', 0);
+
+    expect(concurrency?.trim().split(/\n */)).toEqual([
+      'group: ${{ github.workflow }}-${{ github.ref }}',
+      "cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}",
+    ]);
+  });
+
+  it('fails the publish job unless both tags were pushed as one digest', () => {
+    const push = publish.indexOf('- name: Push the tested image\n');
+    const output = publish.indexOf('echo "digest=$digest"');
+
+    expect(push).toBeGreaterThan(-1);
+    expect(output).toBeGreaterThan(push);
+    expect(publish.slice(push, output)).toMatch(
+      /\| sort -u\)\n(?:.*\n)*? +if ! \[\[ "\$digest" =~ \^sha256:\[0-9a-f\]\{64\}\$ \]\]; then\n(?:.*\n)*? +exit 1\n/,
+    );
   });
 
   it('[270-S01] saves the smoke-tested image and pushes that image from the publish job', () => {

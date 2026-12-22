@@ -13,6 +13,7 @@ export const WIDTHS = [390, 768, 1440];
 /** Every test leaves a screenshot, and on failure the page's errors. */
 export const test = base.extend<{
   evidence: void;
+  realIdleCallbacks: boolean;
   idleCallbacks: void;
   analyticsBlocked: void;
 }>({
@@ -30,20 +31,23 @@ export const test = base.extend<{
     },
     { auto: true },
   ],
+  /** Turns the shim below off; only for the `real-idle` Playwright project. */
+  realIdleCallbacks: [false, { option: true }],
   /**
    * Starlight mounts its search input, and Expressive Code makes scrolling
    * code blocks focusable, in idle callbacks. Headless Chromium under load can
    * starve those for over a minute, so tests run them as short timeouts.
    */
   idleCallbacks: [
-    async ({ page }, use) => {
-      await page.addInitScript(() => {
-        window.requestIdleCallback = (callback) =>
-          window.setTimeout(() =>
-            callback({ didTimeout: false, timeRemaining: () => 50 }),
-          );
-        window.cancelIdleCallback = (handle) => window.clearTimeout(handle);
-      });
+    async ({ page, realIdleCallbacks }, use) => {
+      if (!realIdleCallbacks)
+        await page.addInitScript(() => {
+          window.requestIdleCallback = (callback) =>
+            window.setTimeout(() =>
+              callback({ didTimeout: false, timeRemaining: () => 50 }),
+            );
+          window.cancelIdleCallback = (handle) => window.clearTimeout(handle);
+        });
       await use();
     },
     { auto: true },
@@ -79,6 +83,28 @@ export const test = base.extend<{
 });
 
 export { expect };
+
+/** Records every CSP violation and console error of the page. */
+export async function watch(page: Page): Promise<string[]> {
+  const problems: string[] = [];
+  await page.exposeFunction('reportCspViolation', (text: string) =>
+    problems.push(text),
+  );
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (event) =>
+      (
+        window as unknown as { reportCspViolation(text: string): void }
+      ).reportCspViolation(
+        `CSP: ${event.violatedDirective} blocked ${event.blockedURI || 'inline'} (${event.sample})`,
+      ),
+    );
+  });
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(`console: ${message.text()}`);
+  });
+  page.on('pageerror', (error) => problems.push(`page: ${error.message}`));
+  return problems;
+}
 
 /** Opens a docs page with a stored theme, as a returning reader does. */
 export async function openDocs(

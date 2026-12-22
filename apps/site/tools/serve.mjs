@@ -6,7 +6,7 @@ import { ServerResponse } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { preview } from 'astro';
-import { readSecurityHeaders } from './security-headers.mjs';
+import { alwaysSend, readSecurityHeaders } from './security-headers.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -21,14 +21,9 @@ const outDir = fileURLToPath(
 
 // nginx sends the headers on every response (`always`). Astro's preview
 // answers a missing page with its own 404 handler, which skips the headers
-// of `server.headers`, so this process sets them on every response it writes.
-const headers = readSecurityHeaders(outDir);
-const writeHead = ServerResponse.prototype.writeHead;
-ServerResponse.prototype.writeHead = function (...args) {
-  for (const [name, value] of Object.entries(headers))
-    if (!this.hasHeader(name)) this.setHeader(name, value);
-  return writeHead.apply(this, args);
-};
+// of `server.headers`, so this process sets them on every response it writes,
+// over any same-named header of Astro's own.
+alwaysSend(ServerResponse.prototype, readSecurityHeaders(outDir));
 
 const server = await preview({
   root: fileURLToPath(new URL('../', import.meta.url)),
