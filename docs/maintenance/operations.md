@@ -1,6 +1,6 @@
 ---
 covers: ['.github/**', '.codecov.yml', 'nx-astro/src/workspace-ci-config.spec.ts', 'nx-astro/src/workspace-release-config.spec.ts']
-verified: 5c0a522 2026-12-22
+verified: b2968fd 2026-12-22
 status: current
 ---
 
