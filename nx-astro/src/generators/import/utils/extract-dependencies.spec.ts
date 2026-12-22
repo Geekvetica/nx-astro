@@ -1,12 +1,13 @@
 import { extractDependencies } from './extract-dependencies';
 import { mkdtempSync, writeFileSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
 import { join } from 'path';
 
 describe('extractDependencies', () => {
   let tempDir: string;
 
   beforeEach(() => {
-    tempDir = mkdtempSync(join(process.cwd(), 'nx-astro-test-'));
+    tempDir = mkdtempSync(join(tmpdir(), 'nx-astro-test-'));
   });
 
   afterEach(() => {
