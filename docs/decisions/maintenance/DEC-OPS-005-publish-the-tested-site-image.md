@@ -23,5 +23,5 @@ Until #270, the `Site image` workflow smoke tested an image built with `docker b
 ## Consequences
 
 - The pushed image is the tested image, and the token-holding job runs no third-party image.
-- The push no longer carries the provenance attestation Buildx attached by default. Signing and attestations are separate work.
+- The push no longer carries the provenance attestation Buildx attached by default. [DEC-OPS-008](DEC-OPS-008-attest-the-site-image.md) adds an attestation and the two permissions it needs.
 - The publish path still runs only on `main`; its load, comparison and push are first observed in the run after the merge.

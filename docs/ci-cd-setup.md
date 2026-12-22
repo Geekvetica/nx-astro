@@ -352,22 +352,38 @@ Pushes to `main` and pull requests (any base) when a path that affects the site 
 
 ### Jobs
 
-| Job                  | Permissions       | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| -------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build site           | `contents: read`  | `pnpm install --frozen-lockfile`, `pnpm exec nx build site`, uploads `dist/apps/site` as an artifact                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Build and test image | `contents: read`  | Checks that the artifact's CSP hash snippet holds only the hash line, builds `apps/site/container/Dockerfile` from that artifact with the OCI labels, runs it as the cluster's pod runs it (UID 1000, read-only filesystem, every capability dropped, no privilege escalation) and runs `apps/site/container/smoke-test.sh` against it, checks that the smoke test fails against the stock base image serving the same files, then saves the tested image (`docker save`) as the `site-image` artifact, outputs its image ID and checks that the saved file loads back with that ID (270-S05) |
-| Publish image        | `packages: write` | Only on `main` outside pull requests, in the `ghcr-site` environment: loads the `site-image` artifact, fails unless its image ID is the tested one, and pushes that image with `docker push` as `sha-<7 chars>` and `latest`; the job summary lists the pushed digests. It builds nothing and pulls no image                                                                                                                                                                                                                                                                                  |
+| Job                  | Permissions                                                 | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build site           | `contents: read`                                            | `pnpm install --frozen-lockfile`, `pnpm exec nx build site`, uploads `dist/apps/site` as an artifact                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Build and test image | `contents: read`                                            | Checks that the artifact's CSP hash snippet holds only the hash line, builds `apps/site/container/Dockerfile` from that artifact with the OCI labels, runs it as the cluster's pod runs it (UID 1000, read-only filesystem, every capability dropped, no privilege escalation) and runs `apps/site/container/smoke-test.sh` against it, checks that the smoke test fails against the stock base image serving the same files, then saves the tested image (`docker save`) as the `site-image` artifact, outputs its image ID and checks that the saved file loads back with that ID (270-S05) |
+| Publish image        | `packages: write`, `id-token: write`, `attestations: write` | Only on `main` outside pull requests, in the `ghcr-site` environment: loads the `site-image` artifact, fails unless its image ID is the tested one, and pushes that image with `docker push` as `sha-<7 chars>` and `latest`; the job summary lists the pushed digests. Then it signs a provenance attestation for the pushed digest and stores it on GitHub and in GHCR. It builds nothing and pulls no image                                                                                                                                                                                |
 
 Invariants, checked by `nx-astro/src/workspace-ci-config.spec.ts` (269-S03 to 269-S06, 270-S01 to 270-S05):
 
 - The smoke-test container runs with `--user 1000:1000 --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges`, as the pod in k8s-gitops `nx-astro-site` does (579-S05).
 
-- Only the publish job can write packages, and it runs no package manager; the Dockerfile only copies files.
+- Only the publish job has write permissions (packages, attestations and the OIDC token that signs the attestation), and it runs no package manager; the Dockerfile only copies files.
 - The registry receives the exact image the smoke test ran against: the publish job loads it from the image job's artifact and refuses an image ID other than the tested one. It sets up no Buildx and runs no `docker build`, `pull` or `run`, so the token-holding job pulls no image, not even a BuildKit container, and it checks out no code. Why: [DEC-OPS-005](decisions/maintenance/DEC-OPS-005-publish-the-tested-site-image.md).
+- The attestation names the digest that the push reported. The job fails when the two tags were not pushed as one digest, or when the attestation fails. Why an attestation and not cosign: [DEC-OPS-008](decisions/maintenance/DEC-OPS-008-attest-the-site-image.md).
 - No `pull_request_target` or `workflow_run` trigger, so pull requests from forks never get a write token.
 - Every action is pinned to a commit SHA and the nginx base image to a digest. Dependabot updates both.
 
 The `Push the tested image` step summary shows the image ID and the pushed digests. With Docker's containerd image store the pushed digest equals the image ID; with the classic store the image ID is the config digest, so the two differ while the image is the same. The `site-image` artifact is kept for one day: re-running only the failed `Publish image` job later than that fails at the download, so re-run the whole workflow instead.
+
+### Verifying the image
+
+Each image pushed from `main` has a signed SLSA provenance attestation. Check that this repository's `Site image` workflow on `main` published it (`gh` must be logged in):
+
+```bash
+gh attestation verify oci://ghcr.io/geekvetica/nx-astro-site:sha-<7 chars> \
+  --repo Geekvetica/nx-astro \
+  --signer-workflow Geekvetica/nx-astro/.github/workflows/site-image.yml \
+  --source-ref refs/heads/main
+```
+
+Add `--bundle-from-oci` to read the attestation from GHCR instead of GitHub. Without `--signer-workflow` and `--source-ref`, an attestation from any workflow and branch of the repository passes. Images pushed before the attestation was added do not verify.
+
+GHCR also lists the attestation as an extra `sha256-<digest>` tag of the package. It is not an image to run, so a consumer that follows tags must match `sha-<7 chars>` from the start, as the cluster's image updater does.
 
 ### Image
 
@@ -406,7 +422,7 @@ No npm token is required. The release workflow stages releases with npm Trusted 
 - `publish` (Stage on npm): `id-token: write`, for the npm Trusted Publishing OIDC token and provenance
 - `github-release` (Create GitHub Release): `contents: write`, to create the GitHub release
 
-It never pushes commits or tags. The site image workflow gives `packages: write` to its publish job only (see [Site Image Pipeline](#site-image-pipeline)).
+It never pushes commits or tags. The site image workflow gives its write permissions to its publish job only (see [Site Image Pipeline](#site-image-pipeline)).
 
 ## Triggering Workflows
 

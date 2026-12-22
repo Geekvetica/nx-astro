@@ -9,11 +9,14 @@
 # Security design (public repository):
 #   - No long-lived secrets. Publishing uses the run's GITHUB_TOKEN, which can
 #     only write this repository's packages and expires with the run.
-#   - Only the publish job gets packages: write, and it runs no package
-#     manager: the image build only copies the site built by the build job.
+#   - Only the publish job gets write permissions: packages, attestations and
+#     the OIDC token that signs the attestation. It runs no package manager:
+#     the image build only copies the site built by the build job.
 #   - The publish job builds nothing and pulls no image: it pushes the very
 #     image the smoke test ran against, saved by the image job, after checking
 #     that its image ID is the tested one.
+#   - The publish job then signs a provenance attestation for the pushed
+#     digest, so a consumer can verify that this workflow on main published it.
 #   - The publish job runs only for pushes to main (and manual runs on main)
 #     in the ghcr-site environment; restrict that environment to main in the
 #     repository settings.
@@ -199,8 +202,11 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     environment: ghcr-site
     # No checkout: the job only downloads this run's image artifact.
+    # id-token signs the provenance attestation, attestations stores it.
     permissions:
       packages: write
+      id-token: write
+      attestations: write
 
     steps:
       - name: Download the tested image
@@ -226,14 +232,34 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # The digest comes from the push output, so it is the one the registry
+      # holds, whatever image store the runner's Docker uses.
       - name: Push the tested image
+        id: push
         run: |
+          set -o pipefail
           for tag in "sha-${GITHUB_SHA::7}" latest; do
             docker tag nx-astro-site:test "$IMAGE_NAME:$tag"
-            docker push "$IMAGE_NAME:$tag"
+            docker push "$IMAGE_NAME:$tag" | tee -a push.log
           done
+          digest=$(sed -En 's/^.*: digest: (sha256:[0-9a-f]+) size: .*$/\1/p' push.log | sort -u)
+          if ! [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::Expected one pushed digest, got: ${digest//$'\n'/ }"
+            exit 1
+          fi
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
           {
             echo '```'
             docker image inspect --format 'ID: {{.Id}}{{range .RepoDigests}}{{println}}{{.}}{{end}}' nx-astro-site:test
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # Keyless: signed with a short-lived certificate issued for this workflow
+      # and ref. No storage record, which would need another write permission.
+      - name: Attest the provenance of the pushed image
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+          create-storage-record: false
