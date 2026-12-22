@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, test, watch } from './fixtures';
 
 const PRODUCTION = 'https://nx-astro.geekveti.ca';
 const GUIDE = '/docs/guides/getting-started/';
@@ -78,6 +78,44 @@ for (const path of ['/', GUIDE]) {
     expect(hits).toEqual([]);
   });
 }
+
+test.describe('with clipboard access', () => {
+  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+
+  for (const gpc of [false, true]) {
+    for (const width of [390, 1440]) {
+      test(`[277-AC1] copies the install command at ${width} px with Global Privacy Control ${gpc ? 'on' : 'off'}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        const problems = await watch(page);
+        if (gpc) await sendGlobalPrivacyControl(page);
+        await page.goto('/');
+        await copyInstallCommand(page);
+
+        await expect(page.getByRole('status')).toHaveText(
+          'Copied to clipboard',
+        );
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+          'pnpm add -Dw @geekvetica/nx-astro',
+        );
+        expect(problems).toEqual([]);
+      });
+    }
+  }
+});
+
+test('[277-AC2] opens the guide from /docs/?q=anything without errors', async ({
+  page,
+}) => {
+  const problems = await watch(page);
+  await page.goto('/docs/?q=anything');
+
+  await expect(page).toHaveURL(GUIDE);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(problems).toEqual([]);
+});
 
 test('[277-AC2] records a page view without the query string', async ({
   page,

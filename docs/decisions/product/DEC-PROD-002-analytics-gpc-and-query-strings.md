@@ -23,6 +23,6 @@ Supersedes: -
 
 ## Consequences
 
-- The numbers are a slightly lower bound than before.
+- Visitors whose browser sends GPC are no longer counted, so the numbers undercount slightly more than before.
 - Umami cannot tell campaign links with `utm_*` tags apart. Counting campaigns needs a new decision and a change of the Privacy page.
 - An Umami upgrade must keep both tracker attributes working; `[277-AC1]` and `[277-AC2]` check them.

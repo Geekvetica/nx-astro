@@ -7,7 +7,7 @@ const SECTIONS = [
   'Where it is counted',
 ];
 
-for (const width of [360, 1440]) {
+for (const width of [360, 390, 768, 1440]) {
   test(`[273-S05] opens the Privacy page from the landing footer at ${width} px`, async ({
     page,
   }) => {
@@ -23,6 +23,9 @@ for (const width of [360, 1440]) {
     for (const name of SECTIONS) {
       await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
     }
+    await expect(
+      page.getByRole('listitem').filter({ hasText: /^Query strings:/ }),
+    ).toBeVisible();
     await expectNoHorizontalScroll(page);
   });
 }

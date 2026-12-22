@@ -23,8 +23,9 @@ const BEFORE_SEND = 'analyticsBeforeSend';
 
 /**
  * Umami has no setting for Global Privacy Control, so this guard drops every
- * send when the browser signals it. It is inline and comes before the tracker,
- * so the tracker never runs without it.
+ * send when the browser signals it. The tracker sends as usual when this
+ * function is missing, so it is inline and comes before the tracker: it cannot
+ * fail to load separately.
  */
 export const privacyGuard = `window.${BEFORE_SEND}=(type,payload)=>navigator.globalPrivacyControl?null:payload;`;
 
