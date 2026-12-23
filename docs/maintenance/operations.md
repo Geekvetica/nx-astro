@@ -1,6 +1,6 @@
 ---
 covers: ['.github/**', '.codecov.yml', 'nx-astro/src/workspace-ci-config.spec.ts', 'nx-astro/src/workspace-release-config.spec.ts']
-verified: b2968fd 2026-12-22
+verified: 93b7e02 2026-12-23
 status: current
 ---
 
@@ -38,6 +38,6 @@ Dependabot updates npm packages, actions and the site's base image ([`dependabot
 - **Release:** follow [RELEASING.md](../../RELEASING.md). To stage an existing tag again, run `release.yml` by hand with that tag.
 - **Bad release:** [Rollback procedures](release-process.md#rollback-procedures).
 - **Publish job of the site image fails:** re-run it within a day. Later, its image artifact is gone, so re-run the whole workflow. When only the attestation failed, the image is already on GHCR and the cluster may run it, but it does not verify until a re-run succeeds. A re-run of the whole workflow builds the image again: it attests the new digest and moves the tags to it, not the digest that is already deployed.
-- **Checking who published a site image:** [Verifying the image](../ci-cd-setup.md#verifying-the-image).
+- **Checking who published a site image:** [Verifying the image](../ci-cd-setup.md#verifying-the-image). It is a manual check: the cluster runs an image whether or not it verifies ([DEC-OPS-009](../decisions/maintenance/DEC-OPS-009-cluster-does-not-verify-the-site-image.md)).
 - **A CI job misses its `node_modules` cache:** the `setup` job writes it and the others fail without it. Re-run all jobs, not only the failed one.
 - Some settings are not in this repository: the `main` and tag rulesets, the `ghcr-site` environment, npm's trusted publisher and the visibility of the GHCR package. [CI/CD setup](../ci-cd-setup.md) and [Release process](release-process.md) describe them.
