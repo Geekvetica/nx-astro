@@ -25,5 +25,5 @@ Since [DEC-OPS-005](DEC-OPS-005-publish-the-tested-site-image.md) the image is p
 
 - `gh attestation verify` proves that the `Site image` workflow on `main` published a digest, and from which commit. The provenance describes the publishing run: the image was built in an earlier job of the same run.
 - Publishing now depends on Sigstore and GitHub's attestation API. When they fail, the job fails after the push, and the image stays unattested until a re-run.
-- Nothing enforces the attestation yet. Whether the cluster refuses an unverified image is a decision for the hosting repository.
+- Nothing enforces the attestation: the cluster does not verify it ([DEC-OPS-009](DEC-OPS-009-cluster-does-not-verify-the-site-image.md)).
 - The attestation is first observed in the run after the merge, as the publish job runs only on `main`.

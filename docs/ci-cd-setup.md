@@ -381,7 +381,7 @@ gh attestation verify oci://ghcr.io/geekvetica/nx-astro-site:sha-<7 chars> \
   --source-ref refs/heads/main
 ```
 
-Add `--bundle-from-oci` to read the attestation from GHCR instead of GitHub. Without `--signer-workflow` and `--source-ref`, an attestation from any workflow and branch of the repository passes. Images pushed before the attestation was added do not verify. Tags can move, so a consumer that enforces the check should resolve the tag once, then verify and run that digest (`oci://ghcr.io/geekvetica/nx-astro-site@sha256:<digest>`).
+Add `--bundle-from-oci` to read the attestation from GHCR instead of GitHub. Without `--signer-workflow` and `--source-ref`, an attestation from any workflow and branch of the repository passes. Images pushed before the attestation was added do not verify. The cluster does not run this check ([DEC-OPS-009](decisions/maintenance/DEC-OPS-009-cluster-does-not-verify-the-site-image.md)). Tags can move, so a consumer that enforces the check should resolve the tag once, then verify and run that digest (`oci://ghcr.io/geekvetica/nx-astro-site@sha256:<digest>`).
 
 GHCR also lists the attestation as an extra `sha256-<digest>` tag of the package. It is not an image to run, so a consumer that follows tags must match `sha-<7 chars>` from the start, as the cluster's image updater does.
 
