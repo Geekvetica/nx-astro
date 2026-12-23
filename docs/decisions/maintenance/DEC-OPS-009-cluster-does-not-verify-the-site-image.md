@@ -25,6 +25,6 @@ The owner chose to do nothing for now. The hosting repository neither refuses no
 
 ## Consequences
 
-- An image pushed outside the workflow would run, and nothing would report it. Write access to the GHCR package and to `main` is what protects the site.
+- An image pushed outside the workflow would run, and nothing would report it. What protects the site is who can write to this repository or to the GHCR package: the `ghcr-site` environment limits only the publish job to `main`, so a workflow on another branch could request `packages: write` and push a `sha-*` tag.
 - Decide again when the cluster gets an image policy engine for another reason, when the site starts to handle private data or logins, or after an image was published outside the workflow.
 - A policy added then must require the `Site image` workflow as signer and `refs/heads/main` as source; resolve the tag once, then verify and run that digest; and allow for images without an attestation, from before DEC-OPS-008 or from a failed attestation step. Older attested images keep verifying, so it would not prevent a rollback to one.
