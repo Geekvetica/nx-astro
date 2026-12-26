@@ -335,6 +335,9 @@ for (const width of [360, 390, 768, 1440]) {
     await expect(
       main.getByRole('heading', { level: 2, name: 'TypeScript config' }),
     ).toBeVisible();
+    await expect(
+      main.getByRole('row', { name: /^tsconfig\.base\.json/ }),
+    ).toContainText('then the Astro preset');
     await expect(main).toContainText(
       'The project keeps the astro/tsconfigs/* preset it had',
     );
@@ -345,12 +348,32 @@ for (const width of [360, 390, 768, 1440]) {
   });
 }
 
-test('[324] says in the import guide that the Astro preset is kept', async ({
+test('[324] opens the check executor from the import generator', async ({
   page,
 }) => {
-  await openDocs(page, '/docs/guides/import/', 'dark');
+  await openDocs(page, '/docs/reference/generators/import/', 'dark');
 
+  await page
+    .locator('main')
+    .getByRole('link', { name: 'check executor' })
+    .click();
+
+  await expect(page).toHaveURL(/\/docs\/reference\/executors\/check\/$/);
   await expect(
-    page.getByRole('row', { name: /tsconfig\.json, tsconfig\.base\.json/ }),
-  ).toContainText('The aliases and the Astro preset of the project are kept');
+    page.getByRole('heading', { level: 1, name: 'check' }),
+  ).toBeVisible();
 });
+
+for (const width of [390, 1440]) {
+  test(`[324] says at ${width} px in the import guide that the Astro preset is kept`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openDocs(page, '/docs/guides/import/', 'dark');
+
+    await expect(
+      page.getByRole('row', { name: /tsconfig\.json, tsconfig\.base\.json/ }),
+    ).toContainText('The aliases and the Astro preset of the project are kept');
+    await expectNoHorizontalScroll(page);
+  });
+}
