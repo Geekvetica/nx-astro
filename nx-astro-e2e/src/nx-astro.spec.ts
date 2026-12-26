@@ -478,6 +478,14 @@ export const GET: APIRoute = () => Response.json({ greeting });
     });
 
     it('[324] still checks with the strict preset the project had', () => {
+      // TypeScript 6 is strict by default, so the error below proves the
+      // preset only on 5.9
+      const { extends: parents } = readJsonFile<{ extends: string[] }>(
+        `${projectDir}/tsconfig.base.json`,
+        projectDirectory,
+      );
+      expect(parents).toEqual([expect.any(String), 'astro/tsconfigs/strict']);
+
       const looseFile = `${projectDir}/src/loose.ts`;
       writeFile(
         looseFile,

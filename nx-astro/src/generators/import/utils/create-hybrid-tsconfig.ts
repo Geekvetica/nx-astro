@@ -35,7 +35,7 @@ const ASTRO_PRESETS = ['strictest', 'strict', 'base'];
  * ```
  *
  * The project keeps the Astro preset it extended, or gets `base`, so that it
- * passes `tsc -b` without becoming stricter than it was. The preset comes after
+ * passes `tsc -b` without getting a stricter preset. The preset comes after
  * the workspace config: its module settings have to win.
  *
  * The project's tsconfig.json declares `paths`, which replaces the inherited
