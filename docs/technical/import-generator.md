@@ -1,7 +1,7 @@
 ---
 covers: ['nx-astro/src/generators/import/**']
-verified: 5c0a522 2026-12-22
-status: current
+verified: 5c18e84 2026-12-26
+status: as-found
 ---
 
 # Import generator
@@ -12,6 +12,7 @@ status: current
 
 - [`generator.ts`](../../nx-astro/src/generators/import/generator.ts) copies the source project and sets `outDir` to `dist/<projectRoot>` in the workspace, as the application template does. It does so only in an `astro.config.mjs` that does not mention `outDir`; any other config is copied as it is.
 - It writes a `package.json` holding only the source's `astro` and `@astrojs/*` versions ([`create-minimal-package-json.ts`](../../nx-astro/src/generators/import/utils/create-minimal-package-json.ts)), and adds all of the source's dependencies to the root `package.json`.
+- It replaces the project's `tsconfig.json` and `tsconfig.base.json` ([`create-hybrid-tsconfig.ts`](../../nx-astro/src/generators/import/utils/create-hybrid-tsconfig.ts)). The new base config extends only the root config, and the new `tsconfig.json` always sets `baseUrl: "."`. Of the old config only the aliases are kept, also inherited ones, merged with the workspace's; its `extends` and other options are dropped. The root `tsconfig.json` always gets a reference to the project.
 - It then replaces the project's Astro packages with the root's whole set ([Astro dependency sync](astro-dependency-sync.md)). So the project also lists every other `@astrojs/*` package of the workspace, and a version the root already had stays when it is newer.
 - Its [`create-project-config.ts`](../../nx-astro/src/generators/import/utils/create-project-config.ts) builds the targets for both generators, so a generated project and an imported one cache the same way.
 
