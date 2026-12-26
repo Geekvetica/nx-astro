@@ -27,7 +27,7 @@ The E2E test suite is organized into the following test groups:
   - Source files (`src/pages/index.astro`, `src/env.d.ts`)
   - Public assets (`public/favicon.svg`)
 - Validates file contents and configurations
-- Type checks the new app with a plain `tsc -b` in the workspace root, before and after Astro generates its types
+- Type checks the new app with a plain `tsc -b` in the workspace root, before and after Astro generates its types, and again with an imported project that inherits Astro's strict preset
 - Registers an existing app without a `tsconfig.json` (`--importExisting`) and checks that another app still builds
 
 ### 4. Component Generator

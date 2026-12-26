@@ -402,6 +402,106 @@ describe('nx-astro e2e', () => {
     });
   });
 
+  // Also before the TypeScript version is replaced, and after [318], which
+  // checks a workspace that has only the generated application.
+  describe('[324] plain tsc -b with an imported project', () => {
+    const projectName = 'imported-strict';
+    const projectDir = `apps/${projectName}`;
+
+    beforeAll(() => {
+      logStep('Creating an Astro project outside the workspace...');
+      const source = join(dirname(projectDirectory), 'strict-source');
+      const { devDependencies } = readJsonFile<{
+        devDependencies: Record<string, string>;
+      }>('package.json', projectDirectory);
+      mkdirSync(join(source, 'src/pages'), { recursive: true });
+      const files: Record<string, string> = {
+        'package.json': JSON.stringify({
+          name: 'strict-source',
+          type: 'module',
+          dependencies: { astro: devDependencies['astro'] },
+        }),
+        'astro.config.mjs': `import { defineConfig } from 'astro/config';
+
+export default defineConfig({});
+`,
+        // The preset is inherited, so the import has to follow the chain
+        'tsconfig.json': JSON.stringify({ extends: './tsconfig.base.json' }),
+        'tsconfig.base.json': JSON.stringify({
+          extends: 'astro/tsconfigs/strict',
+          compilerOptions: { paths: { '~/*': ['./src/*'] } },
+        }),
+        'src/env.d.ts': `/// <reference types="astro/client" />\n`,
+        'src/greeting.ts': `export const greeting = 'Hello';\n`,
+        'src/pages/greeting.json.ts': `import type { APIRoute } from 'astro';
+import { greeting } from '~/greeting';
+
+export const GET: APIRoute = () => Response.json({ greeting });
+`,
+      };
+      for (const [file, content] of Object.entries(files)) {
+        writeFile(file, content, source);
+      }
+
+      logStep('Importing it...');
+      runNxCommand(
+        `g @geekvetica/nx-astro:import --source="${source}" --name=${projectName} --directory=${projectDir} --no-interactive`,
+        projectDirectory,
+      );
+      runNxCommand('reset', projectDirectory);
+    });
+
+    it('[324] passes with the imported project in the root references', () => {
+      const { references } = readJsonFile<{ references: { path: string }[] }>(
+        'tsconfig.json',
+        projectDirectory,
+      );
+      expect(references).toContainEqual({ path: `./${projectDir}` });
+
+      logStep('Type checking the workspace with tsc -b...');
+      expect(() => {
+        runPnpmCommand('exec tsc -b', projectDirectory);
+      }).not.toThrow();
+    });
+
+    it('[324] passes with the types that Astro generates', () => {
+      logStep('Generating the Astro types...');
+      runNxCommand(`run ${projectName}:sync`, projectDirectory);
+      expect(
+        fileExists(`${projectDir}/.astro/content.d.ts`, projectDirectory),
+      ).toBe(true);
+
+      logStep('Type checking the generated types with tsc -b...');
+      expect(() => {
+        runPnpmCommand('exec tsc -b', projectDirectory);
+      }).not.toThrow();
+    });
+
+    it('[324] still checks with the strict preset the project had', () => {
+      // TypeScript 6 is strict by default, so the error below proves the
+      // preset only on 5.9
+      const { extends: parents } = readJsonFile<{ extends: string[] }>(
+        `${projectDir}/tsconfig.base.json`,
+        projectDirectory,
+      );
+      expect(parents).toEqual([expect.any(String), 'astro/tsconfigs/strict']);
+
+      const looseFile = `${projectDir}/src/loose.ts`;
+      writeFile(
+        looseFile,
+        `export const length = (text) => text.length;\n`,
+        projectDirectory,
+      );
+
+      try {
+        logStep('Type checking an implicit any with tsc -b...');
+        expect(tscBuildErrors(projectDirectory)).toContain('TS7006');
+      } finally {
+        rmSync(join(projectDirectory, looseFile));
+      }
+    });
+  });
+
   describe('check executor', () => {
     beforeAll(() => {
       // Install @astrojs/check as a prerequisite.
@@ -821,11 +921,10 @@ export default defineConfig({});
 
     it('[309] leaves every root tsconfig reference readable for TypeScript', () => {
       // The build below no longer proves this alone: rolldown 1.4.0 fails on a
-      // reference it cannot read, 1.5.1 ignores it, and tsc fails on it. --dry
-      // skips the type check, which the app imported above does not pass.
-      logStep('Resolving the root project references with tsc...');
+      // reference it cannot read, 1.5.1 ignores it, and tsc fails on it.
+      logStep('Type checking the root project references with tsc...');
       expect(() => {
-        runPnpmCommand('exec tsc -b --dry', projectDirectory);
+        runPnpmCommand('exec tsc -b', projectDirectory);
       }).not.toThrow();
     });
 
@@ -1001,6 +1100,19 @@ function setUpTestProject(projectName: string, projectDirectory: string) {
     },
   );
   console.log(`Created test project in "${projectDirectory}"`);
+}
+
+/**
+ * Runs `tsc -b`, which is expected to fail
+ * @returns What tsc printed, or an empty string when it passed
+ */
+function tscBuildErrors(projectDirectory: string): string {
+  try {
+    runPnpmCommand('exec tsc -b', projectDirectory, { silent: true });
+    return '';
+  } catch (error) {
+    return String((error as { stdout?: unknown }).stdout);
+  }
 }
 
 interface PnpmLsNode {

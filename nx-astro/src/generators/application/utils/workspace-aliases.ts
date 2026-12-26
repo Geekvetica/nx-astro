@@ -61,7 +61,8 @@ export function rebasePath(
   }
   const workspacePath = posix.join(fromDir, path);
   const rebased = posix.relative(toDir || '.', workspacePath);
-  return rebased.startsWith('.') ? rebased : `./${rebased}`;
+  // Without a baseUrl, TypeScript accepts ".astro/x" only as "./.astro/x"
+  return /^\.\.?(\/|$)/.test(rebased) ? rebased : `./${rebased}`;
 }
 
 export const treeReader = (tree: Tree): TsconfigReader => ({

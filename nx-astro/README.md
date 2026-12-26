@@ -134,7 +134,7 @@ The import generator automatically:
 - Copies the project files (excluding node_modules, build outputs, lock files, `.env` files, etc.)
 - Adds `outDir` to `astro.config.mjs` if it does not mention `outDir` (other config file names are not changed)
 - Creates Nx project configuration with the `dev`, `build`, `preview`, `check` and `sync` targets
-- Replaces the project's `tsconfig.json` and `package.json` with generated ones. Your own `paths` aliases are kept (merged with the workspace aliases); other tsconfig options such as `extends` and `strict` are dropped, so re-add them
+- Replaces the project's `tsconfig.json` and `package.json` with generated ones. Your own `paths` aliases (merged with the workspace aliases) and `astro/tsconfigs/*` preset are kept; other tsconfig options, such as a `strict` set by hand, are dropped, so re-add them
 - Adds a path alias to `tsconfig.base.json` if that file exists
 - Adds all of the source project's dependencies (optional ones are merged into `devDependencies`) to the workspace root `package.json`, except `workspace:`, `file:` and `link:` ones
 

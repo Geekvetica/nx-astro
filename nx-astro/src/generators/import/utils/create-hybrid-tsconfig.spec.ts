@@ -31,7 +31,10 @@ describe('createHybridTsconfig', () => {
         tree.read('apps/my-app/tsconfig.base.json', 'utf-8')!,
       );
 
-      expect(baseConfig.extends).toBe('../../tsconfig.base.json');
+      expect(baseConfig.extends).toEqual([
+        '../../tsconfig.base.json',
+        'astro/tsconfigs/base',
+      ]);
       expect(baseConfig.compilerOptions).toBeDefined();
       expect(baseConfig.compilerOptions.jsx).toBe('react-jsx');
       expect(baseConfig.compilerOptions.jsxImportSource).toBe('react');
@@ -57,7 +60,7 @@ describe('createHybridTsconfig', () => {
       expect(config.include).toContain('.astro/types.d.ts');
       expect(config.include).toContain('**/*');
       expect(config.exclude).toContain('dist');
-      expect(config.compilerOptions.baseUrl).toBe('.');
+      expect(config.compilerOptions.baseUrl).toBeUndefined();
       expect(config.compilerOptions.paths).toBeDefined();
     });
   });
@@ -74,7 +77,7 @@ describe('createHybridTsconfig', () => {
       const baseConfig = JSON.parse(
         tree.read('apps/websites/marketing/tsconfig.base.json', 'utf-8')!,
       );
-      expect(baseConfig.extends).toBe('../../../tsconfig.base.json');
+      expect(baseConfig.extends[0]).toBe('../../../tsconfig.base.json');
     });
 
     it('should handle lib directories', () => {
@@ -86,7 +89,7 @@ describe('createHybridTsconfig', () => {
       const baseConfig = JSON.parse(
         tree.read('libs/shared/ui/tsconfig.base.json', 'utf-8')!,
       );
-      expect(baseConfig.extends).toBe('../../../tsconfig.base.json');
+      expect(baseConfig.extends[0]).toBe('../../../tsconfig.base.json');
     });
 
     it('should handle projects at workspace root', () => {
@@ -98,7 +101,7 @@ describe('createHybridTsconfig', () => {
       const baseConfig = JSON.parse(
         tree.read('my-app/tsconfig.base.json', 'utf-8')!,
       );
-      expect(baseConfig.extends).toBe('../tsconfig.base.json');
+      expect(baseConfig.extends[0]).toBe('../tsconfig.base.json');
     });
 
     it('should calculate correct offsetFromRoot for single-level directory', () => {
@@ -108,7 +111,7 @@ describe('createHybridTsconfig', () => {
         tree.read('apps/my-app/tsconfig.base.json', 'utf-8')!,
       );
       // apps/my-app -> ../../
-      expect(baseConfig.extends).toBe('../../tsconfig.base.json');
+      expect(baseConfig.extends[0]).toBe('../../tsconfig.base.json');
     });
 
     it('should calculate correct offsetFromRoot for two-level directory', () => {
@@ -118,7 +121,7 @@ describe('createHybridTsconfig', () => {
         tree.read('apps/group/my-app/tsconfig.base.json', 'utf-8')!,
       );
       // apps/group/my-app -> ../../../
-      expect(baseConfig.extends).toBe('../../../tsconfig.base.json');
+      expect(baseConfig.extends[0]).toBe('../../../tsconfig.base.json');
     });
   });
 
@@ -176,7 +179,132 @@ describe('createHybridTsconfig', () => {
       // Project extends local base
       expect(projectConfig.extends).toBe('./tsconfig.base.json');
       // Local base extends workspace base
-      expect(localBase.extends).toBe('../../tsconfig.base.json');
+      expect(localBase.extends[0]).toBe('../../tsconfig.base.json');
+    });
+  });
+
+  describe('Astro preset', () => {
+    const PROJECT = 'apps/my-app';
+    const writeConfig = (file: string, config: unknown) =>
+      tree.write(`${PROJECT}/${file}`, JSON.stringify(config));
+    const extendsAfterImport = () => {
+      createHybridTsconfig(tree, PROJECT);
+      return JSON.parse(tree.read(`${PROJECT}/tsconfig.base.json`, 'utf-8')!)
+        .extends;
+    };
+
+    it.each(['base', 'strict', 'strictest'])(
+      'should keep the %s preset after the workspace config',
+      (preset) => {
+        writeConfig('tsconfig.json', { extends: `astro/tsconfigs/${preset}` });
+
+        expect(extendsAfterImport()).toEqual([
+          '../../tsconfig.base.json',
+          `astro/tsconfigs/${preset}`,
+        ]);
+      },
+    );
+
+    it('should use the base preset when the project has no tsconfig.json', () => {
+      expect(extendsAfterImport()[1]).toBe('astro/tsconfigs/base');
+    });
+
+    it('should use the base preset when the project extends no Astro preset', () => {
+      writeConfig('tsconfig.json', {
+        extends: '@tsconfig/node22/tsconfig.json',
+        compilerOptions: { strict: true },
+      });
+
+      expect(extendsAfterImport()[1]).toBe('astro/tsconfigs/base');
+    });
+
+    it.each([
+      'astro/tsconfigs/strict.json',
+      './node_modules/astro/tsconfigs/strict.json',
+    ])('should recognise the preset written as %s', (parent) => {
+      writeConfig('tsconfig.json', { extends: parent });
+
+      expect(extendsAfterImport()[1]).toBe('astro/tsconfigs/strict');
+    });
+
+    it('should find a preset inherited through local configs, including the replaced tsconfig.base.json', () => {
+      writeConfig('config/astro.json', { extends: 'astro/tsconfigs/strict' });
+      writeConfig('tsconfig.base.json', { extends: './config/astro' });
+      writeConfig('tsconfig.json', { extends: './tsconfig.base.json' });
+
+      expect(extendsAfterImport()[1]).toBe('astro/tsconfigs/strict');
+    });
+
+    it('should keep the strictest preset when the chain has several, as their options add up', () => {
+      writeConfig('tsconfig.local.json', { extends: 'astro/tsconfigs/base' });
+      writeConfig('tsconfig.json', {
+        extends: ['astro/tsconfigs/strict', './tsconfig.local.json'],
+      });
+
+      expect(extendsAfterImport()[1]).toBe('astro/tsconfigs/strict');
+    });
+
+    it('should not take a preset from a config outside the project', () => {
+      tree.write(
+        'tsconfig.base.json',
+        JSON.stringify({ extends: 'astro/tsconfigs/strictest' }),
+      );
+      writeConfig('tsconfig.json', { extends: '../../tsconfig.base.json' });
+
+      expect(extendsAfterImport()[1]).toBe('astro/tsconfigs/base');
+    });
+
+    it('should stop at configs that extend each other', () => {
+      writeConfig('tsconfig.base.json', { extends: './tsconfig.json' });
+      writeConfig('tsconfig.json', { extends: './tsconfig.base.json' });
+
+      expect(extendsAfterImport()[1]).toBe('astro/tsconfigs/base');
+    });
+  });
+
+  describe('baseUrl', () => {
+    const optionsOf = (projectRoot: string) =>
+      JSON.parse(tree.read(`${projectRoot}/tsconfig.json`, 'utf-8')!)
+        .compilerOptions;
+
+    it('should not set baseUrl when only the imported project had one', () => {
+      tree.write(
+        'apps/my-app/tsconfig.json',
+        JSON.stringify({ compilerOptions: { baseUrl: '.' } }),
+      );
+
+      createHybridTsconfig(tree, 'apps/my-app');
+
+      expect(optionsOf('apps/my-app')).not.toHaveProperty('baseUrl');
+    });
+
+    it('should set its own baseUrl when the workspace config sets one', () => {
+      tree.write(
+        'tsconfig.base.json',
+        JSON.stringify({ compilerOptions: { baseUrl: '.' } }),
+      );
+
+      createHybridTsconfig(tree, 'apps/my-app');
+
+      expect(optionsOf('apps/my-app')).toEqual({
+        baseUrl: '.',
+        paths: { '@/*': ['./src/*'] },
+      });
+    });
+
+    it('should keep an alias of a dot directory relative, which TypeScript requires without baseUrl', () => {
+      tree.write(
+        'apps/my-app/tsconfig.json',
+        JSON.stringify({
+          compilerOptions: { paths: { '@generated/*': ['./.astro/*'] } },
+        }),
+      );
+
+      createHybridTsconfig(tree, 'apps/my-app');
+
+      expect(optionsOf('apps/my-app').paths['@generated/*']).toEqual([
+        './.astro/*',
+      ]);
     });
   });
 
