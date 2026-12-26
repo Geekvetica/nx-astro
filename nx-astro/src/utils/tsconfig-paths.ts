@@ -48,18 +48,8 @@ export function readEffectivePaths(
 
   const directory = reader.dirname(file);
   let result: EffectivePaths = {};
-  for (const parent of [config.extends].flat()) {
-    if (typeof parent !== 'string' || !parent.startsWith('.')) continue;
-    const parentFile = reader.resolve(directory, parent);
-    const resolved = [parentFile, `${parentFile}.json`].find((candidate) =>
-      reader.isFile(candidate),
-    );
-    if (resolved) {
-      result = {
-        ...result,
-        ...readEffectivePaths(reader, resolved, depth + 1),
-      };
-    }
+  for (const parent of findRelativeParents(reader, directory, config)) {
+    result = { ...result, ...readEffectivePaths(reader, parent, depth + 1) };
   }
 
   const options = config.compilerOptions;
@@ -71,4 +61,27 @@ export function readEffectivePaths(
     result.pathsDir = directory;
   }
   return result;
+}
+
+/** The files a tsconfig extends by relative path, in order of precedence. */
+function findRelativeParents(
+  reader: TsconfigReader,
+  directory: string,
+  config: TsconfigJson,
+): string[] {
+  return listExtends(config)
+    .filter((parent) => parent.startsWith('.'))
+    .map((parent) => {
+      const file = reader.resolve(directory, parent);
+      return [file, `${file}.json`].find((candidate) =>
+        reader.isFile(candidate),
+      );
+    })
+    .filter((file) => file !== undefined);
+}
+
+function listExtends(config: TsconfigJson): string[] {
+  return [config.extends]
+    .flat()
+    .filter((parent): parent is string => typeof parent === 'string');
 }
