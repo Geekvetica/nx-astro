@@ -323,3 +323,34 @@ test('[318] marks the lines that share code in the app tsconfig.json', async ({
     /"@acme\/ui\/\*"/,
   ]);
 });
+
+for (const width of [360, 390, 768, 1440]) {
+  test(`[324] says at ${width} px which Astro preset an imported project gets`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openDocs(page, '/docs/reference/generators/import/', 'dark');
+
+    const main = page.locator('main');
+    await expect(
+      main.getByRole('heading', { level: 2, name: 'TypeScript config' }),
+    ).toBeVisible();
+    await expect(main).toContainText(
+      'The project keeps the astro/tsconfigs/* preset it had',
+    );
+    await expect(main).toContainText(
+      'An imported project passes a plain tsc -b in the workspace root',
+    );
+    await expectNoHorizontalScroll(page);
+  });
+}
+
+test('[324] says in the import guide that the Astro preset is kept', async ({
+  page,
+}) => {
+  await openDocs(page, '/docs/guides/import/', 'dark');
+
+  await expect(
+    page.getByRole('row', { name: /tsconfig\.json, tsconfig\.base\.json/ }),
+  ).toContainText('The aliases and the Astro preset of the project are kept');
+});

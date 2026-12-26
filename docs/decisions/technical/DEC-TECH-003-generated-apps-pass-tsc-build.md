@@ -26,4 +26,4 @@ The application generator adds each app to the root `tsconfig.json` references, 
 
 - `astro check` is stricter in new apps than in apps generated before. Existing apps are not changed.
 - In a workspace whose root config sets `baseUrl`, `tsc -b` still fails on TypeScript 6 until the workspace drops the option.
-- The import generator keeps its own config without the preset, so imported projects can still fail `tsc -b`.
+- Imported projects follow [DEC-TECH-004](DEC-TECH-004-imported-projects-keep-their-astro-preset.md): they pass `tsc -b` too, but keep their own preset.

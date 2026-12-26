@@ -29,7 +29,7 @@ All files of the source, except:
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `astro.config.mjs`                    | `outDir` is set to `dist/<project root>` in the workspace, if the config is written as `defineConfig({ … })` or `export default { … }` and the file does not mention `outDir` |
 | `package.json`                        | Replaced by a minimal one with `astro` and every `@astrojs/*` package of the workspace, in the versions of the workspace                                                      |
-| `tsconfig.json`, `tsconfig.base.json` | Replaced. The aliases of the project are kept, and the aliases of the workspace are added                                                                                     |
+| `tsconfig.json`, `tsconfig.base.json` | Replaced. The aliases and the Astro preset of the project are kept, and the aliases of the workspace are added                                                                |
 | `project.json`                        | Created, with the targets `dev`, `build`, `preview`, `check` and `sync`                                                                                                       |
 
 In the workspace root:
@@ -50,7 +50,7 @@ In the workspace root:
    });
    ```
 
-2. **Compiler options.** Only aliases are kept from the old `tsconfig.json`. Add other options again, such as `"strict": true`.
+2. **Compiler options.** Only the aliases and the `astro/tsconfigs/*` preset are kept from the old `tsconfig.json`. Add other options again, such as a `"strict": true` you set yourself.
 3. **Environment files.** Copy `.env` files yourself.
 4. **Scripts.** The scripts of the old `package.json` are gone. Use the Nx targets, or add [targets](https://nx.dev/docs/reference/project-configuration) to `project.json`.
 

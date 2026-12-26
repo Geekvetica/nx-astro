@@ -1,6 +1,6 @@
 ---
 covers: ['nx-astro/src/generators/application/**']
-verified: b2968fd 2026-12-22
+verified: 5c18e84 2026-12-26
 status: current
 ---
 

@@ -155,7 +155,7 @@ The source needs an Astro config file and a `package.json` that lists `astro`. T
 The generator changes these files, so check them:
 
 - `astro.config.mjs` gets `outDir: '../../dist/apps/my-app'` if it did not mention `outDir`. For `astro.config.ts` or `.js`, add `outDir` yourself (relative to the project root).
-- `tsconfig.json` is replaced by a generated one that extends `tsconfig.base.json`. Your own `compilerOptions.paths` are kept; other options (for example `extends: astro/tsconfigs/strict` or `strict`) are dropped, so add them back to `apps/my-app/tsconfig.json`.
+- `tsconfig.json` is replaced by a generated one that extends `tsconfig.base.json`. Your own `compilerOptions.paths` and the `astro/tsconfigs/*` preset you extend are kept (you get `astro/tsconfigs/base` when you extend none); other options (for example a `strict` set by hand) are dropped, so add them back to `apps/my-app/tsconfig.json`.
 - `package.json` is replaced by a minimal one that lists `astro` and `@astrojs/*` dependencies. All your dependencies, including `astro` and `@astrojs/*`, are now in the workspace root `package.json`.
 - The `dev`, `build`, `preview`, `check` and `sync` targets are in `project.json`.
 

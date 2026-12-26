@@ -1,11 +1,18 @@
-import { Tree, offsetFromRoot, joinPathFragments, readJson } from '@nx/devkit';
+import { Tree, offsetFromRoot, joinPathFragments } from '@nx/devkit';
 import { getRootTsconfigToExtend } from '../../application/utils/update-root-tsconfig';
 import {
   getWorkspaceAliasesForProject,
   rebasePath,
+  rootTsconfigSetsBaseUrl,
   treeReader,
 } from '../../application/utils/workspace-aliases';
-import { readEffectivePaths } from '../../../utils/tsconfig-paths';
+import {
+  readEffectivePaths,
+  readExtendsChain,
+} from '../../../utils/tsconfig-paths';
+
+/** Astro's tsconfig presets, strictest first; each extends the next one. */
+const ASTRO_PRESETS = ['strictest', 'strict', 'base'];
 
 /**
  * Creates hybrid TypeScript configuration for imported Astro projects.
@@ -23,9 +30,13 @@ import { readEffectivePaths } from '../../../utils/tsconfig-paths';
  * The generated structure:
  * ```
  * project-root/
- * ├── tsconfig.base.json   (extends workspace, adds JSX settings)
+ * ├── tsconfig.base.json   (extends workspace and Astro's preset, adds JSX)
  * └── tsconfig.json         (extends local base, adds Astro specifics)
  * ```
+ *
+ * The project keeps the Astro preset it extended, or gets `base`, so that it
+ * passes `tsc -b` without becoming stricter than it was. The preset comes after
+ * the workspace config: its module settings have to win.
  *
  * The project's tsconfig.json declares `paths`, which replaces the inherited
  * workspace aliases. To keep them usable, the workspace aliases are copied
@@ -52,17 +63,21 @@ import { readEffectivePaths } from '../../../utils/tsconfig-paths';
  * ```
  */
 export function createHybridTsconfig(tree: Tree, projectRoot: string): void {
-  // Read the project's own aliases first: its tsconfig files, including the
+  // Read the project's own settings first: its tsconfig files, including the
   // ones it extends, are overwritten below
   const ownAliases = readOwnAliases(tree, projectRoot);
+  const astroPreset = readAstroPreset(tree, projectRoot);
 
   // Calculate offset for relative paths (e.g., "../../" for "apps/my-app")
   const offset = offsetFromRoot(projectRoot);
 
-  // Create tsconfig.base.json (extends workspace base, adds JSX settings)
+  // Create tsconfig.base.json (extends workspace base and Astro's preset)
   const baseConfigPath = joinPathFragments(projectRoot, 'tsconfig.base.json');
   const baseConfig = {
-    extends: `${offset}${getRootTsconfigToExtend(tree)}`,
+    extends: [
+      `${offset}${getRootTsconfigToExtend(tree)}`,
+      `astro/tsconfigs/${astroPreset}`,
+    ],
     compilerOptions: {
       jsx: 'react-jsx',
       jsxImportSource: 'react',
@@ -89,7 +104,7 @@ export function createHybridTsconfig(tree: Tree, projectRoot: string): void {
     include: ['.astro/types.d.ts', '**/*'],
     exclude: ['dist'],
     compilerOptions: {
-      baseUrl: '.',
+      ...(rootTsconfigSetsBaseUrl(tree) ? { baseUrl: '.' } : {}),
       paths: { '@/*': ['./src/*'], ...paths },
     },
   };
@@ -125,6 +140,29 @@ function readOwnAliases(
     }
   }
   return aliases;
+}
+
+/**
+ * Finds the Astro preset the imported project extends, also through its own
+ * local configs. The options of several presets add up, so the strictest one
+ * describes them all. Must run before the project's tsconfig files are
+ * overwritten.
+ */
+function readAstroPreset(tree: Tree, projectRoot: string): string {
+  const reader = treeReader(tree);
+  const chain = readExtendsChain(
+    {
+      ...reader,
+      // A path that leaves the project now points at an unrelated config
+      isFile: (file) =>
+        file.startsWith(`${projectRoot}/`) && reader.isFile(file),
+    },
+    joinPathFragments(projectRoot, 'tsconfig.json'),
+  );
+  const found = chain.map(
+    (parent) => /(?:^|\/)astro\/tsconfigs\/(\w+)(?:\.json)?$/.exec(parent)?.[1],
+  );
+  return ASTRO_PRESETS.find((preset) => found.includes(preset)) ?? 'base';
 }
 
 /** Whether every target leaves the project directory (e.g. "../shared/*"). */

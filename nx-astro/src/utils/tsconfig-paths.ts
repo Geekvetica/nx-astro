@@ -63,6 +63,27 @@ export function readEffectivePaths(
   return result;
 }
 
+/**
+ * Every `extends` entry of a tsconfig and of the configs it extends by
+ * relative path, as written. Packages are listed but not followed.
+ */
+export function readExtendsChain(
+  reader: TsconfigReader,
+  file: string,
+  depth = 0,
+): string[] {
+  const config = reader.read(file);
+  if (!config || typeof config !== 'object' || depth > MAX_EXTENDS_DEPTH) {
+    return [];
+  }
+
+  const parents = findRelativeParents(reader, reader.dirname(file), config);
+  return [
+    ...listExtends(config),
+    ...parents.flatMap((parent) => readExtendsChain(reader, parent, depth + 1)),
+  ];
+}
+
 /** The files a tsconfig extends by relative path, in order of precedence. */
 function findRelativeParents(
   reader: TsconfigReader,

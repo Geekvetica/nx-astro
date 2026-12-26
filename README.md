@@ -127,7 +127,7 @@ The import generator will:
 - Add `outDir: '<offset>/dist/<project root>'` to `astro.config.mjs` when the file does not mention `outDir`. Other config files (`astro.config.ts`, `.js`) are not changed, so set `outDir` there yourself
 - Create a `project.json` with `dev`, `build`, `preview`, `check` and `sync` targets
 - Add Astro-specific metadata to the `sync` target to prevent TypeScript sync conflicts
-- Replace the project's `tsconfig.json` with a generated one (plus a new `tsconfig.base.json`). Only the project's own `compilerOptions.paths` are carried over, merged with the workspace aliases; other options such as `extends` or `strict` are dropped, so re-add them
+- Replace the project's `tsconfig.json` with a generated one (plus a new `tsconfig.base.json`). Only the project's own `compilerOptions.paths`, merged with the workspace aliases, and its `astro/tsconfigs/*` preset are carried over (`astro/tsconfigs/base` when it had none); other options, such as a `strict` set by hand, are dropped, so re-add them
 - Replace the project's `package.json` with a minimal one that lists only `astro` and `@astrojs/*` dependencies
 - Add all of the source project's dependencies (optional ones are merged into `devDependencies`) to the workspace root `package.json`, except `workspace:`, `file:` and `link:` ones
 - Add a path alias (see `--importPath`) to `tsconfig.base.json`, but only if that file exists. The alias points to `<project root>/src/index.ts`, which an Astro project usually does not have
@@ -268,7 +268,7 @@ Generated projects include two TypeScript configuration files. The examples show
 
 ```
 project-root/
-├── tsconfig.base.json   # Extends the workspace base and, in generated apps, Astro's strict preset
+├── tsconfig.base.json   # Extends the workspace base and, an Astro preset (strict in generated apps)
 └── tsconfig.json        # Extends local base, adds Astro-specific configuration
 ```
 
@@ -301,7 +301,7 @@ project-root/
 
 Astro's preset comes last, so its module settings and `strict` win over the workspace's. A new app passes a plain `tsc -b` in the workspace root. `tsc` does not check the code inside `.astro` files, so keep running `nx check` as the full type check. When the workspace's own config sets `baseUrl`, the app sets `"baseUrl": "."` too, because TypeScript resolves `paths` against it; TypeScript 6 then reports the option as deprecated (`TS5101`) until you remove it from both.
 
-The import generator does not add Astro's preset, and it always sets `baseUrl`, so an imported project may not pass `tsc -b`.
+The import generator writes the same two files, but the project keeps the `astro/tsconfigs/*` preset it had, or gets `astro/tsconfigs/base` when it had none. So an imported project passes `tsc -b` too when its own code has no type errors, and the import adds no stricter checks than the preset had.
 
 When the application generator creates an app, it copies the workspace's path aliases into the app's own `tsconfig.json` `paths`, next to `@/*`. The import generator does the same and merges them with the project's own `paths` (including those it inherits through `extends`). The project's own alias wins, except that a workspace alias or `@/*` is kept when the project's own alias for the same name points outside the project folder. The app's `paths` replaces the workspace's `paths` instead of merging with it, so an alias for a library created later is not visible to the app until you add it to the app's `tsconfig.json` by hand. See [Sharing Code Between Apps](#how-do-i-share-components-between-astro-apps).
 

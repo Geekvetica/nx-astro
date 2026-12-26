@@ -608,9 +608,10 @@ describe('importGenerator', () => {
 
     await importGenerator(tree, { source: sourcePath, name: 'my-app' });
 
-    expect(readJson(tree, 'apps/my-app/tsconfig.base.json').extends).toBe(
+    expect(readJson(tree, 'apps/my-app/tsconfig.base.json').extends).toEqual([
       '../../tsconfig.json',
-    );
+      'astro/tsconfigs/base',
+    ]);
     expect(tree.exists('tsconfig.base.json')).toBe(false);
   });
 });
