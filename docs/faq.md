@@ -478,7 +478,7 @@ Apps generated or imported by an older version may fail. To fix one, extend Astr
 }
 ```
 
-The preset turns on `strict`, so `nx check` can report new errors. Use `astro/tsconfigs/base` to avoid that.
+The preset turns on `strict`, so `nx check` can report new errors. Use `astro/tsconfigs/base` to avoid that; on TypeScript 6, where `strict` is on by default, also set `"strict": false`.
 
 `tsc -b` also writes a `*.tsbuildinfo` file into the project. New apps ignore it; in the others, add `*.tsbuildinfo` to `.gitignore`.
 

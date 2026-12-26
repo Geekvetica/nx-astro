@@ -23,6 +23,6 @@ The import generator adds each project to the root `tsconfig.json` references, b
 
 ## Consequences
 
-- An imported project whose code has no type errors passes `tsc -b`, and the import adds no strictness beyond the preset it had.
+- An imported project whose code has no type errors passes `tsc -b`, and the import gives it no stricter preset than it had. The workspace's own options and TypeScript version still apply, so a workspace on TypeScript 6, where `strict` is on by default, can still check more than before.
 - Its other compiler options, and any non-Astro config it extended, are still dropped.
 - Projects imported before are not changed. In a workspace whose root config sets `baseUrl`, `tsc -b` still fails on TypeScript 6.
